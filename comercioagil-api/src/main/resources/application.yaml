@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: comercioagil-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/comercioagil}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200
