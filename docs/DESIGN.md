@@ -1,0 +1,1047 @@
+# DESIGN.md — Comércio Ágil
+
+Especificação completa de design do **Comércio Ágil**. É um ERP web interno, em pt-BR, de uma microempresa de varejo de informática e acessórios que também presta serviços técnicos. O sistema é administrativo e usado só por administradores e operadores. Não é e-commerce nem site institucional.
+
+> **Fonte de verdade:**
+> - Tokens: `tokens/*.css`, carregados via `styles.css`.
+> - Componentes: `components/`.
+> - Kit de telas: `ui_kits/erp/`.
+> - Mockup original: `uploads/Comércio Ágil UI Mockups/Comercio Agil.dc.html`.
+>
+> Este documento descreve esses arquivos. Se houver divergência, valem os arquivos de código.
+
+**Sumário**
+1. Princípios
+2. Marca e logo
+3. Cores
+4. Tipografia
+5. Espaçamento, layout e grids
+6. Raios, sombras, camadas e movimento
+7. Estados de interação
+8. Iconografia
+9. Conteúdo e tom
+10. Referência de componentes
+11. Classes utilitárias (`ca-*`)
+12. Navegação
+13. Padrões de tela (todas as telas do mockup)
+14. Modais, drawers e diálogos
+15. Validação e mensagens
+16. Acessibilidade
+17. Responsividade
+18. Arquivos
+
+---
+
+## 1. Princípios
+
+1. **Densidade com clareza.** É uma tela de trabalho, não uma vitrine. Use texto pequeno (13–13,5px), muita informação e hierarquia por peso e cor.
+2. **Estrutura por bordas, não por sombras.** Linhas finas `#ebebf0` organizam a tela; sombra só em camadas flutuantes.
+3. **Uma cor de marca, um acento.** Ink `#17162a` para a marca, violeta `#7a5ce0` para destaque. O resto é branco e cinza frio.
+4. **Dados que se justificam.** Todo alerta traz o fato, o número, a justificativa e uma ação.
+5. **Sem ornamento.** Nada de fotos, ilustrações, emoji ou texturas. Produtos aparecem como ícones Tabler em blocos cinza.
+6. **Copiar valores exatos.** Os meios-pixels e os valores fora da grade de 4 (7, 11,5, 13,5, 22…) vêm do mockup e não devem ser arredondados.
+
+---
+
+## 2. Marca e logo
+
+### 2.1 Selo "á" (logo oficial)
+- **Selo:** quadrado arredondado (viewBox 64, `rx 16`).
+  - Letra "a": círculo `r 10,5` com haste vertical, traço 6,5.
+  - Acento agudo: traço 5,5 com pontas arredondadas.
+- **Nome:** "comércio ágil", sempre em minúsculas e em uma linha. Poppins SemiBold 600, tracking −0,035em, `line-height 1`.
+
+| Versão | Selo | "a" | Acento | Nome | Uso |
+|---|---|---|---|---|---|
+| `padrao` | `#17162a` | `#fff` | `#a996f0` | `#17162a` | Fundos claros |
+| `invertido` | `#fff` | `#17162a` | `#7a5ce0` | `#fff` | Fundos escuros e sidebar |
+| `mono-escuro` | `#17162a` | — | — | `#17162a` | Impressão em uma cor |
+| `mono-branco` | `#fff` | — | — | `#fff` | Impressão em uma cor, fundo escuro |
+
+**Formatos.** Em `assets/logo/svg/` há quatro formatos, cada um nas quatro versões. O texto está em curvas.
+- `simbolo/`: só o selo.
+- `horizontal/`: selo e nome em linha.
+- `vertical/`: selo acima do nome.
+- `nome/`: só o nome.
+
+Os PNG transparentes ficam em `assets/logo/png/`.
+
+**Favicon e ícones** (`assets/logo/favicon/`): `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. Para usar:
+```html
+<link rel="icon" href="assets/logo/favicon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/logo/favicon/apple-touch-icon.png">
+```
+
+**Regras de uso**
+- **Área de proteção:** no mínimo metade da largura do selo.
+- **Tamanho mínimo do selo:** 16px.
+- **Cores permitidas:** só `#17162a`, `#ffffff`, `#a996f0` e `#7a5ce0`.
+- **Proibido:** distorcer, girar, recolorir, aplicar sombra, gradiente ou contorno, ou separar o acento.
+
+**Componente**
+
+| Prop | Valores | Padrão | Nota |
+|---|---|---|---|
+| `variant` | `light` \| `dark` | `light` | `light` = invertido (fundo escuro); `dark` = padrao (fundo claro) |
+| `size` | `md` \| `lg` | `md` | `md`: selo 38, nome 19, gap 11. `lg`: selo 44, nome 22, gap 13 |
+| `showName` | bool | `true` | `false` mostra só o selo |
+
+`Seal` aceita `variant` (`dark` por padrão), `size` em px (40 por padrão) e `title` (aria-label).
+
+**Onde o logo aparece**
+- **Sidebar:** `Logo` com variant light, size md, padding `30 28 18`.
+- **Card de login:** `Logo` com variant dark, size lg, centralizado.
+- **Favicon e thumbnail do projeto.**
+
+Topbar, modais, drawers e estados vazios **não** levam logo.
+
+---
+
+## 3. Cores
+
+### 3.1 Ink (marca)
+| Token | Hex | Uso |
+|---|---|---|
+| `--ink-950` | `#15142a` | Fim do gradiente do login |
+| `--ink-900` | `#17162a` | Sidebar, botão primário, painéis escuros, toasts, tooltips, checkbox marcado, item ativo da tab bar |
+| `--ink-hover` | `#2a2945` | Hover do primário |
+| `--ink-850` | `#1e1d4a` | Meio do gradiente do login |
+| `--ink-800` | `#25235f` | Destaques ink |
+| `--ink-700` | `#2c2a72` | Início do gradiente do login |
+
+### 3.2 Violeta (acento)
+| Token | Hex | Uso |
+|---|---|---|
+| `--violet-700` | `#5a3ec6` | Links, texto info, ícone de entrada rápida |
+| `--violet-600` | `#6a4fd6` | Linha do gráfico, borda do marcador |
+| `--violet-500` | `#7a5ce0` | Contadores, barras de ranking, switch ligado, ponto de não lido, ícone de dica |
+| `--violet-300` | `#a996f0` | 2ª série dos gráficos, acento do selo padrao |
+| `--violet-200` | `#d6ccfa` | Texto do chip de perfil no painel ink |
+| `--violet-150` | `#d9d2f7` | Linha-guia do cursor no gráfico |
+| `--violet-100` | `#ece8fb` | Avatar 1, hover do botão inverse |
+| `--violet-50` | `#efebfc` | Fundo do contador suave |
+
+Outros valores violeta do mockup:
+- Filtro ativo: fundo `#f1edfd`, borda `#cfc3f5`, texto `#4b31b8`.
+- Alerta não lido: borda `#ddd5f7`, sombra `0 2px 10px rgba(122,92,224,.08)`.
+- Chip de perfil no painel ink: `rgba(169,150,240,.18)`.
+
+### 3.3 Neutros de texto
+| Token | Hex | Uso |
+|---|---|---|
+| `--text-primary` (`--gray-900`) | `#1d1c2b` | Texto principal |
+| `--text-secondary` (`--gray-800`) | `#3b3a4a` | Células de tabela, texto de corpo secundário, ícones |
+| `--text-table-head` (`--gray-700`) | `#4b4a5c` | Cabeçalho de tabela, paginação |
+| `--text-label` (`--gray-650`) | `#5d5c6d` | Label de KPI, texto de diálogo |
+| `--text-muted` (`--gray-600`) | `#6b6a7c` | Subtítulos, chaves de lista, legendas |
+| `--text-subtle` (`--gray-500`) | `#8a8999` | Breadcrumb, overline, datas, notas |
+| `--text-axis` (`--gray-450`) | `#9a99aa` | Eixos de gráfico, posição no ranking |
+| `--text-placeholder` (`--gray-400`) | `#a3a2b3` | Placeholder, "—", "Nenhum registro." |
+
+### 3.4 Superfícies
+| Token | Hex | Uso |
+|---|---|---|
+| `--surface-page` / `--surface-card` | `#ffffff` | Página e cards |
+| `--surface-field` (`--gray-100`) | `#f4f4f6` | Campos preenchidos, campos estáticos |
+| `--surface-tile` (`--gray-95`) | `#f4f4f7` | Blocos de ícone, hover de item de menu |
+| `--surface-segment` (`--gray-90`) | `#f2f2f5` | Trilho do controle segmentado |
+| `--surface-sunken` (`--gray-50`) | `#f8f8fa` | Cabeçalho de tabela, caixa info, justificativa |
+| `--surface-hover` (`--gray-25`) | `#fafafc` | Hover de linha |
+| `--surface-panel` (`--gray-10`) | `#fcfcfd` | Painel da lista de alertas |
+| `--gray-75` | `#f7f7fa` | Hover do botão secundário |
+
+### 3.5 Bordas
+| Token | Hex | Uso |
+|---|---|---|
+| `--border-card` (`--gray-200`) | `#ebebf0` | Cards, cabeçalho de tabela, menus |
+| `--border-control` (`--gray-300`) | `#dedde6` | Botões secundários, busca, filtro, stepper |
+| `--border-input` (`--gray-275`) | `#e1e0e8` | Inputs contornados (login) |
+| `--gray-250` | `#e3e2ea` | Botão voltar |
+| `--gray-240` | `#e4e3ea` | Divisória vertical da topbar |
+| `--border-axis` (`--gray-230`) | `#e6e5ec` | Eixo-base dos gráficos |
+| `--border-divider` (`--gray-150`) | `#f0f0f4` | Rodapé de modal e drawer, página ativa |
+| `--gray-140` | `#f1f1f5` | Divisória de linha da DataTable |
+| `--border-row` (`--gray-125`) | `#f3f3f6` | Divisória de linha das tabelas simples, seções do drawer |
+| `--track` (`--gray-175`) | `#f0eff4` | Trilho de barras de progresso |
+
+Avulsos do mockup: `#ebeaf0` (trilho do stepper), `#c9c8d3` (borda do checkbox e do passo pendente), `#d6d5de` (switch desligado), `#ececf2` (grade tracejada do gráfico de linha).
+
+### 3.6 Tons semânticos
+Cada tom tem três cores: fundo claro (bg), texto escuro (fg) e ponto saturado (dot).
+
+| Tom (componente) | Tom (mockup) | bg | fg | dot | Exemplos |
+|---|---|---|---|---|---|
+| `success` | ok | `#e9f7ef` | `#137a45` | `#22a35a` | Ativo, Pago, Disponível, Entrada, Tendências |
+| `warning` | warn | `#fdf2df` | `#935400` | `#e3961a` | Pendente, Estoque baixo, Reposição |
+| `danger` | err | `#fdecec` | `#c42f37` | `#e5484d` | Sem estoque, Vencida, Cancelada |
+| `neutral` | muted | `#f0f0f3` | `#5d5c6c` | `#a4a3b3` | Inativo, Operador, Classe C |
+| `info` | info | `#efebfc` | `#5a3ec6` | `#7a5ce0` | Concluída, Saída, Classe B, Oportunidades |
+| `blue` | blue | `#e7eefa` | `#2d58a6` | `#4a7ad6` | KPI de vendas, categoria Serviço |
+| `rose` | rose | `#f8e8f0` | `#9c3468` | `#cf5c93` | KPI de despesas, categoria Despesa |
+| `dark` | dark | `#17162a` | `#ffffff` | `#a996f0` | Administrador, Classe A |
+
+**Danger sólido:**
+- Botão: `--danger-solid #d1343a`, hover `--danger-solid-hover #b52a30`.
+- Borda do contorno: `--danger-border #f3c2c4`.
+- Ícone de excluir: `#d1343a`.
+
+### 3.7 Sobre fundo escuro (sidebar e painéis ink)
+| Token | Valor | Uso |
+|---|---|---|
+| `--on-dark-1` | `#ffffff` | Texto principal |
+| `--on-dark-2` | `#c9c8d8` | Texto secundário, descrições, labels do resumo |
+| `--on-dark-3` | `#a9a8bd` | Item de nav inativo, chaves de InfoList |
+| `--on-dark-4` | `#83829a` | Rótulo de grupo da sidebar |
+| `--on-dark-hover` | `rgba(255,255,255,.08)` | Item ativo e hover |
+| `--on-dark-border` | `rgba(255,255,255,.1)` | Divisórias |
+| `--on-dark-outline` | `rgba(255,255,255,.25)` | Botão contornado no escuro |
+| `--on-dark-field` | `rgba(255,255,255,.06)` | Campo e área de imagem no escuro |
+| `--on-dark-danger` | `#ff9a9e` | Ícone de excluir no escuro, asterisco |
+| `--on-dark-danger-2` | `#ffb3b6` | Texto de erro no escuro |
+| `--on-dark-success` | `#8be0ae` | "Ativo" no painel de perfil |
+
+Outros valores: trilho do segmentado escuro `rgba(255,255,255,.07)`; tab ativa e contador da tab bar `rgba(255,255,255,.1)` e `.12`; borda do seletor de cliente `rgba(255,255,255,.14)`.
+
+### 3.8 Avatares (iniciais)
+| Índice | bg | fg |
+|---|---|---|
+| 1 | `#ece8fb` | `#5a3ec6` |
+| 2 | `#e3f4ea` | `#137a45` |
+| 3 | `#fdf0de` | `#935400` |
+| 4 | `#e7eefa` | `#2d58a6` |
+| 5 | `#f8e8f0` | `#9c3468` |
+
+A cor segue o índice do registro (`i % 5`). As iniciais são a primeira letra das duas primeiras palavras com mais de 2 letras.
+
+### 3.9 Gráficos, sobreposições e gradiente
+- `--chart-1` `#17162a`: série 1.
+- `--chart-2` `#a996f0`: série 2.
+- `--chart-line` `#6a4fd6`: linha.
+- Preenchimento sob a linha: `#7a5ce0` de 22% a 0%.
+- `--overlay` `rgba(15,14,30,.45)`: modais. `--overlay-soft` `.3`: drawers.
+- `--login-backdrop`: `radial-gradient(120% 90% at 85% 100%, #2c2a72 0%, #1e1d4a 45%, #15142a 100%)`.
+
+### 3.10 Aliases de ação
+`--action-primary` = ink-900 · `--action-primary-hover` = ink-hover · `--action-secondary-hover` = gray-75 · `--action-ghost-hover` = gray-100 · `--link` = violet-700 · `--link-hover` = ink-900 · `--accent` = violet-500.
+
+---
+
+## 4. Tipografia
+
+**Família:** Poppins (`--font-sans: 'Poppins', system-ui, sans-serif`). Auto-hospedada em `assets/fonts/Poppins-{300,400,500,600,700}.woff2`, subconjunto latino, `font-display: swap`. Nenhuma outra família.
+
+### 4.1 Tokens
+- **Pesos:** `--fw-light 300` · `--fw-regular 400` · `--fw-medium 500` · `--fw-semibold 600` · `--fw-bold 700`
+- **Tamanhos:** `--fs-10 10.5` · `--fs-11 11` · `--fs-115 11.5` · `--fs-12 12` · `--fs-125 12.5` · `--fs-13 13` · `--fs-135 13.5` · `--fs-14 14` · `--fs-15 15` · `--fs-16 16` · `--fs-17 17` · `--fs-18 18` · `--fs-19 19` · `--fs-20 20` · `--fs-22 22` · `--fs-24 24` · `--fs-26 26`
+- **Tracking:** `--ls-tight −.02em` · `--ls-snug −.01em` · `--ls-overline .05em` · `--ls-wordmark −.035em`
+- **Altura de linha:** `--lh-tight 1.3` · `--lh-body 1.5` · `--lh-relaxed 1.6`
+
+### 4.2 Papéis (`--type-*`, atalho `font`)
+| Token | Valor | Tracking | Uso |
+|---|---|---|---|
+| `--type-kpi` | 600 24/1.2 | −.02em | Valor de KPI |
+| `--type-page-title` | 600 22/1.25 | −.01em | H1 da topbar |
+| `--type-modal-title` | 600 18/1.3 | — | Título de modal |
+| `--type-card-title` | 600 15/1.35 | — | Título de card |
+| `--type-body` | 400 13.5/1.5 | — | Corpo, inputs, botões |
+| `--type-table` | 400 13/1.45 | — | Células |
+| `--type-label` | 500 12.5/1.4 | — | Label de campo |
+| `--type-caption` | 400 11.5/1.4 | — | Legendas, badges, datas |
+| `--type-overline` | 600 11.5/1.4 | .04–.05em, MAIÚSCULAS | Seções de drawer, "JUSTIFICATIVA" |
+| `--type-wordmark` | 600 19/1 | −.035em | Nome no logo (22 no login) |
+
+### 4.3 Tamanhos específicos do mockup
+| Tamanho | Uso |
+|---|---|
+| 26 / 600 / −.02em | Total da venda (painel de resumo) |
+| 24 / 600 | Título do login |
+| 20 / 600 | Total no detalhe da venda, valores de estatística do produto |
+| 19 / 600 | Código da venda no detalhe, título do modal de movimentação |
+| 17 / 600 | Título do ConfirmDialog, nome do produto no painel ink |
+| 16 / 600 | Título do drawer, título do painel de resumo |
+| 14 / 600 | Título do AlertCard, nome do cliente |
+| 12 | Breadcrumb, erro de campo, legenda de gráfico, cabeçalho de tabela simples |
+| 11 | Eixos, contadores |
+| 10,5 | Rótulo do tooltip do gráfico |
+
+---
+
+## 5. Espaçamento, layout e grids
+
+### 5.1 Escala
+`--space-2 2` · `-4 4` · `-6 6` · `-7 7` · `-8 8` · `-10 10` · `-12 12` · `-14 14` · `-16 16` · `-18 18` · `-20 20` · `-22 22` · `-24 24` · `-28 28` · `-32 32` · `-40 40`
+
+### 5.2 Tokens semânticos
+| Token | Valor | Uso |
+|---|---|---|
+| `--page-pad-x` | 32 | Padding lateral do conteúdo e da topbar |
+| `--page-pad-top` / `--page-pad-bottom` | 4 / 40 | Conteúdo |
+| `--section-gap` | 20 | Entre blocos da página |
+| `--card-gap` | 16 | Entre cards |
+| `--toolbar-gap` | 10 | Entre controles da barra de ferramentas e botões de rodapé |
+| `--card-pad-y` / `--card-pad-x` | 20 / 22 | Padding de card |
+| `--field-gap` | 7 | Label ↔ controle |
+| `--form-gap` | 16 | Entre campos (12–14 em grids) |
+| `--sidebar-w` | 264 | Sidebar |
+| `--drawer-w` | 440 | Drawer |
+| `--modal-w` | 600 | Modal de formulário (880 no de movimentação) |
+| `--confirm-w` | 420 | Diálogo de confirmação |
+
+### 5.3 Alturas
+| Token | Valor | Uso |
+|---|---|---|
+| `--control-h-lg` | 46 | Botão grande (login, resumo da venda) |
+| — | 44 | Input contornado (login) |
+| `--control-h-md` | 42 | Botão padrão, busca, filtro |
+| `--control-h-sm` | 40 | Campo de formulário, botão sm |
+| — | 38 | Item de nav, botão voltar e sino, segmentado md |
+| `--control-h-xs` | 36 | Botão xs, botão + do catálogo |
+| `--control-h-xxs` | 34 | Botão xxs, segmentado sm, stepper, página da paginação |
+| — | 32 | Ação de linha (IconButton sm) |
+| `--row-h` / `--row-h-compact` | 64 / 52 | Linha da DataTable |
+| — | 44 | Cabeçalho da DataTable |
+
+### 5.4 Estrutura do app
+```
+┌──────────┬──────────────────────────────────────────────┐
+│ Sidebar  │ Topbar (22 / 32 / 18 — sem fundo, sem borda) │
+│ 264px    ├──────────────────────────────────────────────┤
+│ ink      │ Conteúdo (4 / 32 / 40) — coluna, gap 20      │
+│ 100vh    │   rolagem vertical própria                   │
+└──────────┴──────────────────────────────────────────────┘
+```
+Login: tela cheia com `--login-backdrop` e card centralizado de até 440px.
+
+### 5.5 Grids recorrentes
+- **KPIs:** `repeat(auto-fit, minmax(220px, 1fr))`, gap 16. Em Estoque, 210px; nas estatísticas do produto, 160px.
+- **Linhas de cards:** flex-wrap com `flex: <peso> 1 <base>`.
+  - Dashboard: `2 1 520px` + `1 1 300px` · `1 1 420px` + `1 1 360px` · `1.6 1 520px` + `1 1 320px`.
+- **Painel lateral ink + conteúdo** (detalhe do produto, perfil): `0 1 320px` (mín. 280) + `1 1 460–480px`.
+- **Nova venda:** `1 1 560px` + `0 1 360px` (mín. 300, sticky top 16).
+- **Formulários de página:** três cards `1 1 300px` lado a lado, com `align-items: stretch`.
+- **Campos dentro de modal:** `1fr 1fr`, gap 14. Campo largo com `grid-column: span 2`.
+- **Endereço:** `140px 1fr` (CEP, logradouro) e `1fr 1fr 80px` (bairro, cidade, UF).
+- **Catálogo da venda:** `repeat(auto-fill, minmax(230px, 1fr))`, gap 10.
+
+---
+
+## 6. Raios, sombras, camadas e movimento
+
+### 6.1 Raios
+| Token | Valor | Uso |
+|---|---|---|
+| `--radius-xs` | 4 | Checkbox |
+| `--radius-bar` | 5 | Topo das barras |
+| — | 6 | Skeleton, botão "mostrar senha" |
+| `--radius-sm` | 7 | Campos, itens de segmentado, ações de linha, itens de menu |
+| `--radius-md` | 8 | Botões, filtros, busca, tooltip, Notice |
+| `--radius-tile` | 9 | Blocos de ícone 38, trilho do segmentado, botão lg, JUSTIFICATIVA |
+| `--radius-lg` | 10 | Menus, TabBar, contador, cards de catálogo, AlertCard compacto |
+| `--radius-toast` | 11 | Toast, bloco de ícone 46 |
+| `--radius-card` | 12 | Cards, KPIs, área de imagem nos painéis ink |
+| `--radius-panel` | 14 | Painéis ink, container de alertas, empty state compacto |
+| `--radius-modal` | 16 | Modal, ConfirmDialog, empty state |
+| `--radius-modal-lg` | 18 | Modal de movimentação |
+| `--radius-pill` | 20 | Badges, delta, chips |
+| `--radius-auth` | 36 | Card de login |
+| `--radius-full` | 50% | Avatares, pontos, passos, sino |
+
+### 6.2 Sombras
+| Token | Valor | Uso |
+|---|---|---|
+| `--shadow-card` | `0 1px 2px rgba(23,22,42,.04)` | Cards (quase invisível) |
+| `--shadow-segment` | `0 1px 3px rgba(23,22,42,.12)` | Item ativo do segmentado |
+| `--shadow-menu` | `0 12px 32px rgba(23,22,42,.14)` | Dropdowns |
+| `--shadow-toast` | `0 14px 40px rgba(8,8,30,.3)` | Toast |
+| `--shadow-modal` | `0 30px 80px rgba(8,8,30,.35)` | Modais |
+| `--shadow-auth` | `0 30px 80px rgba(8,8,30,.45)` | Card de login |
+| `--shadow-drawer` | `-20px 0 60px rgba(8,8,30,.18)` | Drawer |
+| `--ring-focus` | `0 0 0 3px rgba(23,22,42,.08)` | Foco de input contornado |
+| `--ring-error` | `0 0 0 1.5px #e5484d` | Erro de campo |
+
+Sombras pontuais:
+- Marcador do gráfico: `0 2px 6px rgba(90,60,200,.3)`.
+- Botão do switch: `0 1px 2px rgba(0,0,0,.2)`.
+- Seletor de cliente aberto: `0 16px 40px rgba(8,8,30,.35)`.
+
+### 6.3 Camadas (z-index)
+| z | Camada |
+|---|---|
+| 2 | Tooltip do gráfico |
+| 20 / 30 | Fundo clicável / painel de dropdown (FilterMenu, seletor de cliente) |
+| 40 / 41 | Fundo / painel do drawer |
+| 50 | Modal de formulário e de movimentação |
+| 60 | ConfirmDialog (abre por cima de um modal) |
+| 70 | Toast |
+
+### 6.4 Movimento
+| Token | Valor | Uso |
+|---|---|---|
+| `--dur-fast` | .15s | Fundo no hover, cursor e tooltip do gráfico |
+| `--dur-base` | .2s | Botão e trilho do switch |
+| `--dur-bar` | .4s | Altura de barra, largura de progresso |
+| `--dur-chart` | .6s | Donut (`ease`) |
+| `ca-spin` | .7s linear infinite | Spinner |
+| `ca-shimmer` | 1,3s linear infinite | Skeleton (gradiente `#f1f1f4 → #e7e7ec → #f1f1f4`, 960px) |
+
+**Proibido:** bounce, transição de página, escala no hover ou clique, fade de entrada em modais.
+
+### 6.5 Transparência e gradientes
+- **Desfoque:** nunca.
+- **Transparência:** só em branco rgba sobre ink e nos fundos de sobreposição.
+- **Gradientes permitidos:**
+  - Fundo do login.
+  - Preenchimento sob a linha do gráfico.
+  - Grade de 25% do gráfico de barras (`repeating-linear-gradient` com `#f1f1f5`).
+  - Shimmer do skeleton.
+
+---
+
+## 7. Estados de interação
+
+| Elemento | Repouso | Hover | Ativo / selecionado | Foco |
+|---|---|---|---|---|
+| Botão primário | `#17162a` / branco | `#2a2945` | — | — |
+| Botão secundário | branco, borda `#dedde6` | `#f7f7fa` | — | — |
+| Botão ghost | transparente, `#5d5c6d` | `#f0f0f4` | — | — |
+| Botão link | violeta `#5a3ec6`, 12,5/600 | texto `#17162a` | — | — |
+| Danger | `#d1343a` | `#b52a30` | — | — |
+| Danger contornado | branco, borda `#f3c2c4`, `#c42f37` | `#fdecec` | — | — |
+| Inverse | branco / ink, 600 | `#ece8fb` | — | — |
+| Inverse contornado | transparente, borda `.25` | `rgba(255,255,255,.06)` | — | — |
+| IconButton ghost | `#3b3a4a` | `#efeff3` (sm) / `#f4f4f6` (md/lg) | — | — |
+| IconButton danger | `#d1343a` | `#fdecec` | — | — |
+| IconButton contornado | borda `#e3e2ea` | `#f6f6f9` | — | — |
+| Linha de tabela | branco | `#fafafc` | — | — |
+| Item da sidebar | `#a9a8bd` | texto branco | fundo `.08`, branco 600, chevron visível | — |
+| Tab da TabBar | `#a9a8bd` | texto branco | fundo `.1`, branco 600 | — |
+| Segmentado | texto `#6b6a7c` | — | pill branca + `shadow-segment`, texto primário | — |
+| Item de menu | transparente | `#f4f4f7` | check violeta à direita | — |
+| FilterMenu | borda `#dedde6` | — | `#f1edfd` / `#cfc3f5` / `#4b31b8`, rótulo "Label: valor" | — |
+| Campo preenchido | `#f4f4f6`, borda transparente | — | — | fundo branco + borda `#17162a` |
+| Campo contornado | branco, borda `#e1e0e8` | — | — | borda ink + `ring-focus` |
+| Campo com erro | + `ring-error` | — | — | — |
+| Checkbox | borda `#c9c8d3` | — | ink + check branco 12px | — |
+| Switch | `#d6d5de` | — | `#7a5ce0`, botão em x=16 | — |
+| Card de alerta | borda `#ebebf0` | — | não lido: borda `#ddd5f7` + brilho violeta + ponto 8px | — |
+| Categoria de alerta | transparente | — | `#f5f5f8`, borda direita 3px ink, círculo ink | — |
+| Paginação | `#4b4a5c` | — | `#f0f0f4`, 600 | — |
+| Desabilitado | opacidade .5, cursor `not-allowed` | — | — | — |
+| Sem estoque (botão +) | `#f0f0f4`, ícone `#a3a2b3`, `not-allowed` | — | — | — |
+
+Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("Entrando…").
+
+---
+
+## 8. Iconografia
+
+- **Sistema:** Tabler Icons webfont **v3.19.0** via jsDelivr (`tokens/icons.css`). Uso: `<i class="ti ti-package"></i>`. Só estilo outline.
+- **Proibido:** emoji, ícones PNG, SVGs desenhados à mão, outra biblioteca.
+
+| Tamanho | Uso |
+|---|---|
+| 12–13 | Check do checkbox, ícone do badge, seta do delta |
+| 14–15 | Chevrons, stepper −/+, botões xs/xxs, ícones de passo |
+| 16 | Itens de segmentado, ícone de campo estático, olho do perfil |
+| 17 | Botões md, ações de linha, Notice, cabeçalho de seção de card |
+| 18–19 | Sidebar (19), blocos de ícone 38 (19), busca (18), TabBar (18), fechar (19), seletor de cliente |
+| 21 | Sino da topbar |
+| 22–26 | Bloco de ícone 46, ConfirmDialog (23), cabeçalho do drawer (23), empty states (24–26) |
+| 64–72 | Área de "imagem" do produto nos painéis ink |
+
+### Vocabulário fixo
+- **Módulos:** dashboard `layout-dashboard` · vendas `shopping-cart` · clientes `users` · produtos `package` · serviços `tool` · estoque `building-warehouse` · movimentações `arrows-exchange` · fornecedores `truck` · despesas `receipt-2` · relatórios `chart-bar` · alertas `sparkles` · categorias `tags` · usuários `user-shield` · perfil `user-circle` · sair `logout`
+- **Produtos:** `device-laptop`, `mouse`, `keyboard`, `device-desktop`, `device-sd-card`, `camera`, `router`, `cpu`, `headset`, `cable`, `device-desktop-cog` (formatação)
+- **Ações:** `plus`, `pencil`, `trash`, `eye`, `check`, `checks`, `x`, `arrow-left/right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `file-export`, `cash` (marcar como pago), `circle-x` (cancelar venda), `key`, `square-rounded-plus` (entrada rápida)
+- **Filtros:** `filter`, `category`, `tags`, `stack-2`, `toggle-left/right`, `map-pin`, `calendar`, `user`, `shield`
+- **KPIs:** `currency-real`, `receipt-2`, `shopping-cart`, `clock-dollar`, `stack-2`, `alert-triangle`, `package-off`, `trophy`, `chart-pie`, `arrows-diff`, `calendar-stats`
+- **Alertas:** `package-off` (estoque), `truck-loading` (reposição), `trending-up` (despesas), `calendar-due` (vencida), `chart-arrows-vertical` (tendências), `chart-pie` (ABC), `bulb` (oportunidade)
+- **Formulários:** `id`, `address-book`, `map-pin`, `lock` (campo bloqueado), `calendar`, `info-circle`, `alert-circle`, `eye` / `eye-off`, `shield-check`
+
+---
+
+## 9. Conteúdo e tom
+
+**Idioma.** Sempre português do Brasil.
+
+**Formatos**
+| Tipo | Formato |
+|---|---|
+| Moeda | `R$ 84.320,50` (`toLocaleString('pt-BR', {style:'currency', currency:'BRL'})`) |
+| Moeda no eixo do gráfico | `R$ 90k`, `R$ 8,3k` |
+| Data / hora | `26/11/2026`, `15:42`, "26/11/2026 às 15:42" |
+| Milhar | `1.284` |
+| Percentual | `+12,4%` / `−4,2%`, com sinal de menos verdadeiro (U+2212) |
+| Quantidade | `23 un.`, `+5 un.` / `−2 un.` |
+| Documentos | CPF `000.000.000-00`, CNPJ `00.000.000/0000-00`, CEP `00000-000`, telefone `(00) 00000-0000` |
+| Códigos | Venda `VD-1052`, produto `NB-00124` / `PER-00311` / `HW-00452` / `MON-00078`, serviço `SRV-0001` |
+
+**Voz.** Neutra, profissional e prestativa. Usa imperativo implícito ("Informe…", "Selecione…") e saudação inclusiva ("Seja bem-vindo(a).").
+
+**Caixa.** Frase em tudo: títulos, botões, nav, colunas. MAIÚSCULAS só em overlines.
+
+**Botões = verbo + objeto**
+- Criar: "Adicionar", "Nova venda", "Nova despesa", "Novo usuário", "Nova categoria", "Registrar movimentação".
+- Salvar: "Salvar produto", "Salvar cliente", "Salvar alterações", "Atualizar senha".
+- Ações: "Confirmar venda", "Marcar como pago", "Cancelar venda", "Registrar entrada", "Registrar saída", "Exportar".
+- Navegar: "Ver todos", "Ver relatório", "Limpar filtros", "Marcar todos como lidos".
+- Cancelar é sempre "Cancelar". Em diálogo destrutivo, a volta é "Voltar". Nos drawers, "Fechar".
+
+**Subtítulos explicam o dado:** "Unidades vendidas no período", "Valores recebidos e pendentes", "Últimos 6 meses", "Serviços não possuem controle de estoque.", "Dados consolidados até 26/11/2026 às 15:42".
+
+**Placeholders com exemplo real:** "Ex.: Mouse Logitech MX Master 3S", "Ex.: PER-00311", "Ex.: Energia elétrica", "Procure por nome, identificador ou categoria…" (caractere de reticências), "Selecione o fornecedor", "Deixe em branco para manter".
+
+**Mensagens**
+| Tipo | Exemplos |
+|---|---|
+| Erro de campo | "Campo obrigatório.", "Informe um e-mail válido.", "Informe um CEP válido.", "As senhas não coincidem." |
+| Erro de formulário | "Adicione ao menos um item à venda.", "Selecione o cliente da venda.", "E-mail ou senha incorretos. Verifique os dados e tente novamente." |
+| Toast (passado) | "Venda VD-1053 registrada com sucesso.", "Produto salvo com sucesso.", "Registro excluído.", "Todos os alertas foram marcados como lidos." |
+| Confirmação | Título: "Excluir registro?". Texto: "“{nome}” será removido permanentemente. Esta ação não poderá ser desfeita." |
+| Vazio | "Nenhum registro encontrado" + "Ajuste os termos da pesquisa ou remova os filtros aplicados para ver mais resultados." · "Nenhum item adicionado" · "Tudo em dia por aqui" · "Nenhuma movimentação registrada nos últimos 30 dias." · "Nenhum registro." |
+| Regra do sistema | "Quando o estoque ficar abaixo do mínimo, o sistema gera um alerta de reposição automaticamente." · "CPF e perfil de acesso só podem ser alterados por outro administrador." |
+
+**Alertas inteligentes** seguem sempre esta ordem: título com o fato → descrição quantificada → **JUSTIFICATIVA** com dado e sugestão ("Sugestão de compra: 15 unidades.") → categoria + data → uma ação.
+
+**Proibido:** emoji, exclamações e gírias. Unicode só para "·", "…", "–" (intervalo), "—" (vazio) e "→".
+
+---
+
+## 10. Referência de componentes
+
+Namespace do bundle: `window.ComRcioGilDesignSystem_50ae98`.
+
+```html
+<link rel="stylesheet" href="styles.css">
+<script src="_ds_bundle.js"></script>
+<script type="text/babel">const { Button, Card } = window.ComRcioGilDesignSystem_50ae98;</script>
+```
+
+Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta tem um card `*.card.html`.
+
+### 10.1 core/
+
+**Button**
+| Prop | Valores | Padrão |
+|---|---|---|
+| `variant` | `primary`, `secondary`, `ghost`, `link`, `danger`, `danger-outline`, `inverse`, `inverse-outline` | `primary` |
+| `size` | `lg` 46/20px pad/9r/14px · `md` 42/18/8r/13,5 · `sm` 40/16/13 · `xs` 36/14/12,5 · `xxs` 34/12/12,5 | `md` |
+| `icon` / `iconRight` | classe Tabler | — |
+| `loading` | bool (spinner) | false |
+| `block` | bool (100%) | false |
+
+- Peso 500 (inverse 600), gap 8.
+- Use um primário por barra de ferramentas ou rodapé, sempre à direita.
+
+**IconButton**
+| Prop | Valores | Padrão |
+|---|---|---|
+| `icon` | classe Tabler | obrigatório |
+| `title` | texto pt-BR (vira tooltip e aria-label) | obrigatório |
+| `size` | `sm` 32 / 7r / ícone 17 · `md` 34 / 8r / 19 · `lg` 38 / 9r / 21 | `sm` |
+| `variant` | `ghost`, `outline`, `danger`, `on-dark` | `ghost` |
+| `dot` | ponto vermelho 8px com borda branca 2px (top 8, right 9) | false |
+| `iconSize` | px | — |
+
+**Badge**
+- `tone`: `success`, `warning`, `danger`, `neutral`, `info`, `blue`, `rose`, `dark`.
+- `dot` (padrão true), `icon`.
+- Pill com padding 3/10, raio 20, 11,5/500, ponto 6px, gap 6.
+- `dot={false}` para tags de tipo ou categoria.
+
+**CountBadge**
+- `solid`: mín. 20×20, violeta, branco 11/600 (sidebar, categorias).
+- `soft`: 1/8, `#efebfc` / `#5a3ec6` ("4 não lidos").
+- `on-dark`: dentro da TabBar.
+
+**Avatar**
+- Props: `name`, `initials`, `size` (36 por padrão), `colorIndex` (0–4).
+- Tamanhos: 32 menus · 34 seletor de cliente · 36 tabelas · 40 topbar · 44 cliente no detalhe · 48 drawer · 96 perfil.
+
+**IconTile**
+- Props: `icon`, `tone` (`neutral`, `inverse`, + tons semânticos), `size` (38), `radius` (≈ size × .24), `iconSize`, `round`.
+- Tamanhos:
+  - 30 / 8r: seção de form.
+  - 34: KPI.
+  - 36: alerta compacto.
+  - 38 / 9r: linha de tabela.
+  - 40 / 10r: alerta.
+  - 46 / 11r: recibo da venda.
+  - 48 / 12r: drawer.
+  - 56 / 16r: empty state.
+
+**Logo / Seal**: ver §2.
+
+### 10.2 forms/
+
+**Field**
+- Props: `label`, `required` (asterisco `#e5484d`), `error` (12px `#c42f37`), `hint` (12px `#8a8999`).
+- Gap 7.
+
+**Input**
+| Prop | Valores |
+|---|---|
+| `variant` | `filled` (40, `#f4f4f6`, 7r, 13,5) · `outline` (44, branco, borda `#e1e0e8`, 8r, 14) · `search` (42, borda `#dedde6`) |
+| `label`, `required`, `hint` | — |
+| `error` | bool → ring; string → ring + mensagem |
+| `prefix` | ex. "R$" (left 12, padding-left 38) |
+| `icon` | ícone à esquerda (left 14, 18px, padding-left 42) |
+| `revealable` | senha com olho (padding-right 46) |
+| `fieldStyle` | estilo do Field (ex. `gridColumn: 'span 2'`) |
+
+**Select**
+- Props: `options` (string ou `{value,label}`), `placeholder`, `label`, `required`, `error`, `hint`.
+- Estilo filled, chevron em right 12 / top 12, padding-right 34.
+
+**Textarea**
+- Props: `label`, `counter` (com `maxLength` mostra "n/400"), `error`.
+- Min-height 90 (220 no form de produto), line-height 1,55, padding 10/12, redimensiona na vertical.
+
+**StaticField**
+- Valor somente leitura, 40px `#f4f4f6`, texto `#6b6a7c`.
+- `icon`: `ti-calendar` para datas, `ti-lock` para bloqueado.
+- `tone`: status calculado (fundo do tom, ponto 7px, 12,5/500, centralizado).
+
+**Checkbox**: 17px, raio 4, borda 1,5 `#c9c8d3`. Marcado = ink com check 12. Label 12,5 `#3b3a4a`.
+
+**Switch**: 34×20, raio 10, botão 16. Ligado = `#7a5ce0`. Transição .2s.
+
+**SegmentedControl**
+- Props: `options` (`{value,label,icon}`), `value`, `onChange`, `variant` (`light`/`dark`), `size` (`sm` 34 / `md` 38), `block`.
+- Trilho com padding 3, raio 9, gap 2. Itens com raio 7, 13/500.
+
+**QuantityStepper**: 34px, borda `#dedde6`, raio 8, botões 32, valor 13/600 mín. 34. Os limites ficam com opacidade .35. Props `min`/`max`.
+
+### 10.3 data/
+
+**Card**
+| Prop | Efeito |
+|---|---|
+| `title` / `subtitle` | 15/600 · 12,5 muted (margin-top 2) |
+| `action` | Slot à direita do cabeçalho (geralmente `Button variant="link"`) |
+| `icon` + `iconTone` | Bloco de 30px antes do título (seções de formulário) |
+| `flush` | Sem padding; cabeçalho 18/22/14; use quando o corpo é tabela |
+| `inverse` | Painel ink: raio 14, padding 24, gap 18, título 16/600 |
+
+Padrão: borda `#ebebf0`, raio 12, `shadow-card`, padding 20/22, gap 16.
+
+**KpiCard**
+- Props: `label`, `value`, `icon`, `tone`, `delta`, `deltaTone`, `foot`, `onClick`.
+- Padding 18/20, gap 10. Label 13 `#5d5c6d`, valor 24/600 −.02em.
+- Delta em pill 2/7: verde se ≥ 0, vermelho se < 0, com `trending-up` / `trending-down`.
+- Despesas subindo = `deltaTone="danger"`.
+
+**DataTable**
+
+`columns[]` aceita `key`, `label`, `width` (trilha de grid), `align` (`left`/`center`/`right`), `type` e `render`. Tipos de célula:
+
+| `type` | Formato do valor |
+|---|---|
+| `main` | `{icon, title, sub}`: bloco de ícone 38, título 13,5/500, sub 12 muted |
+| `person` | `{name, sub, colorIndex}`: avatar 36 |
+| `badge` | `{label, tone, dot?}` |
+| `stock` | `{value, label, pct, tone}`: valor 600, rótulo do tom e barra de 5px |
+| `strong` | texto 13/600 |
+| `text` | string (até 2 linhas) ou `{text, sub}` |
+
+Outras props:
+- `rows`, `rowKey`, `onRowClick`, `minWidth` (rolagem horizontal; 820–1140 conforme a tela).
+- `actions(row)` → `[{icon, title, danger, onClick}]`: coluna de 116px à direita, gap 2.
+- `density`: `comfortable` (64) ou `compact` (52).
+- `loading`: 5 linhas skeleton.
+- `empty`: geralmente `<EmptyState/>`. `footer`: geralmente `<Pagination/>`.
+
+Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de célula 8/10, divisória `#f1f1f5`, hover `#fafafc`.
+
+**Pagination**
+- Props: `page`, `pages`, `info` ("Exibindo 1–10 de 126"), `onChange`.
+- Layout: "Anterior" (secundário xs) · páginas 34×34 · "Próximo".
+- Elipse "…" acima de 6 páginas. Padding 14/16.
+
+**ProgressBar**
+- Props: `value` 0–100, `tone`, `color`, `height` (5 listas / 12 nível de estoque), `marker` (traço ink de 2px no % do mínimo).
+- Trilho `#f0eff4`.
+
+**EmptyState**
+- Props: `icon` (`ti-search-off`), `tone`, `title`, `description` (máx. 360px), `action`.
+- Padrão: padding 56/24, bloco 56 / 16r / ícone 26, título 15/600.
+- `compact`: padding 44/24, bloco 52 / 14r / ícone 24, título 14.
+
+**Skeleton**
+- Props: `width`, `height` (11), `radius` (6), `shimmer`.
+- Linhas principais com shimmer; secundárias estáticas em `#f3f3f6`.
+
+**InfoList**
+- Props: `items` `[{k, v, color}]`, `inverse`, `size` (12,5 cards / 13 drawers), `gap` (10 / 11).
+- Chave muted à esquerda, valor 500 (600 no inverse) à direita.
+
+### 10.4 charts/
+
+**LineChart**
+- Props: `values`, `labels`, `height` (220), `format` (BRL), `axisFormat` ("R$ 8k").
+- Curva bezier suave, traço 2,25 `#6a4fd6`, preenchimento violeta 22%→0, 5 ticks (o tick-base é sólido `#e6e5ec`, os demais tracejados `#ececf2`), margem do eixo 52.
+- Hover: linha-guia `#d9d2f7`, marcador 12px branco com borda 3 violeta, tooltip ink 6/10 raio 8.
+- O rótulo ativo do eixo X fica em negrito.
+
+**BarChart**
+- Props: `data` `[{label, values[], tip, max}]`, `series` `[{label, color}]` (ink + lilás), `ticks` (4 rótulos), `height` (200), `barMax` (22).
+- Barras com 30% de largura, gap 5, raio `5 5 0 0`.
+
+**ChartLegend**: quadrados de 10px com raio 3, 12px, gap 14.
+
+**Donut**
+- Props: `value` 0–1, `size` (148), `stroke` (16), `label`, `caption`, `color` / `track`.
+- Centro: 24/600 + legenda 11,5.
+
+**RankList**
+- Props: `items` `[{rank, icon, name, pct, value, sub}]`, `onItemClick`.
+- Grid `22px 38px 1fr auto`, barra violeta de 5px, padding 9/4.
+
+### 10.5 navigation/
+
+**Sidebar**
+- Props: `groups` `[{label, items: [{key, label, icon, badge}]}]`, `active`, `onNavigate`.
+- 264px ink. Rótulo de grupo 11,5 `#83829a` (padding 16/12/6).
+- Itens de 38px, raio 8, ícone 19, gap 12. Chevron de 14px só no ativo. Badge violeta para contagem.
+
+**Topbar**
+- Props: `crumb`, `title`, `onBack` (botão contornado lg), `user` `{name, role}`, `unread`, `onBell`, `onProfile`, `actions`.
+- Breadcrumb 12 `#8a8999`, título 22/600.
+- Divisória vertical 1×34 `#e4e3ea` com margem 0/10. Chip do usuário: avatar 40 + nome 13,5/600 + perfil 11,5.
+
+**TabBar**
+- Props: `tabs` `[{key, label, icon, count}]`, `active`, `onChange`.
+- Faixa ink com raio 10 e padding 6. Tabs de 40px, raio 7, ícone 18, gap 9, rolagem horizontal.
+
+**FilterMenu**
+- Props: `label`, `icon`, `options`, `value` ('' = sem filtro), `onChange`, `allLabel` ("Todos" ou "Todas").
+- Botão de 42px. Menu na posição top 48, mín. 220, raio 10, padding 6, itens de 36.
+
+**Stepper**
+- Props: `steps` `[{label, sub, state: done|error|todo}]`, `progress` (0–100), `color`.
+- Trilho de 3px em top 14. Passos de 30px: done = violeta com check; error = `#e5484d` com x; todo = branco com borda `#c9c8d3`.
+- Mín. 120 por passo. As pontas alinham à esquerda e à direita.
+
+### 10.6 feedback/
+
+**Modal**
+- Props: `title`, `subtitle`, `onClose`, `footer`, `width` (600), `inline`.
+- Cabeçalho 22/24/6, corpo 18/24, rodapé 14/24/22 com borda `#f0f0f4`.
+- Altura máx. 92vh, raio 16.
+
+**ConfirmDialog**
+- Props: `title`, `description`, `confirmLabel` ("Excluir"), `cancelLabel` ("Voltar"), `onConfirm`, `onCancel`.
+- 420px, padding 26, gap 14. Círculo de 48 `#fdecec` com `alert-triangle` 23 `#d1343a`.
+- Botões sm alinhados à direita.
+
+**Drawer**
+- Props: `title`, `subtitle`, `badge`, `avatar` ou `icon`, `sections` `[{title, text, items}]`, `footer`, `onClose`.
+- 440px. Cabeçalho 24/24/18. Seções 18/0 com overline e divisória `#f3f3f6`.
+- Rodapé 16/24: "Fechar" + "Editar" (cada um com flex 1).
+
+**Toast**
+- Prop: `message`.
+- Fixo em right 24 / bottom 24. Ink, padding 12/16/12/14, raio 11, círculo verde de 24 com check.
+- **Duração: 3s**. Um por vez: o novo substitui o anterior.
+
+**Notice**
+| `tone` | Aparência |
+|---|---|
+| `info` | `#f8f8fa`, raio 9, `info-circle` violeta, 12px `#5d5c6d`, lh 1,5 |
+| `tip` | Sem caixa, `bulb` violeta, 12,5 `#3b3a4a` |
+| `danger` | `#fdecec` / `#c42f37`, raio 8, padding 10/12, `alert-circle` |
+| `danger-on-dark` | `rgba(229,72,77,.15)` / `#ffb3b6` |
+
+**AlertCard**
+- Props: `icon`, `tone`, `title`, `description`, `justification`, `category`, `date`, `unread`, `actionLabel`, `onAction`, `onToggleRead`, `compact`, `onClick`.
+- **Completo:**
+  - Padding 18, gap 12. Bloco de ícone 40, título 14/600.
+  - JUSTIFICATIVA recuada 54px (`#f8f8fa`, raio 9, padding 12/14).
+  - Rodapé com chip de categoria, "Não visualizado" / "Visualizado", ghost "Marcar como lido" e primário xxs com a ação.
+- **Compacto:** borda `#f0eff4`, raio 10, padding 12, bloco 36, linha "categoria · data".
+
+---
+
+## 11. Classes utilitárias (`components/components.css`)
+
+| Classe | Função |
+|---|---|
+| `.ca-btn` + `--primary/--secondary/--ghost/--link/--danger/--danger-outline/--inverse/--inverse-outline` + `--lg/--sm/--xs/--xxs/--block` | Base dos botões, com hover e disabled |
+| `.ca-iconbtn` + `--md/--lg/--outline/--danger/--on-dark`, `.ca-iconbtn__dot` | Botão de ícone e ponto de não lido |
+| `.ca-field-input` + `--outline/--search` | Inputs, selects e textareas, com foco |
+| `.ca-row`, `.ca-row--click` | Hover de linha e cursor |
+| `.ca-nav-item`, `--active` | Item da sidebar |
+| `.ca-tab`, `--active` | Tab da TabBar |
+| `.ca-menu-item` | Item de dropdown |
+| `.ca-skel` | Shimmer |
+| `.ca-spinner` | Spinner branco 16px |
+
+Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antialiasing, placeholder `#a3a2b3`, links violeta (hover ink + sublinhado).
+
+---
+
+## 12. Navegação
+
+### 12.1 Sidebar (7 grupos)
+| Grupo | Itens (ícone) |
+|---|---|
+| Visão geral | Dashboard (`layout-dashboard`) |
+| Comercial | Vendas (`shopping-cart`) · Clientes (`users`) · Produtos (`package`) · Serviços (`tool`) |
+| Estoque | Visão geral (`building-warehouse`) · Movimentações (`arrows-exchange`) · Fornecedores (`truck`) |
+| Financeiro | Despesas (`receipt-2`) · Relatórios (`chart-bar`) |
+| Inteligência | Alertas e recomendações (`sparkles`) + contador de não lidos |
+| Administração | Categorias (`tags`) · Usuários (`user-shield`) |
+| Conta | Meu perfil (`user-circle`) · Sair (`logout`) |
+
+### 12.2 Topbar e breadcrumb
+- O breadcrumb é o nome do grupo; em subtelas, "Grupo · Tela" (ex.: "Comercial · Vendas").
+- Subtelas mostram o botão voltar: nova venda, detalhe da venda, formulário e detalhe do produto, formulário do cliente.
+- O sino leva a Alertas e mostra o ponto vermelho quando há não lidos. O chip do usuário leva ao Perfil.
+
+### 12.3 Abas
+- **Estoque:** a TabBar (Visão geral · Movimentações · Fornecedores) navega entre telas.
+- **Clientes, Vendas, Categorias e Relatórios:** a TabBar filtra a própria lista.
+
+---
+
+## 13. Padrões de tela
+
+### 13.1 Login
+- Fundo `--login-backdrop`. Card de até 440px, raio 36, padding 52/48/48, gap 18, `shadow-auth`.
+- Conteúdo:
+  - Logo lg padrao.
+  - Título "Entre em sua conta" (24/600).
+  - Subtítulo "Seja bem-vindo(a). Informe seus dados de acesso." (13,5 muted).
+  - E-mail e Senha (outline 44, senha com olho).
+  - Checkbox "Lembrar login" + link "Esqueceu a senha?" (12,5/600 ink).
+  - Botão lg block "Entrar" ("Entrando…" + spinner).
+- Erro de credencial: Notice danger.
+
+### 13.2 Dashboard
+1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `ti-calendar` (40px, borda `#dedde6`).
+2. KPIs: Faturamento (info) · Despesas (rose, delta danger quando sobe) · Vendas realizadas (blue) · A receber (warning).
+3. "Evolução do faturamento" (LineChart, com "Total no período" 18/600 no slot do cabeçalho) + "Recebimentos" (Donut, legenda recebido/pendente, botão secundário "Ver vendas com pagamento pendente").
+4. "Receitas x despesas" (BarChart, 6 meses, linha "Resultado de novembro" em verde) + "Produtos mais vendidos" (RankList top 5, link "Ver relatório").
+5. "Vendas recentes" (tabela simples: Venda · Cliente · Total · Pagamento) + "Alertas inteligentes" (contador suave "n não lidos" + 3 AlertCards compactos).
+
+### 13.3 Telas de lista (padrão comum)
+1. TabBar, opcional.
+2. KPIs, opcional (Estoque, Despesas, Relatórios).
+3. Barra de ferramentas, nesta ordem:
+   - Busca (`flex: 1 1 280px`, `ti-search`).
+   - FilterMenus.
+   - Botão secundário.
+   - Primário à direita.
+4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N").
+5. Ações de linha:
+   - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash` (`#d1343a`).
+   - Excluir abre o ConfirmDialog.
+
+| Tela | Abas | Filtros | Botões | Colunas |
+|---|---|---|---|---|
+| **Produtos** | — | Categoria · Disponibilidade · Situação | Adicionar | Produto e identificador · Categoria · Preço · Estoque · Mínimo · Situação · Cadastro |
+| **Serviços** | — | Categoria (Manutenção, Montagem, Software, Redes) · Situação | Adicionar | Serviço · Descrição · Categoria · Preço · Situação · Cadastro |
+| **Clientes** | Todos · Pessoa física · Pessoa jurídica | Situação | Adicionar | Nome e contato · Tipo · CPF/CNPJ · Telefone · Cidade · Situação · Cadastro |
+| **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
+| **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
+| **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
+| **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
+| **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
+| **Categorias** | Todas · Produtos · Serviços · Despesas | Situação | Nova categoria | Categoria · Tipo · Itens vinculados · Situação |
+| **Usuários** | — | Perfil · Situação | Novo usuário | Usuário · CPF · Perfil de acesso (badge dark/neutral) · Situação · Cadastro |
+
+KPIs por tela:
+- **Estoque:** Produtos ativos · Unidades em estoque · Estoque baixo · Sem estoque. A tabela é ordenada pela razão estoque/mínimo, com ação rápida `square-rounded-plus` violeta "Registrar entrada".
+- **Despesas:** Total no período · Despesas pagas · Despesas pendentes · Variação mensal.
+
+O clique na linha abre:
+- Produto → detalhe do produto.
+- Venda → detalhe da venda.
+- Cliente, fornecedor, serviço, despesa e movimentação → Drawer.
+- Categoria e usuário → modal de edição.
+
+### 13.4 Relatórios
+- TabBar: Vendas · Faturamento · Despesas · Estoque · Mais vendidos · Comparativo.
+- Filtro "Período" (Últimos 12 meses / 6 meses / Este ano) + nota "Dados consolidados até…". Sem busca e sem paginação.
+- Cada aba segue a sequência 4 KPIs (3 em Mais vendidos) → card com BarChart → tabela.
+
+| Aba | Gráfico | Tabela |
+|---|---|---|
+| Vendas | Vendas por mês | Mês · Vendas · Ticket médio · Faturamento |
+| Faturamento | Mensal, comparado ao período anterior (2 séries) | Categoria · Itens · Faturamento · Participação (barra) |
+| Despesas | Despesas por mês | Categoria · Lançamentos · Valor · Participação |
+| Estoque | Valor por categoria | Produto crítico · Atual · Mínimo · Sugestão de compra · Situação |
+| Mais vendidos | Unidades por produto | Produto · Unidades · Faturamento · Participação · Curva ABC (A = dark, B = info, C = neutral) |
+| Comparativo | Faturamento semanal, out × nov | Indicador · Outubro · Novembro · Variação (badge verde/vermelho) |
+
+### 13.5 Nova venda
+- **Coluna esquerda:**
+  - Card de catálogo: busca contornada + segmentado (Todos · Produtos · Serviços) + "Mais vendidos" / "Resultados da pesquisa".
+  - Grade de cards de item: bloco 40, nome, "n em estoque" / "Serviço" / "Sem estoque" em vermelho, preço 600, botão + ink de 36.
+  - Card flush "Itens da venda": Item · Preço unit. · Quantidade (stepper, máx. = estoque) · Subtotal · lixeira. Vazio → EmptyState compacto.
+- **Painel ink sticky "Resumo da venda":**
+  - Seletor de cliente obrigatório: botão de 52px; dropdown branco com avatares.
+  - Responsável e Data.
+  - Produtos / Serviços / Total (26/600).
+  - Situação do pagamento (segmentado escuro Pago · Pendente).
+  - Notice danger-on-dark.
+  - "Cancelar" (inverse-outline) + "Confirmar venda" (inverse, flex 1).
+
+### 13.6 Detalhe da venda
+- **Card de cabeçalho:**
+  - Bloco de ícone 46 ink com `receipt`, código 19/600 + badges de situação e de pagamento, "Registrada em … por …".
+  - Ações: "Marcar como pago" (secundário sm, `cash`) e "Cancelar venda" (danger-outline sm, `circle-x`).
+  - Stepper: Venda registrada → Venda concluída → Pagamento recebido. Cancelada = passo de erro em vermelho.
+- **Corpo:**
+  - Card "Itens comercializados" (Item · Tipo · Preço unit. · Qtd. · Subtotal) com totais à direita (Total da venda 20/600).
+  - Lateral: card "Cliente" (avatar 44 + InfoList) e card "Informações da venda" (InfoList).
+
+### 13.7 Formulário de produto
+- Três cards: "Informações do produto", "Preço e estoque" e "Descrição do produto".
+  - **Informações do produto:** Nome*, SKU*, Categoria, Situação cadastral.
+  - **Preço e estoque:** Preço de venda* com "R$" · Qtd. em estoque · Estoque mínimo* · Status do estoque (StaticField com tom) · Data de cadastro (StaticField) · Notice info no rodapé.
+  - **Descrição do produto:** Textarea de 220 com contador /400.
+- Rodapé da página à direita: "Cancelar" (secundário) + "Salvar produto" (primário com `check`, padding 24).
+
+### 13.8 Detalhe do produto
+- **Painel ink (320):**
+  - Área de imagem de 170px `rgba(255,255,255,.06)` com ícone 72.
+  - Nome 17/600 + descrição `#c9c8d8`.
+  - InfoList inverse.
+  - "Editar" (branco, 40px) + lixeira contornada `#ff9a9e`.
+- **Conteúdo:**
+  - Estatísticas em cards 16/18 com valor 20/600.
+  - Card "Nível de estoque": badge, "Registrar saída" / "Registrar entrada" xs, ProgressBar de 12 com marcador do mínimo, escala "0 un. · Mínimo · ideal", Notice tip.
+  - Card "Movimentações recentes": Data · Tipo · Qtd. · Origem/fornecedor · Responsável.
+
+### 13.9 Formulário de cliente
+- **"Dados cadastrais"** (`id`, info): Tipo de pessoa (segmentado block Física/Jurídica) · Nome / Razão social* · CPF / CNPJ* · Situação · Data de cadastro.
+- **"Contato"** (`address-book`, blue): E-mail · Telefone*.
+- **"Endereço"** (`map-pin`, success): CEP* · Logradouro · Bairro · Cidade · UF (2, maiúsculas).
+- Rodapé: "Cancelar" + "Salvar cliente".
+
+### 13.10 Alertas e recomendações
+- Container: borda, raio 14, flex-wrap.
+- **Trilho de categorias (290):**
+  - Categorias: Todos · Estoque · Reposição · Despesas · Tendências · Oportunidades.
+  - Cada uma tem círculo de 36, título 13,5/600, sub 11,5 e contador violeta.
+- **Lista** (fundo `#fcfcfd`):
+  - Cabeçalho: título + "n não lido(s) · gerados automaticamente a partir de vendas, estoque e despesas" + Switch "Somente não lidos" + "Marcar todos como lidos" (secundário xs `checks`).
+  - AlertCards completos. Vazio = "Tudo em dia por aqui" (success).
+
+### 13.11 Meu perfil
+- **Painel ink (320, padding 28/24):**
+  - Avatar 96 (32/600), nome 18/600, e-mail.
+  - Chip de perfil (`shield-check`, `rgba(169,150,240,.18)` / `#d6ccfa`).
+  - InfoList: CPF · Membro desde · Situação (`#8be0ae`).
+  - "Sair do sistema" (inverse-outline 42).
+- **Card "Informações pessoais":** Nome · E-mail · CPF (`lock`) · Perfil (`lock`). Nota "CPF e perfil de acesso só podem ser alterados por outro administrador." + "Salvar alterações".
+- **Card "Alterar senha":**
+  - Link "Mostrar senhas" com olho.
+  - Campos: Senha atual · Nova senha · Confirmar.
+  - Requisitos ao vivo: "Mínimo de 8 caracteres", "Uma letra maiúscula", "Um número", "Confirmação igual à nova senha" (verde com check quando atendido).
+  - Notice danger em caso de erro.
+  - "Atualizar senha" (`key`).
+
+---
+
+## 14. Modais, drawers e diálogos
+
+### 14.1 Modais de cadastro (Modal 600, grid 2 colunas)
+| Modal | Subtítulo | Campos (* obrigatório, ⟷ ocupa 2 colunas) |
+|---|---|---|
+| Nova/Editar categoria | Classifique produtos, serviços e despesas. | Nome* · Tipo de categoria* (Produto/Serviço/Despesa) · Situação · Descrição ⟷ (textarea) |
+| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* · Preço (R$)* · Situação · Data de cadastro · Descrição ⟷ |
+| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* · Perfil de acesso* · E-mail* ⟷ · Senha* · Confirmar senha* · Situação |
+| Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
+| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
+
+Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar"). Na edição de usuário, a senha não é obrigatória ("Deixe em branco para manter").
+
+### 14.2 Registrar movimentação (modal 880, raio 18)
+- **Painel ink (290):**
+  - Navegação de produto (chevrons 30) e área de imagem de 150px com ícone 64.
+  - Nome 15,5/600, InfoList (Identificador · Estoque atual · Estoque mínimo).
+  - "Cancelar" (contornado .3) + "Salvar" (branco).
+- **Formulário:**
+  - Título 19/600 + fechar.
+  - Segmentado block md: Entrada (`arrow-down-left`) / Saída (`arrow-up-right`).
+  - Card interno (padding 16, grid 2 col): Produto ⟷ · Quantidade* · Data · Fornecedor* ⟷ (só na entrada) · Observação ⟷ · "Estoque após" (`atual → depois un.`) · Status do estoque (StaticField com tom).
+  - Notice danger e nota "Responsável pelo registro: …" (12 `#8a8999`).
+
+### 14.3 Drawers de detalhe
+| Registro | Cabeçalho | Seções |
+|---|---|---|
+| Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
+| Fornecedor | Avatar · "Fornecedor" · situação | Dados cadastrais · Contato · Endereço · Entradas recentes |
+| Serviço | Ícone · SRV-0000 · situação | Informações (Controle de estoque: "Não se aplica") · Descrição (texto) |
+| Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
+| Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
+
+### 14.4 Confirmação de exclusão
+Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído.".
+
+---
+
+## 15. Validação e mensagens
+
+- **Quando valida:** ao enviar o formulário (não a cada tecla). Ao editar o campo, o erro dele some.
+- **Erro de campo:** `ring-error` em volta do controle + mensagem 12px `#c42f37` abaixo. A mensagem padrão é "Campo obrigatório.".
+- **Erro de formulário ou regra:** `Notice tone="danger"` acima das ações ("danger-on-dark" em painel ink).
+- **Login:** e-mail com formato válido e senha preenchida. Credencial inválida → Notice danger.
+- **Venda:** pelo menos 1 item e cliente selecionado. A quantidade é limitada ao estoque e produtos sem estoque não podem ser adicionados.
+- **Senha:** os quatro requisitos ao vivo (§13.11). Confirmação diferente → "As senhas não coincidem.".
+- **Sucesso:** toast de 3s e volta para a lista ou o detalhe.
+- **Status de estoque calculado:**
+  - `est = 0` → Sem estoque (danger).
+  - `est < mínimo` → Estoque baixo (warning).
+  - Caso contrário → Disponível (success).
+
+---
+
+## 16. Acessibilidade
+
+- **Contraste:** o texto principal `#1d1c2b` e o muted `#6b6a7c` passam de 4,5:1 sobre branco. O fg de cada tom tem contraste AA sobre o próprio bg. Use `#8a8999` e `#a3a2b3` só para texto auxiliar ou desabilitado. Sobre ink, use `#c9c8d8` ou mais claro para texto informativo; `#83829a` só para rótulos de grupo.
+- **Botões só com ícone:** `title` obrigatório em pt-BR. O `IconButton` também o usa como `aria-label`.
+- **Logo:** `Seal` tem `role="img"` e `aria-label` ("Comércio Ágil"). Em `<img>`, use `alt="Comércio Ágil"`.
+- **Switch:** `role="switch"` + `aria-checked`.
+- **Formulários:** o label envolve o controle (`<label>` do Field), e o asterisco indica campo obrigatório.
+- **Teclado:** todos os controles são `<button>`, `<input>` ou `<select>` nativos, então recebem foco. Os anéis de foco seguem o §7.
+- **Lacuna conhecida:** o mockup não define foco visível para botões nem fechamento por `Esc` em modais e drawers. Implemente em produção usando `--ring-focus`.
+
+---
+
+## 17. Responsividade
+
+- O mockup não define breakpoints. O layout é **fluido** e foi pensado para desktop a partir de 1280px.
+- Linhas de cards e grids de KPI quebram naturalmente (flex-wrap / auto-fit).
+- Tabelas têm `min-width` (820–1140) e rolam na horizontal dentro do card. A TabBar também rola na horizontal.
+- O drawer usa `max-width: 100vw`. Modais têm padding externo de 20 e `max-height` de 92–94vh com rolagem.
+- A sidebar é fixa em 264px. **Lacuna conhecida:** não há versão recolhida ou mobile definida. Se for necessária, ela precisa ser desenhada.
+
+---
+
+## 18. Arquivos
+
+```
+styles.css                 ponto de entrada (só @import)
+tokens/                    fonts · icons · colors · typography · spacing · radii · shadows · motion · base
+components/components.css  classes ca-* (§11)
+components/core/           Button · IconButton · Badge · CountBadge · Avatar · IconTile · Logo/Seal
+components/forms/          Field · Input · Select · Textarea · StaticField · Checkbox · Switch · SegmentedControl · QuantityStepper
+components/data/           Card · KpiCard · DataTable · Pagination · ProgressBar · EmptyState · Skeleton · InfoList
+components/charts/         LineChart · BarChart/ChartLegend · Donut · RankList
+components/navigation/     Sidebar · Topbar · TabBar · FilterMenu · Stepper
+components/feedback/       Modal · ConfirmDialog · Drawer · Toast · Notice · AlertCard
+guidelines/                cards de fundamentos (Colors · Type · Spacing · Brand)
+assets/fonts/              Poppins 300–700 (woff2)
+assets/logo/               svg/ · png/ · favicon/ (selo "á")
+ui_kits/erp/               protótipo clicável: login · dashboard · listas · nova venda · alertas
+readme.md                  guia em inglês
+SKILL.md                   entrada para agentes
+thumbnail.html             miniatura do projeto
+```
+
+**Telas do mockup que não estão no kit** (documentadas no §13–14): detalhe da venda, formulários de produto e cliente, detalhe do produto, serviços, movimentações, fornecedores, despesas, relatórios, categorias, usuários, perfil e os modais de cadastro e de movimentação.
+
