@@ -21,9 +21,9 @@ O projeto tem duas aplicações que rodam ao mesmo tempo, mais um banco de dados
 | Programa | Versão | Para que serve |
 |---|---|---|
 | JDK (Java) | **25** | Compilar e rodar a API |
-| Node.js (inclui o npm) | **24 LTS** (mínimo 22.22.3) | Rodar o Angular |
-| Angular CLI | a mais recente | Comando `ng`, para rodar e gerar código do Angular |
-| PostgreSQL | 16 ou maior | Banco de dados |
+| Node.js (inclui o npm) | **LTS mais recente** | Rodar o Angular |
+| Angular CLI | **22** | Comando `ng`, para rodar e gerar código do Angular |
+| PostgreSQL | **18** | Banco de dados |
 
 ## Sumário
 
@@ -43,16 +43,8 @@ O projeto tem duas aplicações que rodam ao mesmo tempo, mais um banco de dados
 ### Linux
 
 ```bash
+sudo apt update
 sudo apt install -y openjdk-25-jdk
-```
-
-Se aparecer `Unable to locate package openjdk-25-jdk`, sua versão do Ubuntu não tem o Java 25 no `apt`. Instale pelo SDKMAN:
-
-```bash
-sudo apt install -y zip unzip
-curl -s "https://get.sdkman.io" | bash
-# Feche e abra o terminal de novo, depois:
-sdk install java 25-tem
 ```
 
 ### Windows
@@ -110,7 +102,7 @@ node -v
 npm -v
 ```
 
-O Node deve ser **v24** (o Angular não funciona com versões abaixo da 22.22.3).
+Deve aparecer a versão LTS mais recente do Node.
 
 ---
 
@@ -129,16 +121,19 @@ Responda `S` (ou `Y`) se perguntar.
 ### Instalar (Linux e Windows)
 
 ```bash
-npm install -g @angular/cli
+npm install -g @angular/cli@22
 ```
 
-O `-g` (*global*) instala o comando `ng` para o computador todo.
+- O `-g` (*global*) instala o comando `ng` para o computador todo.
+- O `@22` fixa a versão 22, a mesma usada no projeto.
 
 ### Conferir (Linux e Windows)
 
 ```bash
 ng version
 ```
+
+Deve aparecer `Angular CLI: 22...`.
 
 Se perguntar *"Would you like to share pseudonymous usage data..."*, pode responder `N`.
 
@@ -157,16 +152,33 @@ A API espera encontrar:
 
 ### Linux
 
+**Adicionar o repositório oficial do PostgreSQL** (o `apt` padrão do Ubuntu traz uma versão mais antiga):
+
+```bash
+sudo apt install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+```
+
+Aperte `Enter` quando o script pedir confirmação.
+
 **Instalar e ligar:**
 
 ```bash
-sudo apt install -y postgresql
+sudo apt install -y postgresql-18
 sudo systemctl start postgresql
 sudo systemctl enable postgresql
 ```
 
 - `start` liga o banco agora.
 - `enable` faz ele ligar sozinho sempre que o computador iniciar.
+
+**Conferir:**
+
+```bash
+psql --version
+```
+
+Deve aparecer `psql (PostgreSQL) 18...`.
 
 **Definir a senha do usuário `postgres`** (no Linux ele vem sem senha):
 
@@ -185,7 +197,7 @@ sudo -u postgres createdb comercioagil
 ### Windows
 
 1. Acesse https://www.postgresql.org/download/windows/ e clique em **Download the installer**.
-2. Baixe a versão mais recente para **Windows x86-64** e execute.
+2. Na tabela, baixe a versão **18** para **Windows x86-64** e execute.
 3. Durante a instalação:
    - **Select Components:** deixe tudo marcado (inclui o **pgAdmin**, a interface gráfica do banco).
    - **Password:** digite `postgres` (e repita).
@@ -212,7 +224,7 @@ Escolha uma pasta para guardar o projeto e entre nela pelo terminal:
 
 ```bash
 cd ~/Documentos
-git clone <url-do-repositorio> comercioagil
+git clone https://github.com/arthurllucass/comercio_agil.git comercioagil
 cd comercioagil
 ```
 
@@ -220,13 +232,12 @@ cd comercioagil
 
 ```powershell
 cd $HOME\Documents
-git clone <url-do-repositorio> comercioagil
+git clone https://github.com/arthurllucass/comercio_agil.git comercioagil
 cd comercioagil
 ```
 
 - `cd` entra em uma pasta.
 - `git clone` baixa o projeto para uma pasta nova chamada `comercioagil`.
-- Troque `<url-do-repositorio>` pelo link do repositório (botão **Code** no GitHub).
 
 ---
 
