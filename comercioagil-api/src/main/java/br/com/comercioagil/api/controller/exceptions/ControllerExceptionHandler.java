@@ -23,14 +23,14 @@ public class ControllerExceptionHandler {
                 status.value(),
                 erro.getMessage(),
                 "Não encontrado",
-                request.getRequestURI()
-        );
+                request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
     }
 
     @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<StandardError> resourceAlreadyExists(ResourceAlreadyExistsException erro, HttpServletRequest request) {
+    public ResponseEntity<StandardError> resourceAlreadyExists(
+            ResourceAlreadyExistsException erro, HttpServletRequest request) {
 
         HttpStatus status = HttpStatus.CONFLICT;
 
@@ -39,14 +39,14 @@ public class ControllerExceptionHandler {
                 status.value(),
                 erro.getMessage(),
                 "Já existe um registro com esse dado",
-                request.getRequestURI()
-        );
+                request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationError> argumentNotValid(MethodArgumentNotValidException erro, HttpServletRequest request) {
+    public ResponseEntity<ValidationError> argumentNotValid(
+            MethodArgumentNotValidException erro, HttpServletRequest request) {
 
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
@@ -55,17 +55,18 @@ public class ControllerExceptionHandler {
                 status.value(),
                 "Dados inválidos",
                 "Verifique os campos informados",
-                request.getRequestURI()
-        );
+                request.getRequestURI());
 
-        erro.getBindingResult().getFieldErrors()
+        erro.getBindingResult()
+                .getFieldErrors()
                 .forEach(fieldError -> error.addError(fieldError.getField(), fieldError.getDefaultMessage()));
 
         return ResponseEntity.status(status).body(error);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<StandardError> messageNotReadable(HttpMessageNotReadableException erro, HttpServletRequest request) {
+    public ResponseEntity<StandardError> messageNotReadable(
+            HttpMessageNotReadableException erro, HttpServletRequest request) {
 
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
@@ -74,8 +75,7 @@ public class ControllerExceptionHandler {
                 status.value(),
                 "Corpo da requisição inválido",
                 "Verifique o formato dos dados enviados",
-                request.getRequestURI()
-        );
+                request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
     }
