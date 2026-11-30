@@ -336,22 +336,70 @@ public final class ProdutoSpecification {
 - Bean Validation cuida do formato. O service cuida das regras de negócio. O banco garante a integridade.
 - CPF ou CNPJ do cliente é validado conforme o `tipo`, nunca os dois no mesmo campo.
 
+### Respostas de sucesso
+
+| Operação | Status | Corpo |
+|---|---|---|
+| Listagem | 200 | `PagedModel<<Entidade>ResponseDTO>` (`new PagedModel<>(page)`) |
+| Consulta por id | 200 | `<Entidade>ResponseDTO` |
+| Criação | 201 | `<Entidade>ResponseDTO`, com o cabeçalho `Location` apontando para o recurso criado |
+| Edição (inclusive inativação) | 200 | `<Entidade>ResponseDTO` atualizado |
+| Operação sem retorno (por exemplo logout) | 204 | vazio |
+
+Formato da listagem paginada:
+
+```json
+{
+  "content": [ { "id": 1, "nome": "Ana" } ],
+  "page": { "size": 10, "number": 0, "totalElements": 1, "totalPages": 1 }
+}
+```
+
 ### Exceções e erros
 
-- Lance **exceções personalizadas** em `exceptions/` (por exemplo `ResourceNotFoundException`, `BusinessException`, `InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`).
-- Todas são tratadas no `ControllerExceptionHandler` (`@RestControllerAdvice`), que responde no formato `StandardError`:
+- Lance **exceções personalizadas** em `exceptions/`. Nunca lance `RuntimeException` genérica nem devolva `ResponseEntity` de erro direto do service.
+- Todas são tratadas no `ControllerExceptionHandler` (`controller/exceptions/`, `@RestControllerAdvice`). Ao criar uma exceção nova, crie também o método dela no handler.
+
+| Exceção | Status | `error` | `message` |
+|---|---|---|---|
+| `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
+| `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
+| `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
+| `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
+
+As exceções de autenticação (`InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`, 401) e a de permissão (403) entram no handler junto com a tarefa de autenticação.
+
+Todo erro responde no formato `StandardError`:
 
 ```json
 {
   "timestamp": 1764288000000,
   "status": 404,
-  "error": "Produto não encontrado",
+  "error": "Usuário não encontrado",
   "message": "Não encontrado",
-  "path": "/api/produtos/10"
+  "path": "/api/usuarios/10"
 }
 ```
 
-- Nunca devolva stack trace nem mensagens internas.
+Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com a lista `errors` (um `FieldMessage` por campo inválido), para o frontend mostrar cada mensagem no campo certo:
+
+```json
+{
+  "timestamp": 1764288000000,
+  "status": 400,
+  "error": "Dados inválidos",
+  "message": "Verifique os campos informados",
+  "path": "/api/usuarios",
+  "errors": [
+    { "field": "nome", "message": "O nome é obrigatório" },
+    { "field": "cpf", "message": "CPF inválido" }
+  ]
+}
+```
+
+- O `error` é o texto específico para o usuário e o `message` é o texto genérico da categoria do erro. Os dois em português do Brasil.
+- As mensagens de validação ficam no atributo `message` de cada anotação do DTO (`@NotBlank(message = "O nome é obrigatório")`).
+- Nunca devolva stack trace, nome de classe, SQL ou a mensagem original de exceções do Spring ou do banco.
 
 ### Autenticação e autorização
 
