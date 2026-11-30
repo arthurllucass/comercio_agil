@@ -2,6 +2,9 @@
 .idea/
 .vscode/
 
+# Backups do banco
+database/backup/
+
 # Sistema operacional
 .DS_Store
 Thumbs.db
