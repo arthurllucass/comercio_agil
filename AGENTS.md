@@ -52,6 +52,7 @@ As versões abaixo são as do repositório. Não invente outras.
 | JWT | `com.auth0:java-jwt` 4.4.0 | no `pom.xml` |
 | Mapeamento | MapStruct 1.6.3 (+ `mapstruct-processor` no `maven-compiler-plugin`) | no `pom.xml` |
 | Dados fictícios | `net.datafaker:datafaker` 2.7.0 | no `pom.xml` |
+| Formatação | Spotless 3.12.0 com palantir-java-format 2.103.0 | no `pom.xml` |
 
 **Não usar Lombok.** Entidades e classes têm getters, setters e construtores explícitos. DTOs são `record`.
 
@@ -413,6 +414,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 ### Código Java
 
+- O código Java segue o estilo do **palantir-java-format** (4 espaços, linhas de até 120 caracteres). O hook `.githooks/pre-commit` formata automaticamente os arquivos Java de cada commit (ativado com `git config core.hooksPath .githooks`, ver `SETUP.md`). Sem o hook, rode `./mvnw spotless:apply` antes de commitar.
 - Injeção de dependência **por construtor**. Não use `@Autowired` em atributo.
 - `@Transactional` nos métodos de service que alteram mais de uma tabela.
 - Evite consultas N+1 e buscar a base inteira sem paginação.
@@ -458,6 +460,8 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 |---|---|
 | Rodar a API | `cd comercioagil-api && ./mvnw spring-boot:run` |
 | Testes da API | `cd comercioagil-api && ./mvnw test` |
+| Formatar o código Java | `cd comercioagil-api && ./mvnw spotless:apply` |
+| Verificar a formatação | `cd comercioagil-api && ./mvnw spotless:check` |
 | Instalar dependências do front | `cd comercioagil-web && npm install` |
 | Rodar o front | `cd comercioagil-web && npm start` |
 | Testes do front | `cd comercioagil-web && npm test` |

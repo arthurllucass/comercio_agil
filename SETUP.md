@@ -239,6 +239,16 @@ cd comercioagil
 - `cd` entra em uma pasta.
 - `git clone` baixa o projeto para uma pasta nova chamada `comercioagil`.
 
+### Ativar a formatação automática (Linux e Windows)
+
+Ainda dentro da pasta `comercioagil`, rode uma única vez:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+A partir daí, a cada `git commit`, os arquivos Java do back-end que estiverem no commit são formatados automaticamente com o Spotless (padrão palantir-java-format). Commits sem arquivos Java não são afetados.
+
 ---
 
 ## Passo 6: Instalar as dependências do front-end
