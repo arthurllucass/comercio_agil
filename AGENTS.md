@@ -48,9 +48,9 @@ As versões abaixo são as do repositório. Não invente outras.
 | Cliente HTTP | `spring-boot-starter-restclient` (`RestClient`) | no `pom.xml` |
 | Driver | `postgresql` | no `pom.xml` |
 | Dev | `spring-boot-devtools` | no `pom.xml` |
-| Segurança | `spring-boot-starter-security` | **a adicionar** (tarefa de autenticação) |
-| JWT | `com.auth0:java-jwt` 4.4.0 | **a adicionar** (tarefa de autenticação) |
-| Mapeamento | MapStruct 1.6.3 (+ `mapstruct-processor`) | **a adicionar** (configuração base) |
+| Segurança | `spring-boot-starter-security` (+ `spring-boot-starter-security-test`) | no `pom.xml` |
+| JWT | `com.auth0:java-jwt` 4.4.0 | no `pom.xml` |
+| Mapeamento | MapStruct 1.6.3 (+ `mapstruct-processor` no `maven-compiler-plugin`) | no `pom.xml` |
 | Dados fictícios | `net.datafaker:datafaker` 2.7.0 | no `pom.xml` |
 
 **Não usar Lombok.** Entidades e classes têm getters, setters e construtores explícitos. DTOs são `record`.
@@ -113,6 +113,7 @@ comercioagil/
 ├── AGENTS.md
 ├── README.md
 ├── SETUP.md                  instalação do ambiente
+├── database/                 scripts SQL executados direto no banco (seção 7)
 ├── docs/
 │   ├── requisitos.md         especificação de requisitos (RF, RNF, RN, HU, CA)
 │   ├── DESIGN.md             design system (cores, tipografia, componentes, telas)
@@ -125,21 +126,48 @@ comercioagil/
 ### Pacotes do backend (`br.com.comercioagil.api`)
 
 ```
-config/                       CorsConfig e demais configurações
-config/security/              SecurityConfig, SecurityFilter, TokenConfig, JWTUserData
-controller/                   um controller por recurso
-controller/exceptions/        StandardError e ControllerExceptionHandler
-dto/<modulo>/                 DTOs por módulo (auth, usuario, produto, ...)
-exceptions/                   exceções personalizadas
-mapper/                       mappers MapStruct
-model/entity/                 entidades JPA
-model/enums/                  enums
-repository/                   repositórios Spring Data
-service/                      regras de negócio
-integration/                  clientes ViaCEP e OpenCNPJ
+br.com.comercioagil.api/
+├── config/
+│   └── security/
+├── controller/
+│   └── exceptions/
+├── dto/
+│   └── <modulo>/
+│       ├── request/
+│       ├── response/
+│       └── filter/
+├── exceptions/
+├── integration/
+├── mapper/
+├── model/
+│   ├── entity/
+│   └── enums/
+├── repository/
+├── service/
+└── specification/
 ```
 
-Já existem: `config`, `controller`, `model/entity`, `model/enums`, `repository`, `service`. Os demais são criados pela tarefa que precisar deles.
+| Pacote | O que contém | Exemplo |
+|---|---|---|
+| `config/` | Configurações gerais da aplicação (beans, CORS, paginação). | `CorsConfig` |
+| `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token e o record com os dados extraídos dele. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData` |
+| `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
+| `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
+| `dto/<modulo>/request/` | Records de **entrada** (corpo de POST/PUT), com Bean Validation. | `CreateProdutoDTO`, `UpdateProdutoDTO`, `LoginRequestDTO` |
+| `dto/<modulo>/response/` | Records de **saída**, o que a API devolve. Nunca contêm senha ou hash. | `ProdutoResponseDTO`, `LoginResponseDTO` |
+| `dto/<modulo>/filter/` | Records com os **filtros de listagem** recebidos por query params. | `ProdutoFilterDTO` |
+| `exceptions/` | Exceções personalizadas lançadas pelos services. | `ResourceNotFoundException`, `BusinessException` |
+| `integration/` | Clientes HTTP (`RestClient`) das APIs externas e os records de resposta delas. | `ViaCepClient`, `OpenCnpjClient` |
+| `mapper/` | Mappers MapStruct entre entidade e DTO. | `ProdutoMapper` |
+| `model/entity/` | Entidades JPA (seção 6). | `Produto`, `Usuario` |
+| `model/enums/` | Enums do domínio (seção 6). | `Status`, `UserRole` |
+| `repository/` | Interfaces Spring Data JPA. As que têm listagem com filtros também estendem `JpaSpecificationExecutor<Entidade>`. | `ProdutoRepository` |
+| `service/` | Regras de negócio, validações que dependem do banco e `@Transactional`. | `ProdutoService` |
+| `specification/` | Uma classe por entidade com os filtros de listagem montados com JPA Specification (seção 8). | `ProdutoSpecification` |
+
+O `<modulo>` é o nome da entidade em minúsculas e no singular: `auth`, `usuario`, `categoria`, `produto`, `servico`, `cliente`, `fornecedor`, `venda`, `despesa`, `movimentacaoestoque`, `alerta`. Os DTOs de `ItemVenda` ficam em `dto/venda/`. Crie só as subpastas que o módulo usar (por exemplo, `auth` não tem `filter/`).
+
+Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
 
 ### Pastas do frontend (`src/app/`)
 
@@ -168,7 +196,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 | Despesa | `despesa` | id, categoria, usuario, descricao, valor, dataDespesa, dataPagamento, statusPagamento, dataCriacao |
 | MovimentacaoEstoque | `movimentacao_estoque` | id, produto, fornecedor (opcional), usuario, tipo, quantidade, dataMovimentacao |
 | Alerta | `alerta` | id, produto (opcional), tipo (String), titulo, descricao, dataGeracao, visualizado, status |
-| RefreshToken | `refresh_token` | id (`UUID`), token (hash SHA-256, único), expiryDate (`Instant`), user (`Usuario`, coluna `user_id`) |
+| RefreshToken | `refresh_token` | id (`UUID`), token (hash SHA-256, único), dataExpiracao (`Instant`), usuario (`Usuario`, coluna `usuario_id`) |
 
 | Enum | Valores | Usado em |
 |---|---|---|
@@ -194,7 +222,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 | CPF, CNPJ, CEP | `String` sem formatação | `VARCHAR(11/14/8)` |
 
 - Somente **Produto** possui `uuid`. Não crie UUID em outras entidades.
-- Exceção: **RefreshToken** segue a estrutura de autenticação adotada, com `id` do tipo `UUID` (`GenerationType.UUID`), `token`, `expiryDate` (`Instant`) e `user` (`@ManyToOne` com `@JoinColumn(name = "user_id")`).
+- Exceção: **RefreshToken** segue a estrutura de autenticação adotada, com `id` do tipo `UUID` (`GenerationType.UUID`), `token`, `dataExpiracao` (`Instant`) e `usuario` (`@ManyToOne` com `@JoinColumn(name = "usuario_id", nullable = false)`).
 - `Venda` tem `@OneToMany(mappedBy = "venda") List<ItemVenda> itens`. Não use `@ManyToMany`.
 - Prefira `FetchType.LAZY` em `@ManyToOne` e evite relacionamentos bidirecionais desnecessários.
 - O tipo de `Alerta` é `String`, não enum.
@@ -217,6 +245,9 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 
 - As tabelas são criadas pelo Hibernate com `spring.jpa.hibernate.ddl-auto: update`.
 - **CHECKs, DEFAULTs, views, stored procedures, functions, triggers, usuários e permissões do PostgreSQL** são escritos à mão em scripts SQL e executados direto no banco. Não tente criar esses objetos por anotações JPA.
+- Esses scripts ficam versionados na pasta `database/`, um arquivo por tipo de objeto, numerados na ordem de execução: `01-constraints.sql`, `02-functions.sql`, `03-procedures.sql`, `04-triggers.sql`, `05-views.sql` e `06-usuarios-permissoes.sql`. O Spring não executa esses arquivos.
+- Escreva os scripts para poderem rodar mais de uma vez (`CREATE OR REPLACE`, `DROP ... IF EXISTS` antes de recriar triggers e constraints) e nunca use `DROP TABLE` ou `DROP DATABASE`.
+- Backups do `pg_dump` ficam em `database/backup/`, ignorada pelo Git. Não commite dumps.
 - Não existe ferramenta de migração. Não adicione Flyway nem Liquibase.
 - Configuração local (`application.yaml`): banco `comercioagil`, usuário `postgres`, senha `postgres`, porta 5432, sobrescrevíveis por `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
 
@@ -228,16 +259,76 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 
 - Todas as rotas ficam sob **`/api`**, com recursos no plural em português: `/api/produtos`, `/api/clientes`, `/api/movimentacoes-estoque`, `/api/auth/login`.
 - As respostas expõem o **`id`**. O Produto expõe **`id` e `uuid`**.
-- Listagens são paginadas com `Pageable`, **10 itens por página** por padrão. Consultas por id não são paginadas.
+- Listagens são paginadas com `Pageable`, **10 itens por página** por padrão e no máximo 100 (`spring.data.web.pageable` no `application.yaml`). Consultas por id não são paginadas.
 - Inativação é feita pela **edição** do recurso (alterando o `status`), sem DELETE físico.
 - Códigos HTTP: 200 consulta/edição, 201 criação, 204 sem corpo, 400 entrada inválida, 401 não autenticado, 403 sem permissão, 404 não encontrado, 409 conflito (duplicidade).
 
 ### DTOs
 
 - Nunca devolva entidades JPA nos controllers.
-- DTOs são `record`, em `dto/<modulo>/`, com o padrão de nomes `Create<Entidade>DTO`, `Update<Entidade>DTO` e `<Entidade>ResponseDTO` (exemplo: `CreateProdutoDTO`, `ProdutoResponseDTO`). Na autenticação: `LoginRequestDTO`, `LoginResponseDTO` e `RefreshTokenRequestDTO`.
+- DTOs são `record`, separados por módulo e por papel (seção 5):
+
+| Papel | Pasta | Nome | Exemplo |
+|---|---|---|---|
+| Criação | `dto/<modulo>/request/` | `Create<Entidade>DTO` | `CreateProdutoDTO` |
+| Edição | `dto/<modulo>/request/` | `Update<Entidade>DTO` | `UpdateProdutoDTO` |
+| Resposta | `dto/<modulo>/response/` | `<Entidade>ResponseDTO` | `ProdutoResponseDTO` |
+| Filtro de listagem | `dto/<modulo>/filter/` | `<Entidade>FilterDTO` | `ProdutoFilterDTO` |
+
+- Na autenticação: `dto/auth/request/LoginRequestDTO`, `dto/auth/request/RefreshTokenRequestDTO` e `dto/auth/response/LoginResponseDTO`.
 - Nenhum DTO de resposta contém senha ou hash.
 - Conversão entidade ↔ DTO com MapStruct: `@Mapper(componentModel = "spring")`.
+
+### Filtros de listagem (JPA Specification)
+
+Toda listagem com filtros usa **JPA Specification**. Os filtros chegam por **query params** e são combinados com a paginação: `GET /api/produtos?nome=mouse&status=ATIVO&page=0&size=10&sort=nome`.
+
+1. **Filter DTO** em `dto/<modulo>/filter/`: um `record` com um campo por filtro, todos opcionais. O Spring preenche os campos pelos query params de mesmo nome.
+2. **Repository** estende também `JpaSpecificationExecutor<Entidade>`.
+3. **Specification** em `specification/<Entidade>Specification`: um método privado por filtro, que **retorna `null` quando o filtro não foi informado** (o Spring ignora o `null`), e um método público que junta tudo com `Specification.allOf(...)`.
+4. **Service** chama `repository.findAll(spec, pageable)` e converte com o mapper.
+5. **Controller** recebe o filter DTO (sem `@RequestBody`) e `@PageableDefault(size = 10) Pageable pageable`.
+
+```java
+public record ProdutoFilterDTO(String nome, Long categoriaId, Status status) {}
+
+public interface ProdutoRepository extends JpaRepository<Produto, Long>, JpaSpecificationExecutor<Produto> {}
+
+public final class ProdutoSpecification {
+
+    private ProdutoSpecification() {}
+
+    public static Specification<Produto> comFiltros(ProdutoFilterDTO filtro) {
+        return Specification.allOf(
+                nomeContem(filtro.nome()),
+                daCategoria(filtro.categoriaId()),
+                comStatus(filtro.status())
+        );
+    }
+
+    private static Specification<Produto> nomeContem(String nome) {
+        return (root, query, cb) -> nome == null || nome.isBlank()
+                ? null
+                : cb.like(cb.lower(root.get("nome")), "%" + nome.toLowerCase() + "%");
+    }
+
+    private static Specification<Produto> daCategoria(Long categoriaId) {
+        return (root, query, cb) -> categoriaId == null
+                ? null
+                : cb.equal(root.get("categoria").get("id"), categoriaId);
+    }
+
+    private static Specification<Produto> comStatus(Status status) {
+        return (root, query, cb) -> status == null ? null : cb.equal(root.get("status"), status);
+    }
+}
+```
+
+- `root.get("...")` recebe o **nome do atributo Java**, não o nome da coluna.
+- Filtro de texto usa `like` sem diferenciar maiúsculas; filtro de id ou enum usa `equal`; período usa `greaterThanOrEqualTo` e `lessThanOrEqualTo`.
+- Use `query.distinct(true)` só quando filtrar por coleção (por exemplo, vendas que contêm um produto).
+- Não crie métodos `findByNomeAndStatusAnd...` no repository para combinar filtros, nem monte JPQL concatenando strings.
+- Os **relatórios gerenciais** (REL-01, REL-02) não usam Specification: são consultas SQL e views do banco.
 
 ### Validação
 

@@ -321,7 +321,7 @@ Agrupamento de navegação sugerido (adaptar ao layout escolhido): Visão geral;
 
 ## 6. Modelo de dados e integridade
 
-O modelo contém 11 entidades: Usuario, Categoria, Produto, Servico, Cliente, Fornecedor, Venda, ItemVenda, Despesa, MovimentacaoEstoque e Alerta. Utiliza sete enums: Status, UserRole, CategoryType, ClientType, SaleStatus, PaymentStatus e MovementType. A especificação completa dos atributos, tipos, nulabilidade e relacionamentos está em `PROJECT_CONTEXT.md` e no dicionário de dados da documentação técnica. Não criar tabelas para enums, Perfil, OrdemServico, Compra ou ItemCompra sem aprovação.
+O modelo contém 12 entidades: Usuario, Categoria, Produto, Servico, Cliente, Fornecedor, Venda, ItemVenda, Despesa, MovimentacaoEstoque, Alerta e RefreshToken. A entidade RefreshToken (tabela `refresh_token`) armazena o hash do token de renovação do JWT, com data de expiração e usuário associado. Utiliza sete enums: Status, UserRole, CategoryType, ClientType, SaleStatus, PaymentStatus e MovementType. A especificação completa dos atributos, tipos, nulabilidade e relacionamentos está no dicionário de dados da documentação técnica e no diagrama de classes (`docs/uml/diagrama_de_classes_UML_V2.png`). Não criar tabelas para enums, Perfil, OrdemServico, Compra ou ItemCompra sem aprovação.
 
 ### 6.1 Regras de implementação e integridade
 
@@ -416,7 +416,6 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 
 - Documento oficial do Projeto Integrador 2026-2, seções 3 e 4.
 - Comércio Ágil — Documentação Técnica, especialmente capítulos 2, 3, 4 e 6.
-- `PROJECT_CONTEXT.md` — contexto consolidado, modelo de dados e decisões técnicas.
 - Artefatos previstos: `design.md`, `testes.md`, `implantacao.md`, diagramas UML e relatórios acadêmicos específicos.
 
 O PI exige, além dos requisitos desta ERS, documentação e implementação de recursos SQL, transações e recuperação; aplicação de uma estrutura de dados do tipo árvore; relatório de lógica matemática e criptografia; diagramas, evidências de testes e implantação. Esses entregáveis devem permanecer nos documentos técnicos correspondentes.
