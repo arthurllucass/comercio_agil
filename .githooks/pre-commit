@@ -1,0 +1,18 @@
+#!/bin/sh
+
+FILES=$(git diff --cached --name-only --diff-filter=ACMR -- 'comercioagil-api/*.java')
+
+if [ -z "$FILES" ]; then
+    exit 0
+fi
+
+PATTERNS=$(echo "$FILES" | sed 's|^|.*|' | paste -sd, -)
+
+echo "Formatando os arquivos Java com o Spotless..."
+
+if ! (cd comercioagil-api && ./mvnw -q spotless:apply -DspotlessFiles="$PATTERNS"); then
+    echo "Não foi possível formatar com o Spotless. Commit cancelado."
+    exit 1
+fi
+
+echo "$FILES" | xargs git add

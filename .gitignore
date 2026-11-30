@@ -8,3 +8,6 @@ database/backup/
 # Sistema operacional
 .DS_Store
 Thumbs.db
+
+# Configuração local do Claude Code
+.claude/settings.local.json
