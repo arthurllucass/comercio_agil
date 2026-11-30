@@ -140,6 +140,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | RN-17 | Despesas pagas devem possuir data de pagamento; despesas pendentes devem ter data de pagamento nula. | CHECK entre status_pagamento e data_pagamento |
 | RN-18 | Alertas e recomendações devem ser recalculados quando os dados relevantes mudarem; alertas cuja condição deixou de existir são inativados. | Trigger ou serviço de alertas |
 | RN-19 | Senhas devem ser armazenadas somente como hash seguro. | Aplicação, antes da persistência |
+| RN-20 | A senha do usuário deve ter entre 8 e 72 caracteres e conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial. | Validação na aplicação (DTO de entrada) |
 
 ### 3.4 Histórias de usuário e critérios de aceitação
 
@@ -170,6 +171,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-01.4 | HU-01 | Que um operador está autenticado | Tentar acessar o painel gerencial | O sistema nega o acesso à funcionalidade |
 | CA-02.1 | HU-02 | Que o administrador informa os dados válidos de um novo usuário | Salvar o cadastro | O sistema cria o usuário com o perfil escolhido e armazena a senha como hash |
 | CA-02.2 | HU-02 | Que o e-mail ou o CPF informado já está cadastrado | Salvar o cadastro | O sistema impede a operação e informa a duplicidade |
+| CA-02.3 | HU-02 | Que o administrador informa uma senha que não atende à política de senhas | Salvar o cadastro | O sistema impede a operação e informa os requisitos da senha |
 | CA-03.1 | HU-03 | Que o administrador não informa o preço ou a categoria de um produto | Salvar o cadastro | O sistema impede a operação e destaca os campos obrigatórios |
 | CA-03.2 | HU-03 | Que o administrador seleciona para um produto uma categoria do tipo SERVICO ou DESPESA | Salvar o cadastro | O sistema impede a operação e informa que a categoria é incompatível |
 | CA-03.3 | HU-03 | Que um produto já foi utilizado em vendas | Solicitar a remoção do produto | O sistema inativa o produto, preservando o histórico das vendas |
@@ -342,7 +344,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | --- | --- | --- | --- |
 | RF-01 | HU-01 | CA-01.1 a CA-01.3 | Autenticação |
 | RF-02 | HU-01 | CA-01.1, CA-01.4 | Complementar permissões por operação |
-| RF-03 | HU-02 | CA-02.1, CA-02.2 | Complementar edição/inativação |
+| RF-03 | HU-02 | CA-02.1, CA-02.2, CA-02.3 | Complementar edição/inativação |
 | RF-04 | HU-03 | — | Criar critérios de categoria |
 | RF-05 | HU-03 | CA-03.1 a CA-03.3 | Complementar estoque inicial e edição |
 | RF-06 | HU-03 | — | Criar critérios de serviço |
