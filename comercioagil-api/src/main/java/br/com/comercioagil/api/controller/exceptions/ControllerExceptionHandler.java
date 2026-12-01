@@ -1,6 +1,7 @@
 package br.com.comercioagil.api.controller.exceptions;
 
 import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
+import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,21 @@ public class ControllerExceptionHandler {
                 status.value(),
                 erro.getMessage(),
                 "Já existe um registro com esse dado",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(ResourceInUseException.class)
+    public ResponseEntity<StandardError> resourceInUse(ResourceInUseException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Registro vinculado a outras operações",
                 request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
