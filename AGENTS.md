@@ -182,22 +182,22 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 
 ## 6. Modelo de domínio
 
-**12 entidades e 7 enums.** Classes Java em PascalCase, atributos em camelCase, tabelas e colunas em snake_case, tabelas no singular.
+**12 entidades e 7 enums.** Classes Java em PascalCase, atributos em camelCase, tabelas e colunas em snake_case, tabelas sempre no plural (`@Table(name = "usuarios")`).
 
 | Entidade | Tabela | Atributos principais |
 |---|---|---|
-| Usuario | `usuario` | id, nome, cpf, email, senha (hash), role, status, dataCriacao |
-| Categoria | `categoria` | id, nome, descricao, tipo, status — UNIQUE(nome, tipo) |
-| Produto | `produto` | id, **uuid**, nome, descricao, preco, quantidadeEstoque, estoqueMinimo, categoria, status, dataCriacao |
-| Servico | `servico` | id, nome, descricao, preco, categoria, status, dataCriacao |
-| Cliente | `cliente` | id, nome, documento, tipo, email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, status, dataCriacao |
-| Fornecedor | `fornecedor` | id, razaoSocial, cnpj, email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, status, dataCriacao |
-| Venda | `venda` | id, cliente, usuario, dataVenda, valorTotal, status, statusPagamento, itens |
-| ItemVenda | `item_venda` | id, venda, produto **ou** servico, quantidade, precoUnitario, subtotal |
-| Despesa | `despesa` | id, categoria, usuario, descricao, valor, dataDespesa, dataPagamento, statusPagamento, dataCriacao |
-| MovimentacaoEstoque | `movimentacao_estoque` | id, produto, fornecedor (opcional), usuario, tipo, quantidade, dataMovimentacao |
-| Alerta | `alerta` | id, produto (opcional), tipo (String), titulo, descricao, dataGeracao, visualizado, status |
-| RefreshToken | `refresh_token` | id (`UUID`), token (hash SHA-256, único), dataExpiracao (`Instant`), usuario (`Usuario`, coluna `usuario_id`) |
+| Usuario | `usuarios` | id, nome, cpf, email, senha (hash), role, status, dataCriacao |
+| Categoria | `categorias` | id, nome, descricao, tipo, status — UNIQUE(nome, tipo) |
+| Produto | `produtos` | id, **uuid**, nome, descricao, preco, quantidadeEstoque, estoqueMinimo, categoria, status, dataCriacao |
+| Servico | `servicos` | id, nome, descricao, preco, categoria, status, dataCriacao |
+| Cliente | `clientes` | id, nome, documento, tipo, email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, status, dataCriacao |
+| Fornecedor | `fornecedores` | id, razaoSocial, cnpj, email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, status, dataCriacao |
+| Venda | `vendas` | id, cliente, usuario, dataVenda, valorTotal, status, statusPagamento, itens |
+| ItemVenda | `itens_venda` | id, venda, produto **ou** servico, quantidade, precoUnitario, subtotal |
+| Despesa | `despesas` | id, categoria, usuario, descricao, valor, dataDespesa, dataPagamento, statusPagamento, dataCriacao |
+| MovimentacaoEstoque | `movimentacoes_estoque` | id, produto, fornecedor (opcional), usuario, tipo, quantidade, dataMovimentacao |
+| Alerta | `alertas` | id, produto (opcional), tipo (String), titulo, descricao, dataGeracao, visualizado, status |
+| RefreshToken | `refresh_tokens` | id (`UUID`), token (hash SHA-256, único), dataExpiracao (`Instant`), usuario (`Usuario`, coluna `usuario_id`) |
 
 | Enum | Valores | Usado em |
 |---|---|---|
@@ -237,7 +237,8 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 - Registrar a venda e dar baixa no estoque acontece na **mesma transação**.
 - Cancelamento muda o status para CANCELADA sem excluir nada e **sem estorno**.
 - Despesa PAGA tem data de pagamento; despesa PENDENTE não tem.
-- Registros não são excluídos: são **inativados** (status INATIVO).
+- Registros referenciados por outras operações não podem ser excluídos: são **inativados** (status INATIVO). Registros sem vínculos podem ser excluídos fisicamente (RN-15).
+- Vendas e movimentações de estoque nunca são excluídas: a venda é cancelada e a movimentação preserva o histórico do estoque.
 - O usuário responsável por venda, despesa e movimentação vem do **token**, nunca do corpo da requisição.
 
 ---
@@ -261,8 +262,9 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 - Todas as rotas ficam sob **`/api`**, com recursos no plural em português: `/api/produtos`, `/api/clientes`, `/api/movimentacoes-estoque`, `/api/auth/login`.
 - As respostas expõem o **`id`**. O Produto expõe **`id` e `uuid`**.
 - Listagens são paginadas com `Pageable`, **10 itens por página** por padrão e no máximo 100 (`spring.data.web.pageable` no `application.yaml`). Consultas por id não são paginadas.
-- Inativação é feita pela **edição** do recurso (alterando o `status`), sem DELETE físico.
-- Códigos HTTP: 200 consulta/edição, 201 criação, 204 sem corpo, 400 entrada inválida, 401 não autenticado, 403 sem permissão, 404 não encontrado, 409 conflito (duplicidade).
+- Inativação é feita pela **edição** do recurso (alterando o `status`).
+- Os cadastros também têm **DELETE físico** (`DELETE /api/<recurso>/{id}`, resposta 204). Se o registro estiver vinculado a outras operações, o service lança `ResourceInUseException` (409) e o usuário deve inativá-lo. O service chama `repository.delete(...)` seguido de `repository.flush()` dentro de um `try`, convertendo a `DataIntegrityViolationException` em `ResourceInUseException`.
+- Códigos HTTP: 200 consulta/edição, 201 criação, 204 sem corpo, 400 entrada inválida, 401 não autenticado, 403 sem permissão, 404 não encontrado, 409 conflito (duplicidade ou registro vinculado).
 
 ### DTOs
 
@@ -345,6 +347,7 @@ public final class ProdutoSpecification {
 | Consulta por id | 200 | `<Entidade>ResponseDTO` |
 | Criação | 201 | `<Entidade>ResponseDTO`, com o cabeçalho `Location` apontando para o recurso criado |
 | Edição (inclusive inativação) | 200 | `<Entidade>ResponseDTO` atualizado |
+| Exclusão | 204 | vazio |
 | Operação sem retorno (por exemplo logout) | 204 | vazio |
 
 Formato da listagem paginada:
@@ -365,8 +368,10 @@ Formato da listagem paginada:
 |---|---|---|---|
 | `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
 | `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
+| `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
+| `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
 As exceções de autenticação (`InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`, 401) e a de permissão (403) entram no handler junto com a tarefa de autenticação.
 
@@ -400,13 +405,16 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 - O `error` é o texto específico para o usuário e o `message` é o texto genérico da categoria do erro. Os dois em português do Brasil.
 - As mensagens de validação ficam no atributo `message` de cada anotação do DTO (`@NotBlank(message = "O nome é obrigatório")`).
+- Quando o valor de um campo nem pode ser convertido (por exemplo `?role=GERENTE` num filtro), o campo aparece em `errors` com a mensagem "Valor inválido".
 - Nunca devolva stack trace, nome de classe, SQL ou a mensagem original de exceções do Spring ou do banco.
 
 ### Autenticação e autorização
 
 - JWT stateless com `java-jwt` (HMAC256). Claims: `userId` e `role`. Subject: e-mail.
-- Refresh token salvo em **hash** na tabela `refresh_token`, **rotacionado** a cada uso e invalidado no logout.
-- Senhas com `BCryptPasswordEncoder`.
+- Refresh token salvo em **hash** na tabela `refresh_tokens`, **rotacionado** a cada uso e invalidado no logout.
+- Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
+- O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
+- A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
 - Rotas públicas: `POST /api/auth/login` e `POST /api/auth/refresh`. Todo o resto exige token.
 - Autorização por perfil com `@EnableMethodSecurity` e `@PreAuthorize("hasRole('ADMIN')")` nos controllers. O menu do Angular **não** é proteção.
 - O `SecurityFilter` verifica, a cada requisição, se o usuário continua **ATIVO**.
@@ -416,7 +424,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 - O código Java segue o estilo do **palantir-java-format** (4 espaços, linhas de até 120 caracteres). O hook `.githooks/pre-commit` formata automaticamente os arquivos Java de cada commit (ativado com `git config core.hooksPath .githooks`, ver `SETUP.md`). Sem o hook, rode `./mvnw spotless:apply` antes de commitar.
 - Injeção de dependência **por construtor**. Não use `@Autowired` em atributo.
-- `@Transactional` nos métodos de service que alteram mais de uma tabela.
+- `@Transactional` nos métodos de service que gravam (criação, edição, exclusão) e `@Transactional(readOnly = true)` nos de consulta.
 - Evite consultas N+1 e buscar a base inteira sem paginação.
 
 ---

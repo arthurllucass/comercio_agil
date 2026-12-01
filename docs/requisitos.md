@@ -70,18 +70,18 @@ A base abaixo mantém os 23 RFs, 12 RNFs, 19 RNs, 12 HUs e 26 CAs da documentaç
 | --- | --- | --- | --- |
 | RF-01 | Autenticação | O sistema deve autenticar usuários por e-mail e senha, bloqueando o acesso de usuários inativos. | Essencial |
 | RF-02 | Controle de acesso | O sistema deve restringir as funcionalidades disponíveis conforme o perfil do usuário: administrador ou operador. | Essencial |
-| RF-03 | Usuários | O sistema deve permitir ao administrador cadastrar, consultar, editar e inativar usuários, definindo o perfil de cada um. | Essencial |
-| RF-04 | Categorias | O sistema deve permitir cadastrar, consultar, editar e inativar categorias dos tipos produto, serviço e despesa. | Essencial |
-| RF-05 | Produtos | O sistema deve permitir cadastrar, consultar, editar e inativar produtos, com nome, descrição, preço, categoria, quantidade em estoque e estoque mínimo, validando os campos obrigatórios. | Essencial |
-| RF-06 | Serviços | O sistema deve permitir cadastrar, consultar, editar e inativar serviços, com nome, descrição, preço e categoria, validando os campos obrigatórios. | Essencial |
-| RF-07 | Clientes | O sistema deve permitir cadastrar, consultar, editar e inativar clientes pessoa física ou jurídica, validando o CPF ou o CNPJ conforme o tipo. | Essencial |
-| RF-08 | Fornecedores | O sistema deve permitir cadastrar, consultar, editar e inativar fornecedores, validando o CNPJ. | Essencial |
+| RF-03 | Usuários | O sistema deve permitir ao administrador cadastrar, consultar, editar, inativar e excluir usuários, definindo o perfil de cada um. | Essencial |
+| RF-04 | Categorias | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir categorias dos tipos produto, serviço e despesa. | Essencial |
+| RF-05 | Produtos | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir produtos, com nome, descrição, preço, categoria, quantidade em estoque e estoque mínimo, validando os campos obrigatórios. | Essencial |
+| RF-06 | Serviços | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir serviços, com nome, descrição, preço e categoria, validando os campos obrigatórios. | Essencial |
+| RF-07 | Clientes | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir clientes pessoa física ou jurídica, validando o CPF ou o CNPJ conforme o tipo. | Essencial |
+| RF-08 | Fornecedores | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir fornecedores, validando o CNPJ. | Essencial |
 | RF-09 | Endereço | O sistema deve preencher automaticamente o endereço de clientes e fornecedores a partir do CEP informado. | Desejável |
 | RF-10 | Estoque | O sistema deve registrar entradas e saídas de produtos físicos, identificando o fornecedor nas entradas quando aplicável, e atualizar a quantidade em estoque. | Essencial |
 | RF-11 | Vendas | O sistema deve permitir registrar vendas para um cliente, contendo produtos e/ou serviços, com quantidade, preço unitário e subtotal de cada item, valor total e data. | Essencial |
 | RF-12 | Pagamento da venda | O sistema deve registrar e permitir atualizar a situação de pagamento de cada venda: pendente ou pago. | Importante |
 | RF-13 | Cancelamento de venda | O sistema deve permitir cancelar uma venda, alterando sua situação para cancelada e preservando o registro da operação e de seus itens. | Importante |
-| RF-14 | Despesas | O sistema deve permitir registrar, consultar e editar despesas, com categoria, descrição, valor, data da despesa, situação de pagamento e data de pagamento. | Essencial |
+| RF-14 | Despesas | O sistema deve permitir registrar, consultar, editar e excluir despesas, com categoria, descrição, valor, data da despesa, situação de pagamento e data de pagamento. | Essencial |
 | RF-15 | Painel gerencial | O sistema deve apresentar indicadores de faturamento por período, despesas registradas, produtos mais vendidos e itens abaixo do estoque mínimo. | Essencial |
 | RF-16 | Alerta de reposição | O sistema deve gerar alerta de reposição quando a quantidade em estoque de um produto for menor ou igual ao seu estoque mínimo. | Essencial |
 | RF-17 | Classificação ABC | O sistema deve classificar os produtos nas classes A, B e C pelo valor vendido em um período, apresentando os percentuais acumulados e os itens prioritários. | Essencial |
@@ -100,11 +100,17 @@ A base abaixo mantém os 23 RFs, 12 RNFs, 19 RNs, 12 HUs e 26 CAs da documentaç
 
 A integração está definida; a numeração RF-24 e a prioridade são propostas para sincronização com o DOCX. Os campos preenchidos devem respeitar o modelo existente.
 
+#### Complemento aprovado — troca de senha
+
+| ID | Módulo | Requisito | Prioridade |
+| --- | --- | --- | --- |
+| RF-25 | Troca de senha | O sistema deve permitir que o usuário autenticado altere a própria senha, informando a senha atual e uma nova senha que atenda à RN-20. | Importante |
+
 ### 3.2 Requisitos não funcionais
 
 | ID | Atributo | Requisito | Critério de verificação |
 | --- | --- | --- | --- |
-| RNF-01 | Segurança | O sistema deve armazenar as senhas dos usuários somente como hash seguro com salt, nunca em texto puro. | Consultar a tabela usuario e verificar que a coluna senha contém apenas hashes. |
+| RNF-01 | Segurança | O sistema deve armazenar as senhas dos usuários somente como hash seguro com salt, nunca em texto puro. | Consultar a tabela usuarios e verificar que a coluna senha contém apenas hashes. |
 | RNF-02 | Controle de acesso | O sistema deve validar o perfil do usuário no servidor a cada requisição, impedindo o acesso a funcionalidades não permitidas. | Executar requisições com o perfil operador a funcionalidades exclusivas do administrador e verificar a recusa. |
 | RNF-03 | Integridade transacional | O sistema deve executar o registro de vendas e de movimentações de estoque em transações, desfazendo todas as alterações em caso de falha. | Simular uma venda com estoque insuficiente e verificar que nenhum dado foi gravado. |
 | RNF-04 | Integridade no banco de dados | O banco de dados deve garantir as regras de integridade por meio de chaves primárias e estrangeiras, NOT NULL, UNIQUE, CHECK e triggers. | Inserir dados inválidos diretamente no banco e verificar que as restrições os rejeitam. |
@@ -131,11 +137,11 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | RN-08 | O estoque de um produto nunca pode ficar negativo; vendas e saídas acima do saldo são bloqueadas com mensagem clara. | CHECK (quantidade_estoque >= 0) e validação transacional |
 | RN-09 | A confirmação da venda e a baixa do estoque dos produtos devem ocorrer na mesma transação. | Transação no banco de dados |
 | RN-10 | Entradas aumentam e saídas diminuem o estoque; a atualização do saldo e o registro da movimentação ocorrem na mesma transação. | Trigger ou procedure em transação |
-| RN-11 | Serviços não possuem controle de estoque nem movimentações de estoque. | Modelagem: movimentacao_estoque referencia somente produto |
+| RN-11 | Serviços não possuem controle de estoque nem movimentações de estoque. | Modelagem: movimentacoes_estoque referencia somente produtos |
 | RN-12 | Clientes pessoa física devem ter CPF válido; clientes pessoa jurídica e fornecedores, CNPJ válido; documentos e CEP são armazenados sem formatação e a UF deve ser válida. | Validação na aplicação e CHECK de UF |
 | RN-13 | Usuários inativos não podem acessar o sistema. | Autenticação |
 | RN-14 | Somente administradores alteram cadastros sensíveis, cancelam vendas, registram despesas e consultam informações gerenciais. | Controle de acesso por perfil |
-| RN-15 | Registros referenciados por operações comerciais não podem ser excluídos; devem ser inativados. | Chaves estrangeiras sem exclusão em cascata e status ATIVO/INATIVO |
+| RN-15 | Registros referenciados por operações comerciais não podem ser excluídos; devem ser inativados. Registros sem vínculos podem ser excluídos. | Chaves estrangeiras sem exclusão em cascata, status ATIVO/INATIVO e recusa da exclusão (409) no service |
 | RN-16 | Uma venda cancelada mantém seus dados e itens para preservar o histórico da operação. | Alteração de status, sem exclusão |
 | RN-17 | Despesas pagas devem possuir data de pagamento; despesas pendentes devem ter data de pagamento nula. | CHECK entre status_pagamento e data_pagamento |
 | RN-18 | Alertas e recomendações devem ser recalculados quando os dados relevantes mudarem; alertas cuja condição deixou de existir são inativados. | Trigger ou serviço de alertas |
@@ -160,6 +166,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | HU-10 | Como administrador, quero visualizar o painel gerencial, para acompanhar faturamento, despesas, produtos mais vendidos e itens com estoque baixo. | RF-15 |
 | HU-11 | Como administrador, quero receber alertas e recomendações justificadas, para agir antes de rupturas de estoque e de gastos fora do padrão. | RF-16, RF-17, RF-18, RF-19, RF-20, RF-21 |
 | HU-12 | Como administrador, quero consultar dados com filtros e gerar relatórios gerenciais, para apoiar a tomada de decisão. | RF-22, RF-23 |
+| HU-13 | Como usuário (administrador ou operador), quero alterar a minha senha, para manter o meu acesso seguro. | RF-25 |
 
 #### 3.4.2 Critérios de aceitação existentes
 
@@ -172,9 +179,11 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-02.1 | HU-02 | Que o administrador informa os dados válidos de um novo usuário | Salvar o cadastro | O sistema cria o usuário com o perfil escolhido e armazena a senha como hash |
 | CA-02.2 | HU-02 | Que o e-mail ou o CPF informado já está cadastrado | Salvar o cadastro | O sistema impede a operação e informa a duplicidade |
 | CA-02.3 | HU-02 | Que o administrador informa uma senha que não atende à política de senhas | Salvar o cadastro | O sistema impede a operação e informa os requisitos da senha |
+| CA-02.4 | HU-02 | Que um usuário não possui registros vinculados | O administrador exclui o usuário | O sistema remove o usuário |
+| CA-02.5 | HU-02 | Que um usuário possui vendas, despesas ou movimentações registradas | O administrador tenta excluir o usuário | O sistema impede a exclusão e orienta a inativação do usuário |
 | CA-03.1 | HU-03 | Que o administrador não informa o preço ou a categoria de um produto | Salvar o cadastro | O sistema impede a operação e destaca os campos obrigatórios |
 | CA-03.2 | HU-03 | Que o administrador seleciona para um produto uma categoria do tipo SERVICO ou DESPESA | Salvar o cadastro | O sistema impede a operação e informa que a categoria é incompatível |
-| CA-03.3 | HU-03 | Que um produto já foi utilizado em vendas | Solicitar a remoção do produto | O sistema inativa o produto, preservando o histórico das vendas |
+| CA-03.3 | HU-03 | Que um produto já foi utilizado em vendas | Solicitar a exclusão do produto | O sistema impede a exclusão e orienta a inativação do produto, preservando o histórico das vendas |
 | CA-04.1 | HU-04 | Que o operador cadastra um cliente pessoa física com CPF inválido | Salvar o cadastro | O sistema impede a operação e informa que o documento é inválido |
 | CA-04.2 | HU-04 | Que o operador informa um CEP válido | Sair do campo CEP | O sistema preenche logradouro, bairro, cidade e UF |
 | CA-05.1 | HU-05 | Que o CNPJ informado já pertence a outro fornecedor | Salvar o cadastro | O sistema impede a operação e informa a duplicidade |
@@ -192,6 +201,9 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-11.3 | HU-11 | Que uma despesa supera a média histórica da sua categoria | A despesa é registrada | O sistema gera um alerta com o valor da despesa, a média da categoria e a regra aplicada |
 | CA-12.1 | HU-12 | Que o administrador seleciona um período e os filtros desejados | Gerar um relatório gerencial | O sistema executa a consulta SQL e apresenta os dados consolidados e filtrados |
 | CA-12.2 | HU-12 | Que não existem registros no período selecionado | Gerar um relatório gerencial | O sistema exibe o relatório vazio e informa a ausência de registros no período |
+| CA-13.1 | HU-13 | Que o usuário informa a senha atual correta e uma nova senha válida | Salvar a nova senha | O sistema altera a senha e a armazena como hash |
+| CA-13.2 | HU-13 | Que o usuário informa a senha atual incorreta | Salvar a nova senha | O sistema impede a operação e informa que a senha atual está incorreta |
+| CA-13.3 | HU-13 | Que a nova senha não atende à política de senhas | Salvar a nova senha | O sistema impede a operação e informa os requisitos da senha |
 
 ### 3.5 Painel gerencial e relatórios
 
@@ -217,6 +229,7 @@ O documento estabelece que o ADMIN gerencia usuários, cadastros sensíveis, can
 | Operação | ADMIN | OPERADOR |
 |---|---|---|
 | Autenticar-se | Sim | Sim |
+| Alterar a própria senha | Sim | Sim |
 | Gerenciar usuários | Sim | Não |
 | Consultar categorias, produtos e serviços | Sim | Sim |
 | Gerenciar categorias, produtos e serviços | Sim | Não |
@@ -283,6 +296,7 @@ A tabela abaixo é uma proposta de identificação e rastreabilidade para preenc
 | UC-13 | Consultar alertas e recomendações | RF-16 a RF-21 | HU-11 |
 | UC-14 | Consultar e gerar relatórios | RF-22, RF-23 | HU-12 |
 | UC-15 | Consultar CNPJ | RF-24 (proposto) | HU-04, HU-05 |
+| UC-16 | Alterar a própria senha | RF-25 | HU-13 |
 
 ### 4.1 UC-09 — Registrar venda
 
@@ -316,14 +330,14 @@ Interface web de gestão moderna, limpa, premium, sofisticada, com hierarquia cl
 | Despesas | Listagem, cadastro, edição, detalhes e filtros de categoria/período/pagamento |
 | Relatórios | Consultas gerenciais, filtros, tabelas e gráficos de vendas, despesas e estoque |
 | Alertas e recomendações | Alertas ativos, justificativa, situação de visualização e resultados inteligentes |
-| Usuários | Administração de cadastro, edição, inativação, perfil e status; nunca exibir senha armazenada |
-| Meu perfil | Proposta de interface para dados do usuário, logout e eventual troca de senha; alterações de senha/perfil precisam de requisitos aprovados |
+| Usuários | Administração de cadastro, edição, inativação, exclusão, perfil e status; nunca exibir senha armazenada |
+| Meu perfil | Proposta de interface para dados do usuário, logout e troca da própria senha (RF-25); alteração do próprio perfil precisa de requisito aprovado |
 
 Agrupamento de navegação sugerido (adaptar ao layout escolhido): Visão geral; Comercial (vendas, clientes, produtos, serviços); Estoque (saldo, movimentações, fornecedores); Financeiro (despesas, relatórios); Inteligência (alertas); Administração (categorias, usuários); Conta (perfil, sair). Exibir módulos conforme permissões. A tela inicial do operador não foi definida.
 
 ## 6. Modelo de dados e integridade
 
-O modelo contém 12 entidades: Usuario, Categoria, Produto, Servico, Cliente, Fornecedor, Venda, ItemVenda, Despesa, MovimentacaoEstoque, Alerta e RefreshToken. A entidade RefreshToken (tabela `refresh_token`) armazena o hash do token de renovação do JWT, com data de expiração e usuário associado. Utiliza sete enums: Status, UserRole, CategoryType, ClientType, SaleStatus, PaymentStatus e MovementType. A especificação completa dos atributos, tipos, nulabilidade e relacionamentos está no dicionário de dados da documentação técnica e no diagrama de classes (`docs/uml/diagrama_de_classes_UML_V2.png`). Não criar tabelas para enums, Perfil, OrdemServico, Compra ou ItemCompra sem aprovação.
+O modelo contém 12 entidades: Usuario, Categoria, Produto, Servico, Cliente, Fornecedor, Venda, ItemVenda, Despesa, MovimentacaoEstoque, Alerta e RefreshToken. A entidade RefreshToken (tabela `refresh_tokens`) armazena o hash do token de renovação do JWT, com data de expiração e usuário associado. Utiliza sete enums: Status, UserRole, CategoryType, ClientType, SaleStatus, PaymentStatus e MovementType. A especificação completa dos atributos, tipos, nulabilidade e relacionamentos está no dicionário de dados da documentação técnica e no diagrama de classes (`docs/uml/diagrama_de_classes_UML_V2.png`). Não criar tabelas para enums, Perfil, OrdemServico, Compra ou ItemCompra sem aprovação.
 
 ### 6.1 Regras de implementação e integridade
 
@@ -344,7 +358,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | --- | --- | --- | --- |
 | RF-01 | HU-01 | CA-01.1 a CA-01.3 | Autenticação |
 | RF-02 | HU-01 | CA-01.1, CA-01.4 | Complementar permissões por operação |
-| RF-03 | HU-02 | CA-02.1, CA-02.2, CA-02.3 | Complementar edição/inativação |
+| RF-03 | HU-02 | CA-02.1 a CA-02.5 | Complementar edição/inativação |
 | RF-04 | HU-03 | — | Criar critérios de categoria |
 | RF-05 | HU-03 | CA-03.1 a CA-03.3 | Complementar estoque inicial e edição |
 | RF-06 | HU-03 | — | Criar critérios de serviço |
@@ -366,6 +380,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | RF-22 | HU-12 | CA-12.1 (parcial) | Complementar filtros por módulo |
 | RF-23 | HU-12 | CA-12.1, CA-12.2 | Definir dois relatórios SQL |
 | RF-24 (proposto) | HU-04, HU-05 | — | Criar critérios de consulta CNPJ |
+| RF-25 | HU-13 | CA-13.1 a CA-13.3 | Troca da própria senha |
 
 ### 7.1 Critérios complementares propostos
 
@@ -399,7 +414,7 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 2. Categoria: impedir alteração de `tipo` enquanto houver registros vinculados; garantir integridade também quando a própria categoria é editada.
 3. Registros inativos: impedir sua seleção em novas operações, preservar consultas históricas, avaliar exceções para estornos e regularização.
 4. Cancelamento: preservar dados e itens; definir se e quando os produtos retornam ao estoque, como registrar estorno na mesma transação, impedir cancelamento repetido e decidir tratamento de vendas pagas. Proposta de simplificação: cancelamento direto apenas para pagamento pendente, se o grupo aprovar. Não implementar reembolso automático nem simplesmente manter saldo incorreto sem decisão.
-5. Rastreabilidade: modelo atual não tem `venda_id` em `movimentacao_estoque`; considerar FK opcional futuramente somente com aprovação. Não adicionar coluna agora.
+5. Rastreabilidade: modelo atual não tem `venda_id` em `movimentacoes_estoque`; considerar FK opcional futuramente somente com aprovação. Não adicionar coluna agora.
 6. Definir como gerar UUID do produto (Java `UUID.randomUUID()` sugerido ou geração no banco); escolher um mecanismo consistente.
 7. Definir precisão/arredondamento de entradas monetárias e política de alteração de pagamentos; não inventar data de recebimento em Venda.
 8. Completar critérios de aceitação de duplicidade de categorias/documentos, categoria de serviço, ViaCEP/OpenCNPJ, atualização de pagamento, cancelamento/estorno, classificação ABC, visualização de alertas, inativação e permissões.
