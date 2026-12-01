@@ -371,6 +371,7 @@ Formato da listagem paginada:
 | `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
+| `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
 As exceções de autenticação (`InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`, 401) e a de permissão (403) entram no handler junto com a tarefa de autenticação.
 
@@ -404,6 +405,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 - O `error` é o texto específico para o usuário e o `message` é o texto genérico da categoria do erro. Os dois em português do Brasil.
 - As mensagens de validação ficam no atributo `message` de cada anotação do DTO (`@NotBlank(message = "O nome é obrigatório")`).
+- Quando o valor de um campo nem pode ser convertido (por exemplo `?role=GERENTE` num filtro), o campo aparece em `errors` com a mensagem "Valor inválido".
 - Nunca devolva stack trace, nome de classe, SQL ou a mensagem original de exceções do Spring ou do banco.
 
 ### Autenticação e autorização
