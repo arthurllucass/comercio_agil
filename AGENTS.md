@@ -417,6 +417,16 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 - A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
 - Rotas públicas: `POST /api/auth/login` e `POST /api/auth/refresh`. Todo o resto exige token.
 - Autorização por perfil com `@EnableMethodSecurity` e `@PreAuthorize("hasRole('ADMIN')")` nos controllers. O menu do Angular **não** é proteção.
+- Permissões já definidas (matriz completa em `docs/requisitos.md`, seção 3.6):
+
+| Módulo | Consultar, cadastrar, editar e inativar | Excluir |
+|---|---|---|
+| Categorias, produtos, serviços, clientes e fornecedores | ADMIN e OPERADOR (sem `@PreAuthorize`) | Só ADMIN (`@PreAuthorize("hasRole('ADMIN')")` no método `delete`) |
+| Usuários | Só ADMIN (`@PreAuthorize` na classe) | Só ADMIN |
+| Despesas | Só ADMIN | Só ADMIN |
+| Vendas | ADMIN e OPERADOR registram, consultam todas as vendas e atualizam o pagamento | Não há exclusão; o cancelamento é só do ADMIN |
+| Movimentações de estoque | ADMIN e OPERADOR registram e consultam | Não há exclusão |
+| Dashboard, relatórios e alertas | Só ADMIN | — |
 - O `SecurityFilter` verifica, a cada requisição, se o usuário continua **ATIVO**.
 - O segredo e as expirações do token vêm do `application.yaml` por variáveis de ambiente.
 
@@ -481,7 +491,7 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 
 Não decida estes pontos sozinho. Implemente o que for pedido e pergunte quando esbarrar neles:
 
-- Matriz de permissões completa entre ADMIN e OPERADOR e a tela inicial do operador.
+- Tela inicial do operador.
 - Quem dá baixa no estoque (service Java ou trigger/procedure) e o controle de concorrência entre vendas.
 - Parâmetros dos algoritmos: faixas da curva ABC, janela da média móvel, limiar de despesas atípicas, tipos e deduplicação de alertas.
 - Tipo de árvore usada em Estrutura de Dados II (qualquer tipo, recebendo dados do banco antes da manipulação pelo sistema).

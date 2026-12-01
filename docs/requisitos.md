@@ -51,8 +51,8 @@ Fora do escopo: agendamento de serviços, e-commerce, emissão fiscal, gateways 
 
 | Perfil | Descrição |
 | --- | --- |
-| Administrador (ADMIN) | Administração de usuários, cadastros, operações e informações gerenciais. |
-| Operador (OPERADOR) | Atendimento comercial, cadastro de clientes, vendas e movimentações de estoque, conforme permissões. |
+| Administrador (ADMIN) | Administração de usuários, cadastros (inclusive exclusão), despesas, cancelamento de vendas e informações gerenciais. |
+| Operador (OPERADOR) | Atendimento comercial; consulta, cadastro, edição e inativação de categorias, produtos, serviços, clientes e fornecedores; vendas e movimentações de estoque. |
 
 A matriz de permissões detalhada encontra-se na seção 3.6; permissões ainda não acordadas não devem ser presumidas.
 
@@ -140,7 +140,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | RN-11 | Serviços não possuem controle de estoque nem movimentações de estoque. | Modelagem: movimentacoes_estoque referencia somente produtos |
 | RN-12 | Clientes pessoa física devem ter CPF válido; clientes pessoa jurídica e fornecedores, CNPJ válido; documentos e CEP são armazenados sem formatação e a UF deve ser válida. | Validação na aplicação e CHECK de UF |
 | RN-13 | Usuários inativos não podem acessar o sistema. | Autenticação |
-| RN-14 | Somente administradores alteram cadastros sensíveis, cancelam vendas, registram despesas e consultam informações gerenciais. | Controle de acesso por perfil |
+| RN-14 | Somente administradores gerenciam usuários, excluem registros, cancelam vendas, registram despesas e consultam informações gerenciais. | Controle de acesso por perfil |
 | RN-15 | Registros referenciados por operações comerciais não podem ser excluídos; devem ser inativados. Registros sem vínculos podem ser excluídos. | Chaves estrangeiras sem exclusão em cascata, status ATIVO/INATIVO e recusa da exclusão (409) no service |
 | RN-16 | Uma venda cancelada mantém seus dados e itens para preservar o histórico da operação. | Alteração de status, sem exclusão |
 | RN-17 | Despesas pagas devem possuir data de pagamento; despesas pendentes devem ter data de pagamento nula. | CHECK entre status_pagamento e data_pagamento |
@@ -156,9 +156,9 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | --- | --- | --- |
 | HU-01 | Como usuário (administrador ou operador), quero acessar o sistema com e-mail e senha, para utilizar com segurança as funcionalidades permitidas ao meu perfil. | RF-01, RF-02 |
 | HU-02 | Como administrador, quero gerenciar os usuários e seus perfis, para controlar quem acessa o sistema e o que cada um pode fazer. | RF-03 |
-| HU-03 | Como administrador, quero cadastrar e manter categorias, produtos e serviços, para manter o catálogo da empresa organizado. | RF-04, RF-05, RF-06 |
-| HU-04 | Como operador, quero cadastrar e atualizar clientes com o endereço preenchido pelo CEP, para agilizar o atendimento. | RF-07, RF-09 |
-| HU-05 | Como administrador, quero cadastrar e manter fornecedores, para identificar a origem das mercadorias. | RF-08, RF-09 |
+| HU-03 | Como usuário (administrador ou operador), quero cadastrar e manter categorias, produtos e serviços, para manter o catálogo da empresa organizado. | RF-04, RF-05, RF-06 |
+| HU-04 | Como usuário (administrador ou operador), quero cadastrar e atualizar clientes com o endereço preenchido pelo CEP, para agilizar o atendimento. | RF-07, RF-09 |
+| HU-05 | Como usuário (administrador ou operador), quero cadastrar e manter fornecedores, para identificar a origem das mercadorias. | RF-08, RF-09 |
 | HU-06 | Como operador, quero registrar entradas e saídas de produtos no estoque, para manter as quantidades atualizadas. | RF-10 |
 | HU-07 | Como operador, quero registrar vendas com produtos e serviços, para atualizar o faturamento e dar baixa automática no estoque. | RF-11, RF-12 |
 | HU-08 | Como administrador, quero cancelar uma venda preservando seu histórico, para corrigir operações sem perder a rastreabilidade. | RF-13 |
@@ -222,24 +222,20 @@ Não contabilizar vendas canceladas como faturamento válido. O indicador de est
 
 Pelo menos dois relatórios/consultas SQL com valor gerencial são obrigatórios. Propostas: REL-01 faturamento por período; REL-02 produtos mais vendidos/ABC ou estoque para reposição. O nome, filtros, colunas, SQL e critérios definitivos ainda devem ser documentados. Outras consultas de despesas e estoque podem ser disponibilizadas conforme escopo.
 
-### 3.6 Matriz de permissões — proposta a validar
+### 3.6 Matriz de permissões
 
-O documento estabelece que o ADMIN gerencia usuários, cadastros sensíveis, cancelamentos, despesas e informações gerenciais (RN-14); o OPERADOR atende clientes, registra vendas e movimentações. A referência anterior a operador registrando despesas está em conflito com RN-14 e HU-09 e deve ser corrigida. A matriz abaixo consolida uma proposta, ainda não aprovada integralmente; os detalhes devem ser confirmados antes de codificar permissões definitivas.
+O ADMIN gerencia usuários, exclui registros, cancela vendas, registra despesas e consulta informações gerenciais (RN-14). Os dois perfis consultam, cadastram, editam e inativam categorias, produtos, serviços, clientes e fornecedores; a exclusão desses cadastros é exclusiva do ADMIN. Os dois perfis registram vendas, consultam todas as vendas e atualizam a situação de pagamento; o cancelamento é exclusivo do ADMIN.
 
 | Operação | ADMIN | OPERADOR |
 |---|---|---|
 | Autenticar-se | Sim | Sim |
 | Alterar a própria senha | Sim | Sim |
 | Gerenciar usuários | Sim | Não |
-| Consultar categorias, produtos e serviços | Sim | Sim |
-| Gerenciar categorias, produtos e serviços | Sim | Não |
-| Consultar, cadastrar e atualizar clientes | Sim | Sim |
-| Inativar clientes | Sim | A definir |
-| Gerenciar fornecedores | Sim | Não |
-| Consultar fornecedores para movimentação | Sim | A definir (necessário avaliar HU-06) |
+| Consultar, cadastrar, editar e inativar categorias, produtos, serviços, clientes e fornecedores | Sim | Sim |
+| Excluir categorias, produtos, serviços, clientes e fornecedores | Sim | Não |
 | Consultar estoque e registrar movimentações | Sim | Sim |
-| Registrar e consultar vendas | Sim | Sim, abrangência a definir |
-| Atualizar pagamento de vendas | Sim | Proposta: sim |
+| Registrar e consultar todas as vendas | Sim | Sim |
+| Atualizar pagamento de vendas | Sim | Sim |
 | Cancelar vendas | Sim | Não |
 | Registrar e gerenciar despesas | Sim | Não |
 | Dashboard, relatórios e alertas gerenciais | Sim | Não, conforme escopo atual |
