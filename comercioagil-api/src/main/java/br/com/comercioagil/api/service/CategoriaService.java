@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.service;
 
 import br.com.comercioagil.api.dto.categoria.filter.CategoriaFilterDTO;
@@ -12,7 +11,6 @@ import br.com.comercioagil.api.mapper.CategoriaMapper;
 import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.repository.CategoriaRepository;
 import br.com.comercioagil.api.specification.CategoriaSpecification;
-
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,29 +24,24 @@ public class CategoriaService {
     private final CategoriaRepository categoriaRepository;
     private final CategoriaMapper categoriaMapper;
 
-    public CategoriaService(
-            CategoriaMapper categoriaMapper,
-            CategoriaRepository categoriaRepository) {
+    public CategoriaService(CategoriaMapper categoriaMapper, CategoriaRepository categoriaRepository) {
         this.categoriaMapper = categoriaMapper;
         this.categoriaRepository = categoriaRepository;
     }
 
     private Categoria findEntityById(Long id) {
-        return categoriaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Categoria não encontrada com ID: " + id));
+        return categoriaRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
     }
 
     @Transactional
     public CategoriaResponseDTO create(CreateCategoriaDTO dto) {
 
-        boolean existe = categoriaRepository.existsByNomeAndTipo(
-                dto.nome(),
-                dto.tipo());
+        boolean existe = categoriaRepository.existsByNomeAndTipo(dto.nome(), dto.tipo());
 
         if (existe) {
-            throw new ResourceAlreadyExistsException(
-                    "Já existe uma categoria com esse nome e tipo.");
+            throw new ResourceAlreadyExistsException("Já existe uma categoria com esse nome e tipo");
         }
 
         Categoria categoria = categoriaMapper.toEntity(dto);
@@ -66,15 +59,11 @@ public class CategoriaService {
     }
 
     @Transactional(readOnly = true)
-    public Page<CategoriaResponseDTO> findAll(
-            CategoriaFilterDTO filtro,
-            Pageable pageable) {
+    public Page<CategoriaResponseDTO> findAll(CategoriaFilterDTO filtro, Pageable pageable) {
 
         Specification<Categoria> specification = CategoriaSpecification.comFiltros(filtro);
 
-        Page<Categoria> categorias = categoriaRepository.findAll(
-                specification,
-                pageable);
+        Page<Categoria> categorias = categoriaRepository.findAll(specification, pageable);
 
         return categorias.map(categoriaMapper::toResponseDTO);
     }
@@ -84,14 +73,10 @@ public class CategoriaService {
 
         Categoria categoria = findEntityById(id);
 
-        boolean existe = categoriaRepository.existsByNomeAndTipoAndIdNot(
-                dto.nome(),
-                dto.tipo(),
-                id);
+        boolean existe = categoriaRepository.existsByNomeAndTipoAndIdNot(dto.nome(), dto.tipo(), id);
 
         if (existe) {
-            throw new ResourceAlreadyExistsException(
-                    "Já existe uma categoria com esse nome e tipo.");
+            throw new ResourceAlreadyExistsException("Já existe uma categoria com esse nome e tipo");
         }
 
         categoriaMapper.updateEntity(dto, categoria);

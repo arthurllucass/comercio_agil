@@ -4,7 +4,6 @@ import br.com.comercioagil.api.dto.categoria.request.CreateCategoriaDTO;
 import br.com.comercioagil.api.dto.categoria.request.UpdateCategoriaDTO;
 import br.com.comercioagil.api.dto.categoria.response.CategoriaResponseDTO;
 import br.com.comercioagil.api.model.entity.Categoria;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record CreateCategoriaDTO(
-
         @NotBlank(message = "O nome da categoria é obrigatório")
         @Size(max = 100, message = "O nome não pode ultrapassar 100 caracteres")
         String nome,
@@ -15,6 +14,4 @@ public record CreateCategoriaDTO(
         String descricao,
 
         @NotNull(message = "O tipo da categoria é obrigatório")
-        CategoryType tipo
-
-) {}
+        CategoryType tipo) {}

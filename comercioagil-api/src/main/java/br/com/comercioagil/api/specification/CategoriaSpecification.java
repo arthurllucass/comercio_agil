@@ -4,19 +4,14 @@ import br.com.comercioagil.api.dto.categoria.filter.CategoriaFilterDTO;
 import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.model.enums.CategoryType;
 import br.com.comercioagil.api.model.enums.Status;
-
 import org.springframework.data.jpa.domain.Specification;
 
 public final class CategoriaSpecification {
 
-    private CategoriaSpecification() {
-    }
+    private CategoriaSpecification() {}
 
     public static Specification<Categoria> comFiltros(CategoriaFilterDTO filtro) {
-        return Specification.allOf(
-                nomeContem(filtro.nome()),
-                comTipo(filtro.tipo()),
-                comStatus(filtro.status()));
+        return Specification.allOf(nomeContem(filtro.nome()), comTipo(filtro.tipo()), comStatus(filtro.status()));
     }
 
     private static Specification<Categoria> nomeContem(String nome) {
@@ -25,9 +20,7 @@ public final class CategoriaSpecification {
                 return null;
             }
 
-            return cb.like(
-                    cb.lower(root.get("nome")),
-                    "%" + nome.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("nome")), "%" + nome.toLowerCase() + "%");
         };
     }
 
@@ -50,5 +43,4 @@ public final class CategoriaSpecification {
             return cb.equal(root.get("status"), status);
         };
     }
-
 }

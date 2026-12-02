@@ -1,16 +1,12 @@
-
 package br.com.comercioagil.api.controller;
 
-import java.net.URI;
-
+import br.com.comercioagil.api.dto.categoria.filter.CategoriaFilterDTO;
 import br.com.comercioagil.api.dto.categoria.request.CreateCategoriaDTO;
 import br.com.comercioagil.api.dto.categoria.request.UpdateCategoriaDTO;
-import br.com.comercioagil.api.dto.categoria.filter.CategoriaFilterDTO;
 import br.com.comercioagil.api.dto.categoria.response.CategoriaResponseDTO;
 import br.com.comercioagil.api.service.CategoriaService;
-
 import jakarta.validation.Valid;
-
+import java.net.URI;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -38,13 +34,11 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaResponseDTO> create(
-            @Valid @RequestBody CreateCategoriaDTO dto) {
+    public ResponseEntity<CategoriaResponseDTO> create(@Valid @RequestBody CreateCategoriaDTO dto) {
 
         CategoriaResponseDTO categoria = categoriaService.create(dto);
 
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(categoria.id())
                 .toUri();
@@ -53,8 +47,7 @@ public class CategoriaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoriaResponseDTO> findById(
-            @PathVariable Long id) {
+    public ResponseEntity<CategoriaResponseDTO> findById(@PathVariable Long id) {
 
         CategoriaResponseDTO categoria = categoriaService.findById(id);
 
@@ -63,8 +56,7 @@ public class CategoriaController {
 
     @GetMapping
     public ResponseEntity<PagedModel<CategoriaResponseDTO>> findAll(
-            CategoriaFilterDTO filtro,
-            @PageableDefault(size = 10, sort = "nome") Pageable pageable) {
+            CategoriaFilterDTO filtro, @PageableDefault(size = 10, sort = "nome") Pageable pageable) {
 
         Page<CategoriaResponseDTO> categorias = categoriaService.findAll(filtro, pageable);
 
@@ -73,8 +65,7 @@ public class CategoriaController {
 
     @PutMapping("/{id}")
     public ResponseEntity<CategoriaResponseDTO> update(
-            @PathVariable Long id,
-            @Valid @RequestBody UpdateCategoriaDTO dto) {
+            @PathVariable Long id, @Valid @RequestBody UpdateCategoriaDTO dto) {
 
         CategoriaResponseDTO categoria = categoriaService.update(id, dto);
 

@@ -4,5 +4,4 @@ public enum CategoryType {
     PRODUTO,
     SERVICO,
     DESPESA
-
 }
