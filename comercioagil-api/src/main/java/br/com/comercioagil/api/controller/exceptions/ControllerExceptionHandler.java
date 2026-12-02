@@ -1,5 +1,8 @@
 package br.com.comercioagil.api.controller.exceptions;
 
+import br.com.comercioagil.api.exceptions.InactiveUserException;
+import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
+import br.com.comercioagil.api.exceptions.InvalidTokenException;
 import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
@@ -27,6 +30,52 @@ public class ControllerExceptionHandler {
                 status.value(),
                 "Não autenticado",
                 "Faça login para acessar este recurso",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<StandardError> invalidCredentials(
+            InvalidCredentialsException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Verifique o e-mail e a senha informados",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InactiveUserException.class)
+    public ResponseEntity<StandardError> inactiveUser(InactiveUserException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Acesso negado",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<StandardError> invalidToken(InvalidTokenException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Faça login novamente",
                 request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
