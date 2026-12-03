@@ -1,5 +1,6 @@
 package br.com.comercioagil.api.controller.exceptions;
 
+import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.exceptions.InactiveUserException;
 import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
 import br.com.comercioagil.api.exceptions.InvalidTokenException;
@@ -30,6 +31,21 @@ public class ControllerExceptionHandler {
                 status.value(),
                 "Não autenticado",
                 "Faça login para acessar este recurso",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<StandardError> business(BusinessException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Operação não permitida",
                 request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
