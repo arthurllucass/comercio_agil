@@ -1,15 +1,18 @@
+
 package br.com.comercioagil.api.service;
 
 import br.com.comercioagil.api.dto.produto.filter.ProdutoFilterDTO;
 import br.com.comercioagil.api.dto.produto.request.CreateProdutoDTO;
 import br.com.comercioagil.api.dto.produto.request.UpdateProdutoDTO;
 import br.com.comercioagil.api.dto.produto.response.ProdutoResponseDTO;
+import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
 import br.com.comercioagil.api.mapper.ProdutoMapper;
 import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.model.entity.Produto;
 import br.com.comercioagil.api.model.enums.CategoryType;
+import br.com.comercioagil.api.model.enums.Status;
 import br.com.comercioagil.api.repository.CategoriaRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
 import br.com.comercioagil.api.specification.ProdutoSpecification;
@@ -27,15 +30,17 @@ public class ProdutoService {
     private final ProdutoMapper produtoMapper;
 
     public ProdutoService(
-            ProdutoRepository produtoRepository, CategoriaRepository categoriaRepository, ProdutoMapper produtoMapper) {
+            ProdutoRepository produtoRepository,
+            CategoriaRepository categoriaRepository,
+            ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
         this.categoriaRepository = categoriaRepository;
         this.produtoMapper = produtoMapper;
     }
 
     @Transactional
-    public ProdutoResponseDTO criar(CreateProdutoDTO dto) {
-        Categoria categoria = buscarCategoriaProduto(dto.categoriaId());
+    public ProdutoResponseDTO create(CreateProdutoDTO dto) {
+        Categoria categoria = findCategoriaValida(dto.categoriaId());
 
         Produto produto = produtoMapper.toEntity(dto);
         produto.setCategoria(categoria);
@@ -46,7 +51,8 @@ public class ProdutoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProdutoResponseDTO> listar(ProdutoFilterDTO filtro, Pageable pageable) {
+    public Page<ProdutoResponseDTO> findAll(
+            ProdutoFilterDTO filtro, Pageable pageable) {
 
         return produtoRepository
                 .findAll(ProdutoSpecification.comFiltros(filtro), pageable)
@@ -54,54 +60,65 @@ public class ProdutoService {
     }
 
     @Transactional(readOnly = true)
-    public ProdutoResponseDTO buscarPorId(Long id) {
-        Produto produto = buscarProduto(id);
+    public ProdutoResponseDTO findById(Long id) {
+        Produto produto = findEntityById(id);
 
         return produtoMapper.toResponseDTO(produto);
     }
 
     @Transactional
-    public ProdutoResponseDTO atualizar(Long id, UpdateProdutoDTO dto) {
-        Produto produto = buscarProduto(id);
-        Categoria categoria = buscarCategoriaProduto(dto.categoriaId());
+    public ProdutoResponseDTO update(Long id, UpdateProdutoDTO dto) {
+        Produto produto = findEntityById(id);
 
-        produto.setNome(dto.nome());
-        produto.setDescricao(dto.descricao());
-        produto.setPreco(dto.preco());
-        produto.setQuantidadeEstoque(dto.quantidadeEstoque());
-        produto.setEstoqueMinimo(dto.estoqueMinimo());
-        produto.setCategoria(categoria);
-        produto.setStatus(dto.status());
+        if (!produto.getCategoria().getId().equals(dto.categoriaId())) {
+            Categoria novaCategoria = findCategoriaValida(dto.categoriaId());
+            produto.setCategoria(novaCategoria);
+        }
+
+        produtoMapper.updateEntity(dto, produto);
+
+        /*
+         * RN-21: a alteração do estoque depende da existência de
+         * movimentações. Essa verificação permanece pendente até
+         * a integração com o módulo de movimentações de estoque.
+         * Por enquanto, o estoque não é alterado nesta operação.
+         */
 
         return produtoMapper.toResponseDTO(produtoRepository.save(produto));
     }
 
     @Transactional
-    public void excluir(Long id) {
-        Produto produto = buscarProduto(id);
+    public void delete(Long id) {
+        Produto produto = findEntityById(id);
 
         try {
             produtoRepository.delete(produto);
             produtoRepository.flush();
         } catch (DataIntegrityViolationException exception) {
             throw new ResourceInUseException(
-                    "Produto possui registros vinculados e não pode ser excluído. Inative o produto.");
+                    "Produto possui registros vinculados e não pode ser excluído. Inative o produto");
         }
     }
 
-    private Produto buscarProduto(Long id) {
+    private Produto findEntityById(Long id) {
         return produtoRepository
                 .findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado"));
     }
 
-    private Categoria buscarCategoriaProduto(Long categoriaId) {
+    private Categoria findCategoriaValida(Long categoriaId) {
         Categoria categoria = categoriaRepository
                 .findById(categoriaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
 
         if (categoria.getTipo() != CategoryType.PRODUTO) {
-            throw new ResourceNotFoundException("A categoria informada não pertence ao tipo PRODUTO");
+            throw new BusinessException(
+                    "A categoria informada não pertence ao tipo PRODUTO");
+        }
+
+        if (categoria.getStatus() != Status.ATIVO) {
+            throw new BusinessException(
+                    "Não é permitido vincular produtos a categorias inativas");
         }
 
         return categoria;

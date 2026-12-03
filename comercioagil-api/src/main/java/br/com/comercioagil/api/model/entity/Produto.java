@@ -1,10 +1,22 @@
 package br.com.comercioagil.api.model.entity;
 
 import br.com.comercioagil.api.model.enums.Status;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "produtos")
@@ -17,9 +29,10 @@ public class Produto {
     @Column(nullable = false, unique = true)
     private UUID uuid;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 150)
     private String nome;
 
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
     @Column(nullable = false, precision = 12, scale = 2)
@@ -39,16 +52,17 @@ public class Produto {
     @Column(nullable = false)
     private Status status = Status.ATIVO;
 
-    @Column(name = "data_criacao", nullable = false)
+    @CreationTimestamp
+    @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
     @PrePersist
     protected void antesDeSalvar() {
         this.uuid = UUID.randomUUID();
-        this.dataCriacao = LocalDateTime.now();
     }
 
-    public Produto() {}
+    public Produto() {
+    }
 
     public Produto(String nome, String descricao, BigDecimal preco, Integer quantidadeEstoque, Integer estoqueMinimo) {
         this.nome = nome;
