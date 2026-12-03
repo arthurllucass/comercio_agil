@@ -184,6 +184,18 @@ class ServicoControllerTest {
     }
 
     @Test
+    void deveLimitarTamanhoDaPaginaA100() throws Exception {
+        when(servicoService.findAll(any(ServicoFilterDTO.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        mockMvc.perform(get(URL).param("size", "500")).andExpect(status().isOk());
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(servicoService).findAll(any(ServicoFilterDTO.class), pageable.capture());
+        assertThat(pageable.getValue().getPageSize()).isEqualTo(100);
+    }
+
+    @Test
     void deveRepassarFiltrosRecebidosPorQueryParams() throws Exception {
         when(servicoService.findAll(any(ServicoFilterDTO.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
@@ -248,6 +260,22 @@ class ServicoControllerTest {
         ArgumentCaptor<UpdateServicoDTO> dto = ArgumentCaptor.forClass(UpdateServicoDTO.class);
         verify(servicoService).update(eq(1L), dto.capture());
         assertThat(dto.getValue().status()).isEqualTo(Status.INATIVO);
+    }
+
+    @Test
+    void deveReativarServico() throws Exception {
+        when(servicoService.update(eq(1L), any(UpdateServicoDTO.class))).thenReturn(resposta(1L, Status.ATIVO));
+
+        mockMvc.perform(put(URL + "/1")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoEdicao("ATIVO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ATIVO"));
+
+        ArgumentCaptor<UpdateServicoDTO> dto = ArgumentCaptor.forClass(UpdateServicoDTO.class);
+        verify(servicoService).update(eq(1L), dto.capture());
+        assertThat(dto.getValue().status()).isEqualTo(Status.ATIVO);
     }
 
     @Test

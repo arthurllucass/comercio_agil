@@ -152,6 +152,21 @@ class ServicoServiceTest {
     }
 
     @Test
+    void deveReativarServicoInativo() {
+        Categoria categoria = categoria(3L, "Manutenção", CategoryType.SERVICO, Status.ATIVO);
+        Servico servico = servico(1L, categoria);
+        servico.setStatus(Status.INATIVO);
+        when(servicoRepository.findById(1L)).thenReturn(Optional.of(servico));
+        when(categoriaRepository.findById(3L)).thenReturn(Optional.of(categoria));
+        when(servicoRepository.save(servico)).thenReturn(servico);
+
+        ServicoResponseDTO resposta = servicoService.update(1L, updateDTO(3L));
+
+        assertThat(servico.getStatus()).isEqualTo(Status.ATIVO);
+        assertThat(resposta.status()).isEqualTo(Status.ATIVO);
+    }
+
+    @Test
     void deveLancarNaoEncontradoAoEditarServicoInexistente() {
         when(servicoRepository.findById(99L)).thenReturn(Optional.empty());
 
