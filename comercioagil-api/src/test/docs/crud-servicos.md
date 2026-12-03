@@ -5,7 +5,7 @@ Roteiro de validação do módulo de serviços (`/api/servicos`), com os testes 
 - **Tarefa:** CRUD de serviços (board do GitHub, projeto "Comércio Ágil")
 - **Branch:** `feature/crud-servicos`
 - **Requisitos:** RF-06, RF-22, RNF-02, RN-02, RN-11, RN-13, RN-14, RN-15 e HU-03 (`docs/requisitos.md`)
-- **Última execução:** 02/12/2026 — `./mvnw test`: 83 testes, 81 passaram, 0 falhas, 2 desativados (pendentes, seção 3.1)
+- **Última execução:** 02/12/2026 — `./mvnw test`: 86 testes, 84 passaram, 0 falhas, 2 desativados (pendentes, seção 3.1)
 
 Os identificadores `CT-SRV-XX` são **provisórios**. Quando o grupo definir a numeração oficial dos casos de teste (CT) no `docs/testes.md`, eles devem ser renumerados.
 
@@ -27,12 +27,12 @@ Antes de rodar:
 
 | Classe | Tipo | Testes | Precisa de banco |
 |---|---|---|---|
-| `controller/ServicoControllerTest` | Camada web (`@WebMvcTest` + MockMvc, service simulado, usuário simulado com `@WithMockUser`) | 19 | Não |
+| `controller/ServicoControllerTest` | Camada web (`@WebMvcTest` + MockMvc, service simulado, usuário simulado com `@WithMockUser`) | 21 | Não |
 | `controller/ServicoSegurancaIntegrationTest` | Permissões com login e JWT reais (`@SpringBootTest`) | 6 | Sim (transação desfeita) |
 | `dto/servico/request/CreateServicoDTOValidationTest` | Bean Validation do cadastro | 12 | Não |
 | `dto/servico/request/UpdateServicoDTOValidationTest` | Bean Validation da edição | 14 | Não |
 | `mapper/ServicoMapperTest` | Conversões do MapStruct | 3 | Não |
-| `service/ServicoServiceTest` | Unitário (JUnit + Mockito, com o mapper real) | 14 | Não |
+| `service/ServicoServiceTest` | Unitário (JUnit + Mockito, com o mapper real) | 15 | Não |
 | `specification/ServicoSpecificationTest` | Filtros, repository e restrições do banco no PostgreSQL (`@DataJpaTest`) | 12 | Sim (transação desfeita) |
 | `service/ServicoExclusaoComVendaIntegrationTest` | **Desativado**: exclusão com item de venda vinculado (`@SpringBootTest`) | 2 | Sim (transação desfeita) |
 
@@ -97,6 +97,7 @@ Legenda da coluna **Situação**:
 | CT-SRV-19 | RF-22 | Filtros combinados (`nome` + `categoriaId` + `status`) | Só os serviços que atendem a todos | Passou (auto) |
 | CT-SRV-20 | RF-22 | Paginação e ordenação (`size=2`, `sort=nome`) | Página, ordem, `totalElements` e `totalPages` corretos | Passou (auto; `size=1` também manual) |
 | CT-SRV-21 | RF-22 | Filtro com enum inexistente (`status=XYZ`) | 400, `errors` com `{field: "status", message: "Valor inválido"}` | Passou (auto + manual) |
+| CT-SRV-43 | RF-22 | `size` acima de 100 (ex.: `size=500`) | Página limitada a 100 itens | Passou (auto) |
 | CT-SRV-22 | — | A listagem carrega a categoria na mesma consulta (`@EntityGraph`) | Categoria inicializada, sem consulta extra por linha | Passou (auto) |
 
 ### 2.3 Edição e inativação (`PUT /api/servicos/{id}`)
@@ -105,6 +106,7 @@ Legenda da coluna **Situação**:
 |---|---|---|---|---|
 | CT-SRV-23 | RF-06 | Editar nome, preço e categoria | 200, corpo atualizado, `id` e `dataCriacao` inalterados | Passou (auto + manual) |
 | CT-SRV-24 | RF-06, RN-15 | Inativar (enviar `status: INATIVO`) | 200, `status` INATIVO | Passou (auto + manual) |
+| CT-SRV-44 | RF-06 | Reativar (enviar `status: ATIVO` para um serviço inativo) | 200, `status` ATIVO | Passou (auto) |
 | CT-SRV-25 | RN-02 | Trocar a categoria por uma do tipo PRODUTO | 400, "A categoria informada não é do tipo Serviço"; serviço não alterado | Passou (auto + manual) |
 | CT-SRV-26 | RF-06 | Editar sem `status` | 400, `{field: "status", message: "O status é obrigatório"}` | Passou (auto + manual) |
 | CT-SRV-27 | RF-06 | `status` com valor inexistente no corpo | 400, `error` "Corpo da requisição inválido" | Passou (auto) |
@@ -178,9 +180,9 @@ O teste desta pendência **já está escrito**, com a funcionalidade pronta em m
 
 ### Do lado do CRUD de serviços (concluído em 02/12/2026)
 
-- [x] `./mvnw test` passando sem falhas (83 testes: 81 passaram, 2 desativados por dependência).
+- [x] `./mvnw test` passando sem falhas (86 testes: 84 passaram, 2 desativados por dependência).
 - [x] Todos os casos das seções 2.1 a 2.6 com situação **Passou**, exceto o que depende de outra tarefa (CT-SRV-30).
-- [x] Filtros da `ServicoSpecification` testados no banco (CT-SRV-16 a 20 e 22).
+- [x] Filtros da `ServicoSpecification` testados no banco (CT-SRV-16 a 20 e 22) e limite de 100 itens por página (CT-SRV-43).
 - [x] Permissões testadas com JWT real (CT-SRV-33 a 38).
 - [x] Testes manuais da API com token executados em 02/12/2026; dados de teste excluídos ao final.
 - [x] Teste da dependência escrito e desativado (P-01).
@@ -191,3 +193,20 @@ O teste desta pendência **já está escrito**, com a funcionalidade pronta em m
 ### Quando as dependências entrarem na `develop`
 
 - [ ] Vendas: remover o `@Disabled` do `ServicoExclusaoComVendaIntegrationTest` e passar o CT-SRV-30.
+
+---
+
+## 5. Pendente de implantação
+
+O que ainda falta para o módulo de serviços estar completo de ponta a ponta. Nada disso faz parte desta tarefa; cada item tem a tarefa ou a decisão de que depende.
+
+| # | O que falta | Onde | Depende de | Como conferir quando for feito |
+|---|---|---|---|---|
+| I-01 | Integrar esta branch na `develop` | PR `feature/crud-servicos` → `develop` | Revisão do responsável técnico | PR aprovado e integrado; `./mvnw test` na `develop` sem falhas |
+| I-02 | Ativar o teste de exclusão com venda (P-01) | `service/ServicoExclusaoComVendaIntegrationTest` | Tarefa "Registro de vendas" (tabelas `vendas` e `itens_venda` com FK `servico_id`) | Remover o `@Disabled`, ajustar os `INSERT` se as colunas mudarem, e passar o CT-SRV-30 |
+| I-03 | Venda de serviço sem baixa de estoque (RN-11) | `VendaService` (tarefa de vendas) | Tarefa "Registro de vendas" | Item de venda com `servico_id` não gera movimentação de estoque |
+| I-04 | CHECK `preco >= 0` na tabela `servicos` (RN-02) | `database/01-constraints.sql` | Tarefa "Script de CHECKs e DEFAULTs" | `INSERT` direto no banco com preço negativo é recusado |
+| I-05 | Trigger que valida a categoria do tipo SERVICO (RN-02) | `database/04-triggers.sql` | Tarefa de triggers do banco | `INSERT`/`UPDATE` direto no banco com categoria PRODUTO ou DESPESA é recusado |
+| I-06 | Regra de categoria ativa para serviços (P-02), **se o PO aprovar** | `ServicoService.findCategoriaDeServico` | Decisão do PO (`docs/requisitos.md`, seção 8.1, item 2) | Atualizar o CT-SRV-11 para esperar 400 e incluir os casos de edição, como na RN-22 de produtos |
+| I-07 | Tela de serviços (listagem, filtros e formulário) | `comercioagil-web`, `features/servicos` | Tarefa "Tela de serviços" (front-end) | Seguir os pontos P-06 a P-10; não exibir campos de estoque |
+| I-08 | Renumerar os casos `CT-SRV-XX` (P-05) | Este documento | Criação do `docs/testes.md` | Identificadores iguais aos oficiais |
