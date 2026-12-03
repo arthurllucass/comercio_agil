@@ -62,7 +62,6 @@ public class RefreshTokenService {
         RefreshToken refreshToken = findByToken(token);
 
         if (refreshToken.getDataExpiracao().isBefore(Instant.now())) {
-            refreshTokenRepository.delete(refreshToken);
             throw new InvalidTokenException("Sessão expirada");
         }
 
