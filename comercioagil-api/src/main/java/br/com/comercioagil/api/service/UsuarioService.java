@@ -4,6 +4,7 @@ import br.com.comercioagil.api.dto.usuario.filter.UsuarioFilterDTO;
 import br.com.comercioagil.api.dto.usuario.request.CreateUsuarioDTO;
 import br.com.comercioagil.api.dto.usuario.request.UpdateUsuarioDTO;
 import br.com.comercioagil.api.dto.usuario.response.UsuarioResponseDTO;
+import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
 import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
@@ -24,12 +25,17 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     public UsuarioService(
-            UsuarioRepository usuarioRepository, UsuarioMapper usuarioMapper, PasswordEncoder passwordEncoder) {
+            UsuarioRepository usuarioRepository,
+            UsuarioMapper usuarioMapper,
+            PasswordEncoder passwordEncoder,
+            RefreshTokenService refreshTokenService) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioMapper = usuarioMapper;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Transactional(readOnly = true)
@@ -78,8 +84,34 @@ public class UsuarioService {
     }
 
     @Transactional
+    public void updatePassword(Long id, String senhaAtual, String novaSenha) {
+        Usuario usuario = findEntityById(id);
+
+        if (!passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
+            throw new InvalidCredentialsException("Senha atual incorreta");
+        }
+
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
+
+        refreshTokenService.deleteAllByUsuario(usuario);
+    }
+
+    @Transactional
+    public void resetPasswordByAdmin(Long id, String novaSenha) {
+        Usuario usuario = findEntityById(id);
+
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
+
+        refreshTokenService.deleteAllByUsuario(usuario);
+    }
+
+    @Transactional
     public void delete(Long id) {
         Usuario usuario = findEntityById(id);
+
+        refreshTokenService.deleteAllByUsuario(usuario);
 
         try {
             usuarioRepository.delete(usuario);
