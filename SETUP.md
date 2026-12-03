@@ -249,6 +249,43 @@ git config core.hooksPath .githooks
 
 A partir daí, a cada `git commit`, os arquivos Java do back-end que estiverem no commit são formatados automaticamente com o Spotless (padrão palantir-java-format). Commits sem arquivos Java não são afetados.
 
+### Configurar o segredo do token (Linux e Windows)
+
+A API assina os tokens de login com um segredo que **nunca vai para o Git**. O comando abaixo gera um segredo aleatório e o salva na sua máquina, numa variável de ambiente chamada `JWT_SECRET`. Rode **uma única vez**. Sem ele, a API não sobe.
+
+**Linux:**
+
+```bash
+echo "export JWT_SECRET=$(openssl rand -base64 48)" >> ~/.bashrc
+source ~/.bashrc
+```
+
+- O `openssl rand -base64 48` gera o segredo aleatório.
+- O `>> ~/.bashrc` acrescenta a linha `export JWT_SECRET=...` no final do arquivo `~/.bashrc`, que todo terminal novo lê ao abrir.
+- O `source ~/.bashrc` faz a variável valer também no terminal que já está aberto.
+- Quem usa zsh troca `~/.bashrc` por `~/.zshrc` nos dois comandos.
+
+**Windows (PowerShell):**
+
+```powershell
+$bytes = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Environment]::SetEnvironmentVariable("JWT_SECRET", [Convert]::ToBase64String($bytes), "User")
+```
+
+Depois, feche e abra o terminal para a variável passar a valer.
+
+**Conferir (Linux e Windows):**
+
+```bash
+echo $JWT_SECRET
+```
+
+No PowerShell: `echo $env:JWT_SECRET`. Deve aparecer um texto longo e aleatório.
+
+- Cada pessoa tem um segredo diferente, e está tudo certo: o token gerado no seu computador só vale na API do seu computador.
+- Não rode o comando de novo. Se rodar, os tokens emitidos antes deixam de valer e é só fazer login outra vez.
+- Se você roda a API pela IDE (VS Code, IntelliJ), abra a IDE pelo terminal (`code .`) ou cadastre o `JWT_SECRET` na configuração de execução dela. Aberta pelo menu do sistema, a IDE pode não enxergar a variável.
+
 ---
 
 ## Passo 6: Instalar as dependências do front-end

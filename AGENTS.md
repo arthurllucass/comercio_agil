@@ -142,7 +142,8 @@ br.com.comercioagil.api/
 ├── mapper/
 ├── model/
 │   ├── entity/
-│   └── enums/
+│   ├── enums/
+│   └── record/
 ├── repository/
 ├── service/
 └── specification/
@@ -151,7 +152,7 @@ br.com.comercioagil.api/
 | Pacote | O que contém | Exemplo |
 |---|---|---|
 | `config/` | Configurações gerais da aplicação (beans, CORS, paginação). | `CorsConfig` |
-| `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token e o record com os dados extraídos dele. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData` |
+| `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token, o record com os dados extraídos dele e o `UserDetailsService` usado no login. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData`, `UsuarioDetailsService` |
 | `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
 | `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
 | `dto/<modulo>/request/` | Records de **entrada** (corpo de POST/PUT), com Bean Validation. | `CreateProdutoDTO`, `UpdateProdutoDTO`, `LoginRequestDTO` |
@@ -162,13 +163,14 @@ br.com.comercioagil.api/
 | `mapper/` | Mappers MapStruct entre entidade e DTO. | `ProdutoMapper` |
 | `model/entity/` | Entidades JPA (seção 6). | `Produto`, `Usuario` |
 | `model/enums/` | Enums do domínio (seção 6). | `Status`, `UserRole` |
+| `model/record/` | Records internos que não são entidade nem DTO da API, usados para trocar dados entre classes. | `RotationResult` |
 | `repository/` | Interfaces Spring Data JPA. As que têm listagem com filtros também estendem `JpaSpecificationExecutor<Entidade>`. | `ProdutoRepository` |
 | `service/` | Regras de negócio, validações que dependem do banco e `@Transactional`. | `ProdutoService` |
 | `specification/` | Uma classe por entidade com os filtros de listagem montados com JPA Specification (seção 8). | `ProdutoSpecification` |
 
 O `<modulo>` é o nome da entidade em minúsculas e no singular: `auth`, `usuario`, `categoria`, `produto`, `servico`, `cliente`, `fornecedor`, `venda`, `despesa`, `movimentacaoestoque`, `alerta`. Os DTOs de `ItemVenda` ficam em `dto/venda/`. Crie só as subpastas que o módulo usar (por exemplo, `auth` não tem `filter/`).
 
-Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
+Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `model/record`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
 
 ### Pastas do frontend (`src/app/`)
 
@@ -278,7 +280,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 | Resposta | `dto/<modulo>/response/` | `<Entidade>ResponseDTO` | `ProdutoResponseDTO` |
 | Filtro de listagem | `dto/<modulo>/filter/` | `<Entidade>FilterDTO` | `ProdutoFilterDTO` |
 
-- Na autenticação: `dto/auth/request/LoginRequestDTO`, `dto/auth/request/RefreshTokenRequestDTO` e `dto/auth/response/LoginResponseDTO`.
+- Na autenticação: `dto/auth/request/LoginRequestDTO`, `dto/auth/request/RefreshTokenRequestDTO`, `dto/auth/request/ResetPasswordDTO`, `dto/auth/request/AdminResetPasswordDTO` e `dto/auth/response/LoginResponseDTO`.
 - Nenhum DTO de resposta contém senha ou hash.
 - Conversão entidade ↔ DTO com MapStruct: `@Mapper(componentModel = "spring")`.
 
@@ -368,12 +370,19 @@ Formato da listagem paginada:
 |---|---|---|---|
 | `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
 | `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
+| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual") | "Operação não permitida" |
 | `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
 | `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
-As exceções de autenticação (`InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`, 401) e a de permissão (403) entram no handler junto com a tarefa de autenticação.
+| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos", "Senha atual incorreta") | "Verifique o e-mail e a senha informados" |
+| `InactiveUserException` | 401 | "Usuário inativo" | "Acesso negado" |
+| `InvalidTokenException` | 401 | "Sessão inválida" ou "Sessão expirada" | "Faça login novamente" |
+| `AuthenticationException` do Spring (sem token ou token inválido) | 401 | "Não autenticado" | "Faça login para acessar este recurso" |
+| `AccessDeniedException` do Spring (perfil sem permissão) | 403 | "Acesso negado" | "Seu perfil não tem permissão para esta operação" |
+
+Os erros barrados pelo Spring Security (401 e 403) chegam ao `ControllerExceptionHandler` porque o `SecurityConfig` repassa a exceção ao `HandlerExceptionResolver`.
 
 Todo erro responde no formato `StandardError`:
 
@@ -414,7 +423,11 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 - Refresh token salvo em **hash** na tabela `refresh_tokens`, **rotacionado** a cada uso e invalidado no logout.
 - Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
 - O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
+- O login usa o `AuthenticationManager`, que busca o usuário pelo `UsuarioDetailsService` (`config/security/`). Ele fica fora do `AuthService` para não criar dependência circular.
 - A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
+- A redefinição da senha de outro usuário é `PUT /api/auth/users/{id}/reset-password`, somente para ADMIN, sem a senha atual. O ADMIN não pode usá-la na própria conta (`BusinessException`, 400).
+- Troca de senha, redefinição pelo ADMIN e exclusão de usuário apagam todos os refresh tokens dele (`RefreshTokenService.deleteAllByUsuario`), encerrando as sessões abertas.
+- O refresh token é rotacionado com janela deslizante: cada token novo vale o tempo configurado a partir do momento em que é gerado.
 - Rotas públicas: `POST /api/auth/login` e `POST /api/auth/refresh`. Todo o resto exige token.
 - Autorização por perfil com `@EnableMethodSecurity` e `@PreAuthorize("hasRole('ADMIN')")` nos controllers. O menu do Angular **não** é proteção.
 - Permissões já definidas (matriz completa em `docs/requisitos.md`, seção 3.6):
@@ -428,7 +441,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 | Movimentações de estoque | ADMIN e OPERADOR registram e consultam | Não há exclusão |
 | Dashboard, relatórios e alertas | Só ADMIN | — |
 - O `SecurityFilter` verifica, a cada requisição, se o usuário continua **ATIVO**.
-- O segredo e as expirações do token vêm do `application.yaml` por variáveis de ambiente.
+- O segredo e as expirações do token vêm do `application.yaml` por variáveis de ambiente: `JWT_SECRET` (obrigatória, sem valor padrão), `JWT_ACCESS_EXPIRATION` (padrão `15m`) e `JWT_REFRESH_EXPIRATION` (padrão `15d`), lidas como `Duration`.
 
 ### Código Java
 

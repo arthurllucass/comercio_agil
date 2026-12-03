@@ -100,11 +100,12 @@ A base abaixo mantém os 23 RFs, 12 RNFs, 19 RNs, 12 HUs e 26 CAs da documentaç
 
 A integração está definida; a numeração RF-24 e a prioridade são propostas para sincronização com o DOCX. Os campos preenchidos devem respeitar o modelo existente.
 
-#### Complemento aprovado — troca de senha
+#### Complemento aprovado — troca e redefinição de senha
 
 | ID | Módulo | Requisito | Prioridade |
 | --- | --- | --- | --- |
 | RF-25 | Troca de senha | O sistema deve permitir que o usuário autenticado altere a própria senha, informando a senha atual e uma nova senha que atenda à RN-20. | Importante |
+| RF-26 | Redefinição de senha | O sistema deve permitir ao administrador redefinir a senha de outro usuário, sem informar a senha atual, com uma nova senha que atenda à RN-20, encerrando as sessões abertas desse usuário. | Importante |
 
 ### 3.2 Requisitos não funcionais
 
@@ -167,6 +168,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | HU-11 | Como administrador, quero receber alertas e recomendações justificadas, para agir antes de rupturas de estoque e de gastos fora do padrão. | RF-16, RF-17, RF-18, RF-19, RF-20, RF-21 |
 | HU-12 | Como administrador, quero consultar dados com filtros e gerar relatórios gerenciais, para apoiar a tomada de decisão. | RF-22, RF-23 |
 | HU-13 | Como usuário (administrador ou operador), quero alterar a minha senha, para manter o meu acesso seguro. | RF-25 |
+| HU-14 | Como administrador, quero redefinir a senha de um usuário que a esqueceu, para que ele volte a acessar o sistema. | RF-26 |
 
 #### 3.4.2 Critérios de aceitação existentes
 
@@ -204,6 +206,9 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-13.1 | HU-13 | Que o usuário informa a senha atual correta e uma nova senha válida | Salvar a nova senha | O sistema altera a senha e a armazena como hash |
 | CA-13.2 | HU-13 | Que o usuário informa a senha atual incorreta | Salvar a nova senha | O sistema impede a operação e informa que a senha atual está incorreta |
 | CA-13.3 | HU-13 | Que a nova senha não atende à política de senhas | Salvar a nova senha | O sistema impede a operação e informa os requisitos da senha |
+| CA-14.1 | HU-14 | Que o administrador informa uma nova senha válida para outro usuário | Salvar a redefinição | O sistema altera a senha, armazena como hash e encerra as sessões abertas do usuário |
+| CA-14.2 | HU-14 | Que o administrador tenta redefinir a própria senha por essa funcionalidade | Salvar a redefinição | O sistema impede a operação e orienta o uso da troca de senha informando a senha atual |
+| CA-14.3 | HU-14 | Que um operador tenta redefinir a senha de outro usuário | Salvar a redefinição | O sistema nega o acesso à funcionalidade |
 
 ### 3.5 Painel gerencial e relatórios
 
@@ -230,6 +235,7 @@ O ADMIN gerencia usuários, exclui registros, cancela vendas, registra despesas 
 |---|---|---|
 | Autenticar-se | Sim | Sim |
 | Alterar a própria senha | Sim | Sim |
+| Redefinir a senha de outro usuário | Sim | Não |
 | Gerenciar usuários | Sim | Não |
 | Consultar, cadastrar, editar e inativar categorias, produtos, serviços, clientes e fornecedores | Sim | Sim |
 | Excluir categorias, produtos, serviços, clientes e fornecedores | Sim | Não |
@@ -293,6 +299,7 @@ A tabela abaixo é uma proposta de identificação e rastreabilidade para preenc
 | UC-14 | Consultar e gerar relatórios | RF-22, RF-23 | HU-12 |
 | UC-15 | Consultar CNPJ | RF-24 (proposto) | HU-04, HU-05 |
 | UC-16 | Alterar a própria senha | RF-25 | HU-13 |
+| UC-17 | Redefinir a senha de outro usuário | RF-26 | HU-14 |
 
 ### 4.1 UC-09 — Registrar venda
 
@@ -326,7 +333,7 @@ Interface web de gestão moderna, limpa, premium, sofisticada, com hierarquia cl
 | Despesas | Listagem, cadastro, edição, detalhes e filtros de categoria/período/pagamento |
 | Relatórios | Consultas gerenciais, filtros, tabelas e gráficos de vendas, despesas e estoque |
 | Alertas e recomendações | Alertas ativos, justificativa, situação de visualização e resultados inteligentes |
-| Usuários | Administração de cadastro, edição, inativação, exclusão, perfil e status; nunca exibir senha armazenada |
+| Usuários | Administração de cadastro, edição, inativação, exclusão, perfil, status e redefinição de senha (RF-26); nunca exibir senha armazenada |
 | Meu perfil | Proposta de interface para dados do usuário, logout e troca da própria senha (RF-25); alteração do próprio perfil precisa de requisito aprovado |
 
 Agrupamento de navegação sugerido (adaptar ao layout escolhido): Visão geral; Comercial (vendas, clientes, produtos, serviços); Estoque (saldo, movimentações, fornecedores); Financeiro (despesas, relatórios); Inteligência (alertas); Administração (categorias, usuários); Conta (perfil, sair). Exibir módulos conforme permissões. A tela inicial do operador não foi definida.
@@ -377,6 +384,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | RF-23 | HU-12 | CA-12.1, CA-12.2 | Definir dois relatórios SQL |
 | RF-24 (proposto) | HU-04, HU-05 | — | Criar critérios de consulta CNPJ |
 | RF-25 | HU-13 | CA-13.1 a CA-13.3 | Troca da própria senha |
+| RF-26 | HU-14 | CA-14.1 a CA-14.3 | Redefinição de senha pelo administrador |
 
 ### 7.1 Critérios complementares propostos
 
