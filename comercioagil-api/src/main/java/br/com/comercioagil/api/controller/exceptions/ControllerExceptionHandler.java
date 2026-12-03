@@ -1,5 +1,9 @@
 package br.com.comercioagil.api.controller.exceptions;
 
+import br.com.comercioagil.api.exceptions.BusinessException;
+import br.com.comercioagil.api.exceptions.InactiveUserException;
+import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
+import br.com.comercioagil.api.exceptions.InvalidTokenException;
 import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
@@ -7,6 +11,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -14,6 +20,97 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class ControllerExceptionHandler {
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<StandardError> authentication(AuthenticationException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                "Não autenticado",
+                "Faça login para acessar este recurso",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<StandardError> business(BusinessException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Operação não permitida",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<StandardError> invalidCredentials(
+            InvalidCredentialsException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Verifique o e-mail e a senha informados",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InactiveUserException.class)
+    public ResponseEntity<StandardError> inactiveUser(InactiveUserException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Acesso negado",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<StandardError> invalidToken(InvalidTokenException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Faça login novamente",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<StandardError> accessDenied(AccessDeniedException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.FORBIDDEN;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                "Acesso negado",
+                "Seu perfil não tem permissão para esta operação",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<StandardError> resourceNotFound(ResourceNotFoundException erro, HttpServletRequest request) {
