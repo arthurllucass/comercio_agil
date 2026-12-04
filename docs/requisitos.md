@@ -149,7 +149,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | RN-19 | Senhas devem ser armazenadas somente como hash seguro. | Aplicação, antes da persistência |
 | RN-20 | A senha do usuário deve ter entre 8 e 72 caracteres e conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial. | Validação na aplicação (DTO de entrada) |
 | RN-21 | A quantidade em estoque inicial do produto é informada no cadastro, ou zero quando omitida. Enquanto o produto não tiver movimentações de estoque, a quantidade pode ser corrigida na edição do produto; depois da primeira movimentação, inclusive as geradas por vendas, o saldo só é alterado por movimentações. | Validação no service (`BusinessException`, 400) |
-| RN-22 | Um produto só pode ser vinculado a uma categoria ativa. O cadastro com categoria inativa e a edição que troca a categoria do produto por uma inativa são recusados; produtos que já pertencem a uma categoria inativada continuam podendo ser editados. | Validação no service (`BusinessException`, 400) |
+| RN-22 | Produtos e serviços só podem ser vinculados a uma categoria ativa. O cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados; produtos e serviços que já pertencem a uma categoria inativada continuam podendo ser editados. | Validação no service (`BusinessException`, 400) |
 
 ### 3.4 Histórias de usuário e critérios de aceitação
 
@@ -191,6 +191,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-03.4 | HU-03 | Que um produto ainda não possui movimentações de estoque | O usuário corrige a quantidade em estoque na edição do produto | O sistema grava a nova quantidade |
 | CA-03.5 | HU-03 | Que um produto já possui movimentações de estoque | O usuário altera a quantidade em estoque na edição do produto | O sistema impede a operação e informa que o saldo só pode ser alterado por movimentações |
 | CA-03.6 | HU-03 | Que a categoria selecionada para o produto está inativa | Salvar o cadastro ou a edição que troca a categoria | O sistema impede a operação e informa que a categoria está inativa |
+| CA-03.7 | HU-03 | Que a categoria selecionada para o serviço está inativa | Salvar o cadastro ou a edição que troca a categoria | O sistema impede a operação e informa que a categoria está inativa |
 | CA-04.1 | HU-04 | Que o operador cadastra um cliente pessoa física com CPF inválido | Salvar o cadastro | O sistema impede a operação e informa que o documento é inválido |
 | CA-04.2 | HU-04 | Que o operador informa um CEP válido | Sair do campo CEP | O sistema preenche logradouro, bairro, cidade e UF |
 | CA-05.1 | HU-05 | Que o CNPJ informado já pertence a outro fornecedor | Salvar o cadastro | O sistema impede a operação e informa a duplicidade |
@@ -369,7 +370,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | RF-03 | HU-02 | CA-02.1 a CA-02.5 | Complementar edição/inativação |
 | RF-04 | HU-03 | — | Criar critérios de categoria |
 | RF-05 | HU-03 | CA-03.1 a CA-03.6 | Produtos, estoque inicial (RN-21) e categoria ativa (RN-22) |
-| RF-06 | HU-03 | — | Criar critérios de serviço |
+| RF-06 | HU-03 | CA-03.7 | Categoria ativa (RN-22); criar os demais critérios de serviço |
 | RF-07 | HU-04 | CA-04.1 | Complementar PJ, duplicidade e manutenção |
 | RF-08 | HU-05 | CA-05.1 | Complementar validação e manutenção |
 | RF-09 | HU-04, HU-05 | CA-04.2 | Complementar falha e fornecedor |
@@ -420,7 +421,7 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 ### 8.1 Regras de negócio a validar
 
 1. Categoria: impedir alteração de `tipo` enquanto houver registros vinculados; garantir integridade também quando a própria categoria é editada.
-2. Registros inativos: impedir sua seleção em novas operações, preservar consultas históricas, avaliar exceções para estornos e regularização. Já definido para a categoria do produto (RN-22); falta definir para serviços, despesas, clientes, fornecedores e itens de venda.
+2. Registros inativos: impedir sua seleção em novas operações, preservar consultas históricas, avaliar exceções para estornos e regularização. Já definido para a categoria de produtos e serviços (RN-22); falta definir para despesas, clientes, fornecedores e itens de venda.
 3. Cancelamento: preservar dados e itens; definir se e quando os produtos retornam ao estoque, como registrar estorno na mesma transação, impedir cancelamento repetido e decidir tratamento de vendas pagas. Proposta de simplificação: cancelamento direto apenas para pagamento pendente, se o grupo aprovar. Não implementar reembolso automático nem simplesmente manter saldo incorreto sem decisão.
 4. Rastreabilidade: modelo atual não tem `venda_id` em `movimentacoes_estoque`; considerar FK opcional futuramente somente com aprovação. Não adicionar coluna agora.
 5. Definir como gerar UUID do produto (Java `UUID.randomUUID()` sugerido ou geração no banco); escolher um mecanismo consistente.
