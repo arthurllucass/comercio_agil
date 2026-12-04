@@ -77,7 +77,7 @@ A base abaixo mantém os 23 RFs, 12 RNFs, 19 RNs, 12 HUs e 26 CAs da documentaç
 | RF-07 | Clientes | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir clientes pessoa física ou jurídica, validando o CPF ou o CNPJ conforme o tipo. | Essencial |
 | RF-08 | Fornecedores | O sistema deve permitir cadastrar, consultar, editar, inativar e excluir fornecedores, validando o CNPJ. | Essencial |
 | RF-09 | Endereço | O sistema deve preencher automaticamente o endereço de clientes e fornecedores a partir do CEP informado. | Desejável |
-| RF-10 | Estoque | O sistema deve registrar entradas e saídas de produtos físicos, identificando o fornecedor nas entradas quando aplicável, e atualizar a quantidade em estoque. | Essencial |
+| RF-10 | Estoque | O sistema deve registrar entradas e saídas de produtos físicos, identificando o fornecedor quando aplicável (opcional, em entradas e saídas), e atualizar a quantidade em estoque. | Essencial |
 | RF-11 | Vendas | O sistema deve permitir registrar vendas para um cliente, contendo produtos e/ou serviços, com quantidade, preço unitário e subtotal de cada item, valor total e data. | Essencial |
 | RF-12 | Pagamento da venda | O sistema deve registrar e permitir atualizar a situação de pagamento de cada venda: pendente ou pago. | Importante |
 | RF-13 | Cancelamento de venda | O sistema deve permitir cancelar uma venda, alterando sua situação para cancelada e preservando o registro da operação e de seus itens. | Importante |
@@ -150,6 +150,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | RN-20 | A senha do usuário deve ter entre 8 e 72 caracteres e conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial. | Validação na aplicação (DTO de entrada) |
 | RN-21 | A quantidade em estoque inicial do produto é informada no cadastro, ou zero quando omitida. Enquanto o produto não tiver movimentações de estoque, a quantidade pode ser corrigida na edição do produto; depois da primeira movimentação, inclusive as geradas por vendas, o saldo só é alterado por movimentações. | Validação no service (`BusinessException`, 400) |
 | RN-22 | Produtos e serviços só podem ser vinculados a uma categoria ativa. O cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados; produtos e serviços que já pertencem a uma categoria inativada continuam podendo ser editados. | Validação no service (`BusinessException`, 400) |
+| RN-23 | Registros inativos (categorias, produtos, serviços, clientes e fornecedores) não podem ser usados em novas operações: cadastros que os referenciam, movimentações de estoque, vendas e despesas. Os registros inativos continuam disponíveis nas consultas e no histórico. A exceção é a da RN-22: produtos e serviços já ligados a uma categoria inativada continuam editáveis. | Validação no service (`BusinessException`, 400) |
 
 ### 3.4 Histórias de usuário e critérios de aceitação
 
@@ -197,6 +198,7 @@ A integração está definida; a numeração RF-24 e a prioridade são propostas
 | CA-05.1 | HU-05 | Que o CNPJ informado já pertence a outro fornecedor | Salvar o cadastro | O sistema impede a operação e informa a duplicidade |
 | CA-06.1 | HU-06 | Que o operador registra a entrada de 10 unidades de um produto | Confirmar a movimentação | O estoque aumenta em 10 unidades e a movimentação é registrada com usuário e data |
 | CA-06.2 | HU-06 | Que a quantidade de saída é maior que o saldo em estoque | Confirmar a movimentação | O sistema recusa a operação e informa saldo insuficiente |
+| CA-06.3 | HU-06 | Que o produto ou o fornecedor informado está inativo | Confirmar a movimentação | O sistema recusa a operação e informa que o registro está inativo |
 | CA-07.1 | HU-07 | Que as quantidades dos produtos são menores ou iguais ao estoque disponível | Finalizar a venda | O sistema registra a venda, calcula subtotais e total e baixa o estoque dos produtos, sem alterar estoque para serviços |
 | CA-07.2 | HU-07 | Que a quantidade de um produto supera o saldo em estoque | Finalizar a venda | O sistema recusa a venda inteira, não grava nenhuma alteração e informa saldo insuficiente |
 | CA-07.3 | HU-07 | Que a venda não possui itens | Finalizar a venda | O sistema impede a operação e solicita ao menos um item |
@@ -353,9 +355,9 @@ O modelo contém 12 entidades: Usuario, Categoria, Produto, Servico, Cliente, Fo
 - Uma venda exige cliente, usuário responsável e pelo menos um item. A identidade do usuário responsável deve vir da autenticação, não de um ID arbitrário informado pelo cliente da API.
 - ItemVenda referencia exatamente um Produto ou um Servico (XOR). Quantidade positiva, preço não negativo e subtotal calculado no backend; preservar o preço unitário histórico. O total da venda é a soma dos subtotais. Não aceitar total/subtotal do frontend como fonte de verdade.
 - Para venda de produtos, validar estoque somando quantidades repetidas do mesmo produto, registrar a venda e as movimentações e atualizar saldo na mesma transação. Vendas exclusivamente de serviços não alteram estoque.
-- MovimentacaoEstoque possui tipo ENTRADA/SAIDA e quantidade positiva; fornecedor opcional. Entradas aumentam e saídas reduzem saldo; impedir estoque negativo.
-- Definir mecanismo de concorrência (bloqueio, atualização condicional ou alternativa adequada) para impedir duas vendas consumirem o mesmo saldo. Uma transação isoladamente não garante isso.
-- A atualização do estoque deve ter um único responsável efetivo (por exemplo trigger/procedure coordenado pelo service ou lógica transacional no service). Não descontar estoque tanto no Java quanto em um trigger. Garantir os recursos SQL obrigatórios do PI.
+- MovimentacaoEstoque possui tipo ENTRADA/SAIDA e quantidade positiva; fornecedor opcional, em entradas e saídas. Entradas aumentam e saídas reduzem saldo; impedir estoque negativo.
+- Concorrência no saldo: duas operações simultâneas sobre o mesmo produto podem consumir o mesmo saldo, porque uma transação isoladamente não impede isso. Decisão de 03/12/2026: não tratar por enquanto (sem bloqueio); a proteção final é o `CHECK (quantidade_estoque >= 0)` do banco. Se for tratar, usar bloqueio pessimista ao buscar o produto na movimentação e na venda.
+- O saldo do estoque tem um único responsável: o `MovimentacaoEstoqueService` (Java), que atualiza `quantidade_estoque` na mesma transação da movimentação; a venda usa o mesmo service. Nenhum trigger ou procedure altera o saldo. A stored procedure `gerar_alertas_reposicao` (database/03-procedures.sql), chamada pelo backend depois de cada alteração de saldo, gera e inativa o alerta de reposição (RF-16, RN-18).
 - Inativação de cadastros preserva histórico; evitar cascatas de exclusão que destruam vendas ou movimentações. A regra de inativação aplica-se às entidades com status cadastral; não inventar `Status` em entidades que não o possuem.
 - Despesa: valor positivo, categoria DESPESA, pagamento PAGO exige data de pagamento, PENDENTE exige data nula.
 
@@ -374,7 +376,7 @@ A matriz associa os requisitos às histórias e aos critérios já documentados.
 | RF-07 | HU-04 | CA-04.1 | Complementar PJ, duplicidade e manutenção |
 | RF-08 | HU-05 | CA-05.1 | Complementar validação e manutenção |
 | RF-09 | HU-04, HU-05 | CA-04.2 | Complementar falha e fornecedor |
-| RF-10 | HU-06 | CA-06.1, CA-06.2 | Estoque |
+| RF-10 | HU-06 | CA-06.1 a CA-06.3 | Estoque e registros inativos (RN-23) |
 | RF-11 | HU-07 | CA-07.1 a CA-07.3 | Venda |
 | RF-12 | HU-07 | — | Criar critério de atualização de pagamento |
 | RF-13 | HU-08 | CA-08.1 | Estorno e restrições pendentes |
@@ -421,13 +423,12 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 ### 8.1 Regras de negócio a validar
 
 1. Categoria: impedir alteração de `tipo` enquanto houver registros vinculados; garantir integridade também quando a própria categoria é editada.
-2. Registros inativos: impedir sua seleção em novas operações, preservar consultas históricas, avaliar exceções para estornos e regularização. Já definido para a categoria de produtos e serviços (RN-22); falta definir para despesas, clientes, fornecedores e itens de venda.
-3. Cancelamento: preservar dados e itens; definir se e quando os produtos retornam ao estoque, como registrar estorno na mesma transação, impedir cancelamento repetido e decidir tratamento de vendas pagas. Proposta de simplificação: cancelamento direto apenas para pagamento pendente, se o grupo aprovar. Não implementar reembolso automático nem simplesmente manter saldo incorreto sem decisão.
-4. Rastreabilidade: modelo atual não tem `venda_id` em `movimentacoes_estoque`; considerar FK opcional futuramente somente com aprovação. Não adicionar coluna agora.
-5. Definir como gerar UUID do produto (Java `UUID.randomUUID()` sugerido ou geração no banco); escolher um mecanismo consistente.
-6. Definir precisão/arredondamento de entradas monetárias e política de alteração de pagamentos; não inventar data de recebimento em Venda.
-7. Completar critérios de aceitação de duplicidade de categorias/documentos, categoria de serviço, ViaCEP/OpenCNPJ, atualização de pagamento, cancelamento/estorno, classificação ABC, visualização de alertas, inativação e permissões.
-8. Definir se funcionalidades inteligentes RF-18/RF-19 serão entregues ou movidas formalmente para evolução futura. Não eliminar requisitos sem autorização.
+2. Cancelamento: preservar dados e itens; definir se e quando os produtos retornam ao estoque, como registrar estorno na mesma transação, impedir cancelamento repetido e decidir tratamento de vendas pagas. Proposta de simplificação: cancelamento direto apenas para pagamento pendente, se o grupo aprovar. Não implementar reembolso automático nem simplesmente manter saldo incorreto sem decisão.
+3. Rastreabilidade: modelo atual não tem `venda_id` em `movimentacoes_estoque`; considerar FK opcional futuramente somente com aprovação. Não adicionar coluna agora.
+4. Definir como gerar UUID do produto (Java `UUID.randomUUID()` sugerido ou geração no banco); escolher um mecanismo consistente.
+5. Definir precisão/arredondamento de entradas monetárias e política de alteração de pagamentos; não inventar data de recebimento em Venda.
+6. Completar critérios de aceitação de duplicidade de categorias/documentos, categoria de serviço, ViaCEP/OpenCNPJ, atualização de pagamento, cancelamento/estorno, classificação ABC, visualização de alertas, inativação e permissões.
+7. Definir se funcionalidades inteligentes RF-18/RF-19 serão entregues ou movidas formalmente para evolução futura. Não eliminar requisitos sem autorização.
 
 ### 8.2 Pontos adicionais
 
@@ -436,7 +437,7 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 - Sincronizar RF-24 proposto, histórias e critérios de OpenCNPJ com a documentação acadêmica.
 - Revisar CA-10.1: estoque atual não representa automaticamente um saldo histórico filtrado por período.
 - Definir janela, limiares e tratamento de dados insuficientes dos algoritmos; confirmar entrega de RF-18 e RF-19.
-- Definir contratos de API, estratégia de atualização de estoque e concorrência, sem duplicação entre aplicação e triggers.
+- Definir contratos de API e, quando necessário, o tratamento de concorrência no saldo do estoque (seção 6.1).
 - Definir os casos de uso restantes, relatórios, identificadores das telas e testes e completar a rastreabilidade.
 
 ## 9. Referências e documentação relacionada
