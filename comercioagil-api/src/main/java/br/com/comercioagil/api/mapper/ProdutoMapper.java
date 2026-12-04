@@ -23,7 +23,6 @@ public interface ProdutoMapper {
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "categoria", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
-    @Mapping(target = "quantidadeEstoque", ignore = true)
     void updateEntity(UpdateProdutoDTO dto, @MappingTarget Produto produto);
 
     @Mapping(target = "categoriaId", source = "categoria.id")

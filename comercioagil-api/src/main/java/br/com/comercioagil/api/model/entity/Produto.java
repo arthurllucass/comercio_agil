@@ -26,7 +26,7 @@ public class Produto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, updatable = false)
     private UUID uuid;
 
     @Column(nullable = false, length = 150)
@@ -61,8 +61,7 @@ public class Produto {
         this.uuid = UUID.randomUUID();
     }
 
-    public Produto() {
-    }
+    public Produto() {}
 
     public Produto(String nome, String descricao, BigDecimal preco, Integer quantidadeEstoque, Integer estoqueMinimo) {
         this.nome = nome;

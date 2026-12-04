@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.service;
 
 import br.com.comercioagil.api.dto.produto.filter.ProdutoFilterDTO;
@@ -30,9 +29,7 @@ public class ProdutoService {
     private final ProdutoMapper produtoMapper;
 
     public ProdutoService(
-            ProdutoRepository produtoRepository,
-            CategoriaRepository categoriaRepository,
-            ProdutoMapper produtoMapper) {
+            ProdutoRepository produtoRepository, CategoriaRepository categoriaRepository, ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
         this.categoriaRepository = categoriaRepository;
         this.produtoMapper = produtoMapper;
@@ -51,8 +48,7 @@ public class ProdutoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProdutoResponseDTO> findAll(
-            ProdutoFilterDTO filtro, Pageable pageable) {
+    public Page<ProdutoResponseDTO> findAll(ProdutoFilterDTO filtro, Pageable pageable) {
 
         return produtoRepository
                 .findAll(ProdutoSpecification.comFiltros(filtro), pageable)
@@ -76,13 +72,6 @@ public class ProdutoService {
         }
 
         produtoMapper.updateEntity(dto, produto);
-
-        /*
-         * RN-21: a alteração do estoque depende da existência de
-         * movimentações. Essa verificação permanece pendente até
-         * a integração com o módulo de movimentações de estoque.
-         * Por enquanto, o estoque não é alterado nesta operação.
-         */
 
         return produtoMapper.toResponseDTO(produtoRepository.save(produto));
     }
@@ -112,13 +101,11 @@ public class ProdutoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
 
         if (categoria.getTipo() != CategoryType.PRODUTO) {
-            throw new BusinessException(
-                    "A categoria informada não pertence ao tipo PRODUTO");
+            throw new BusinessException("A categoria informada não é do tipo produto");
         }
 
         if (categoria.getStatus() != Status.ATIVO) {
-            throw new BusinessException(
-                    "Não é permitido vincular produtos a categorias inativas");
+            throw new BusinessException("A categoria informada está inativa");
         }
 
         return categoria;

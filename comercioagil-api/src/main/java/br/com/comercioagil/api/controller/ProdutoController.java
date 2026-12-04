@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.controller;
 
 import br.com.comercioagil.api.dto.produto.filter.ProdutoFilterDTO;
@@ -36,8 +35,7 @@ public class ProdutoController {
     }
 
     @PostMapping
-    public ResponseEntity<ProdutoResponseDTO> create(
-            @RequestBody @Valid CreateProdutoDTO dto) {
+    public ResponseEntity<ProdutoResponseDTO> create(@RequestBody @Valid CreateProdutoDTO dto) {
 
         ProdutoResponseDTO produto = produtoService.create(dto);
 
@@ -65,9 +63,7 @@ public class ProdutoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProdutoResponseDTO> update(
-            @PathVariable Long id,
-            @RequestBody @Valid UpdateProdutoDTO dto) {
+    public ResponseEntity<ProdutoResponseDTO> update(@PathVariable Long id, @RequestBody @Valid UpdateProdutoDTO dto) {
 
         return ResponseEntity.ok(produtoService.update(id, dto));
     }
