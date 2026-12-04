@@ -21,6 +21,11 @@ spring:
 app:
   cors:
     allowed-origins: http://localhost:4200
+  integration:
+    opencnpj:
+      base-url: ${OPENCNPJ_URL:https://api.opencnpj.org}
+      connect-timeout: 3s
+      read-timeout: 5s
 
 api:
   security:
