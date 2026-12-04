@@ -29,28 +29,28 @@ public class Fornecedor {
     @Column(length = 150)
     private String email;
 
-    @Column(nullable = false, length = 11)
+    @Column(nullable = false, length = 20)
     private String telefone;
 
-    @Column(length = 8)
+    @Column(nullable = false, length = 8)
     private String cep;
 
-    @Column(length = 150)
+    @Column(nullable = false, length = 150)
     private String logradouro;
 
-    @Column(length = 10)
+    @Column(nullable = false, length = 20)
     private String numero;
 
     @Column(length = 100)
     private String complemento;
 
-    @Column(length = 100)
+    @Column(nullable = false, length = 100)
     private String bairro;
 
-    @Column(length = 100)
+    @Column(nullable = false, length = 100)
     private String cidade;
 
-    @Column(length = 2)
+    @Column(nullable = false, length = 2)
     private String uf;
 
     @Column(nullable = false)

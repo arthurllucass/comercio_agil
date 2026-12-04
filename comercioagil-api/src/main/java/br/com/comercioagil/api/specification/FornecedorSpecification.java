@@ -20,14 +20,14 @@ public final class FornecedorSpecification {
             }
 
             String termo = "%" + busca.trim().toLowerCase() + "%";
-            String digitos = busca.replaceAll("\\D", "");
+            String cnpj = busca.replaceAll("[^0-9A-Za-z]", "").toUpperCase();
 
-            if (digitos.isEmpty()) {
+            if (cnpj.isEmpty()) {
                 return cb.like(cb.lower(root.get("razaoSocial")), termo);
             }
 
             return cb.or(
-                    cb.like(cb.lower(root.get("razaoSocial")), termo), cb.like(root.get("cnpj"), "%" + digitos + "%"));
+                    cb.like(cb.lower(root.get("razaoSocial")), termo), cb.like(root.get("cnpj"), "%" + cnpj + "%"));
         };
     }
 

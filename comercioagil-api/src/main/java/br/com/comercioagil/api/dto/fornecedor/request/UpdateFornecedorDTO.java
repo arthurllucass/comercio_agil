@@ -14,8 +14,10 @@ public record UpdateFornecedorDTO(
         String razaoSocial,
 
         @NotBlank(message = "O CNPJ é obrigatório")
-        @Pattern(regexp = "\\d{14}", message = "O CNPJ deve conter 14 dígitos, sem pontuação")
-        @CNPJ(message = "CNPJ inválido")
+        @Pattern(
+                regexp = "[0-9A-Z]{12}\\d{2}",
+                message = "O CNPJ deve conter 14 caracteres, sem pontuação e com letras maiúsculas")
+        @CNPJ(format = CNPJ.Format.ALPHANUMERIC, message = "CNPJ inválido")
         String cnpj,
 
         @Email(message = "E-mail inválido") @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres")
@@ -25,24 +27,30 @@ public record UpdateFornecedorDTO(
         @Pattern(regexp = "\\d{10,11}", message = "O telefone deve conter 10 ou 11 dígitos, com DDD e sem pontuação")
         String telefone,
 
+        @NotBlank(message = "O CEP é obrigatório")
         @Pattern(regexp = "\\d{8}", message = "O CEP deve conter 8 dígitos, sem pontuação")
         String cep,
 
+        @NotBlank(message = "O logradouro é obrigatório")
         @Size(max = 150, message = "O logradouro deve ter no máximo 150 caracteres")
         String logradouro,
 
-        @Size(max = 10, message = "O número deve ter no máximo 10 caracteres")
+        @NotBlank(message = "O número é obrigatório")
+        @Size(max = 20, message = "O número deve ter no máximo 20 caracteres")
         String numero,
 
         @Size(max = 100, message = "O complemento deve ter no máximo 100 caracteres")
         String complemento,
 
+        @NotBlank(message = "O bairro é obrigatório")
         @Size(max = 100, message = "O bairro deve ter no máximo 100 caracteres")
         String bairro,
 
+        @NotBlank(message = "A cidade é obrigatória")
         @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
         String cidade,
 
+        @NotBlank(message = "A UF é obrigatória")
         @Pattern(
                 regexp = "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO",
                 message = "UF inválida")
