@@ -21,14 +21,14 @@ public final class ClienteSpecification {
             }
 
             String termo = "%" + busca.trim().toLowerCase() + "%";
-            String digitos = busca.replaceAll("\\D", "");
+            String documento = busca.replaceAll("[^0-9A-Za-z]", "").toUpperCase();
 
-            if (digitos.isEmpty()) {
+            if (documento.isEmpty()) {
                 return cb.like(cb.lower(root.get("nome")), termo);
             }
 
             return cb.or(
-                    cb.like(cb.lower(root.get("nome")), termo), cb.like(root.get("documento"), "%" + digitos + "%"));
+                    cb.like(cb.lower(root.get("nome")), termo), cb.like(root.get("documento"), "%" + documento + "%"));
         };
     }
 

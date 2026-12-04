@@ -18,8 +18,9 @@ public record CreateClienteDTO(
 
         @NotBlank(message = "O documento é obrigatório")
         @Pattern(
-                regexp = "\\d{11}|\\d{14}",
-                message = "O documento deve conter 11 (CPF) ou 14 (CNPJ) dígitos, sem pontuação")
+                regexp = "\\d{11}|[0-9A-Z]{12}\\d{2}",
+                message =
+                        "O documento deve conter 11 dígitos (CPF) ou 14 caracteres (CNPJ), sem pontuação e com letras maiúsculas")
         String documento,
 
         @Email(message = "E-mail inválido") @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres")
@@ -33,21 +34,26 @@ public record CreateClienteDTO(
         @Pattern(regexp = "\\d{8}", message = "O CEP deve conter 8 dígitos, sem pontuação")
         String cep,
 
+        @NotBlank(message = "O logradouro é obrigatório")
         @Size(max = 150, message = "O logradouro deve ter no máximo 150 caracteres")
         String logradouro,
 
-        @Size(max = 10, message = "O número deve ter no máximo 10 caracteres")
+        @NotBlank(message = "O número é obrigatório")
+        @Size(max = 20, message = "O número deve ter no máximo 20 caracteres")
         String numero,
 
         @Size(max = 100, message = "O complemento deve ter no máximo 100 caracteres")
         String complemento,
 
+        @NotBlank(message = "O bairro é obrigatório")
         @Size(max = 100, message = "O bairro deve ter no máximo 100 caracteres")
         String bairro,
 
+        @NotBlank(message = "A cidade é obrigatória")
         @Size(max = 100, message = "A cidade deve ter no máximo 100 caracteres")
         String cidade,
 
+        @NotBlank(message = "A UF é obrigatória")
         @Pattern(
                 regexp = "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO",
                 message = "UF inválida")
@@ -58,7 +64,7 @@ public record CreateClienteDTO(
         return tipo == ClientType.PESSOA_FISICA ? documento : null;
     }
 
-    @CNPJ(message = "CNPJ inválido")
+    @CNPJ(format = CNPJ.Format.ALPHANUMERIC, message = "CNPJ inválido")
     public String getCnpj() {
         return tipo == ClientType.PESSOA_JURIDICA ? documento : null;
     }
