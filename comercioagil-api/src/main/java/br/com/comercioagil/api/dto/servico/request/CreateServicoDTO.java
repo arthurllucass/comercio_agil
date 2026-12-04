@@ -9,10 +9,11 @@ import java.math.BigDecimal;
 
 public record CreateServicoDTO(
         @NotBlank(message = "O nome é obrigatório")
-        @Size(max = 100, message = "O nome deve ter no máximo 100 caracteres")
+        @Size(max = 150, message = "O nome deve ter no máximo 150 caracteres")
         String nome,
 
-        @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
+        @NotBlank(message = "A descrição é obrigatória")
+        @Size(max = 1000, message = "A descrição deve ter no máximo 1000 caracteres")
         String descricao,
 
         @NotNull(message = "O preço é obrigatório")

@@ -11,6 +11,7 @@ import br.com.comercioagil.api.mapper.ServicoMapper;
 import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.model.entity.Servico;
 import br.com.comercioagil.api.model.enums.CategoryType;
+import br.com.comercioagil.api.model.enums.Status;
 import br.com.comercioagil.api.repository.CategoriaRepository;
 import br.com.comercioagil.api.repository.ServicoRepository;
 import br.com.comercioagil.api.specification.ServicoSpecification;
@@ -59,10 +60,12 @@ public class ServicoService {
     @Transactional
     public ServicoResponseDTO update(Long id, UpdateServicoDTO dto) {
         Servico servico = findEntityById(id);
-        Categoria categoria = findCategoriaDeServico(dto.categoriaId());
+
+        if (!servico.getCategoria().getId().equals(dto.categoriaId())) {
+            servico.setCategoria(findCategoriaDeServico(dto.categoriaId()));
+        }
 
         servicoMapper.updateEntity(dto, servico);
-        servico.setCategoria(categoria);
 
         return servicoMapper.toResponseDTO(servicoRepository.save(servico));
     }
@@ -92,7 +95,11 @@ public class ServicoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
 
         if (categoria.getTipo() != CategoryType.SERVICO) {
-            throw new BusinessException("A categoria informada não é do tipo Serviço");
+            throw new BusinessException("A categoria informada não é do tipo serviço");
+        }
+
+        if (categoria.getStatus() != Status.ATIVO) {
+            throw new BusinessException("Não é permitido vincular serviços a categorias inativas");
         }
 
         return categoria;
