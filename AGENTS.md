@@ -234,7 +234,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 
 - Produto exige categoria do tipo PRODUTO; serviço, do tipo SERVICO; despesa, do tipo DESPESA.
 - Produto tem descrição obrigatória (RN-01).
-- Produto só pode ser vinculado a categoria **ATIVA** (RN-22): o cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados com `BusinessException`. Se a categoria atual do produto foi inativada depois, a edição sem trocar a categoria continua permitida.
+- Produto e serviço só podem ser vinculados a categoria **ATIVA** (RN-22): o cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados com `BusinessException`. Se a categoria atual do registro foi inativada depois, a edição sem trocar a categoria continua permitida.
 - Estoque nunca fica negativo. Serviços não têm estoque.
 - A quantidade em estoque inicial vem do cadastro do produto (0 quando omitida). Ela só pode ser alterada na edição do produto enquanto ele não tiver movimentações de estoque; depois disso, só por movimentações (RN-21, `BusinessException`). **Pendente:** essa verificação ainda não existe porque o módulo de movimentações não foi feito. Quem implementar o módulo deve acrescentá-la no `ProdutoService.update` e retirar esta observação daqui e do item correspondente da seção 8.2 do `docs/requisitos.md`.
 - Venda tem ao menos um item. Cada item tem **ou** produto **ou** serviço. Subtotal e total são calculados no backend, nunca aceitos do frontend.
