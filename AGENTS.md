@@ -82,7 +82,7 @@ As versões abaixo são as do repositório. Não invente outras.
 | ViaCEP | Preencher endereço de clientes e fornecedores pelo CEP |
 | OpenCNPJ | Consultar dados de clientes PJ e fornecedores pelo CNPJ |
 
-As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Em caso de falha ou indisponibilidade, o usuário pode preencher manualmente. Nunca invente dados que a API não retornou.
+As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Os dados retornados apenas sugerem o preenchimento: os campos continuam editáveis. Em caso de falha ou indisponibilidade, o backend responde 503 (`ExternalServiceUnavailableException`) e o usuário preenche manualmente, sem bloquear o cadastro (RN-24). Nunca invente dados que a API não retornou.
 
 ---
 
