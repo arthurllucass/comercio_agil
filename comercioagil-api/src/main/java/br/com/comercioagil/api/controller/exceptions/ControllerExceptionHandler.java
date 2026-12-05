@@ -1,6 +1,7 @@
 package br.com.comercioagil.api.controller.exceptions;
 
 import br.com.comercioagil.api.exceptions.BusinessException;
+import br.com.comercioagil.api.exceptions.ExternalServiceUnavailableException;
 import br.com.comercioagil.api.exceptions.InactiveUserException;
 import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
 import br.com.comercioagil.api.exceptions.InvalidTokenException;
@@ -153,6 +154,22 @@ public class ControllerExceptionHandler {
                 status.value(),
                 erro.getMessage(),
                 "Registro vinculado a outras operações",
+                request.getRequestURI());
+
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(ExternalServiceUnavailableException.class)
+    public ResponseEntity<StandardError> externalServiceUnavailable(
+            ExternalServiceUnavailableException erro, HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+
+        StandardError error = new StandardError(
+                System.currentTimeMillis(),
+                status.value(),
+                erro.getMessage(),
+                "Preencha os dados manualmente",
                 request.getRequestURI());
 
         return ResponseEntity.status(status).body(error);
