@@ -63,7 +63,8 @@ As versões abaixo são as do repositório. Não invente outras.
 | Angular | 22.3 (componentes standalone, sem NgModules) |
 | TypeScript | 6.0 |
 | Estilos | SCSS |
-| UI | Bootstrap 5.3.9 (SCSS importado em `styles.scss`; JS via `bootstrap.bundle.min.js` no `angular.json`) |
+| UI | Bootstrap 5.3.9 (só o SCSS, personalizado e importado em `src/styles/_bootstrap.scss`; o JS do Bootstrap não é usado: modal, drawer, toast e dropdown são componentes Angular) |
+| Ícones | Bootstrap Icons 1.13 (`bootstrap-icons`, importado em `styles.scss`; usar a versão de contorno, sem `-fill`) |
 | RxJS | 7.8 |
 | Testes | Vitest + jsdom |
 | Formatação | Prettier |
@@ -82,7 +83,7 @@ As versões abaixo são as do repositório. Não invente outras.
 | ViaCEP | Preencher endereço de clientes e fornecedores pelo CEP |
 | OpenCNPJ | Consultar dados de clientes PJ e fornecedores pelo CNPJ |
 
-As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Em caso de falha ou indisponibilidade, o usuário pode preencher manualmente. Nunca invente dados que a API não retornou.
+As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Os dados retornados apenas sugerem o preenchimento: os campos continuam editáveis. Em caso de falha ou indisponibilidade, o backend responde 503 (`ExternalServiceUnavailableException`) e o usuário preenche manualmente, sem bloquear o cadastro (RN-24). Nunca invente dados que a API não retornou.
 
 ---
 
@@ -142,7 +143,8 @@ br.com.comercioagil.api/
 ├── mapper/
 ├── model/
 │   ├── entity/
-│   └── enums/
+│   ├── enums/
+│   └── record/
 ├── repository/
 ├── service/
 └── specification/
@@ -151,7 +153,7 @@ br.com.comercioagil.api/
 | Pacote | O que contém | Exemplo |
 |---|---|---|
 | `config/` | Configurações gerais da aplicação (beans, CORS, paginação). | `CorsConfig` |
-| `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token e o record com os dados extraídos dele. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData` |
+| `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token, o record com os dados extraídos dele e o `UserDetailsService` usado no login. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData`, `UsuarioDetailsService` |
 | `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
 | `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
 | `dto/<modulo>/request/` | Records de **entrada** (corpo de POST/PUT), com Bean Validation. | `CreateProdutoDTO`, `UpdateProdutoDTO`, `LoginRequestDTO` |
@@ -162,13 +164,14 @@ br.com.comercioagil.api/
 | `mapper/` | Mappers MapStruct entre entidade e DTO. | `ProdutoMapper` |
 | `model/entity/` | Entidades JPA (seção 6). | `Produto`, `Usuario` |
 | `model/enums/` | Enums do domínio (seção 6). | `Status`, `UserRole` |
+| `model/record/` | Records internos que não são entidade nem DTO da API, usados para trocar dados entre classes. | `RotationResult` |
 | `repository/` | Interfaces Spring Data JPA. As que têm listagem com filtros também estendem `JpaSpecificationExecutor<Entidade>`. | `ProdutoRepository` |
 | `service/` | Regras de negócio, validações que dependem do banco e `@Transactional`. | `ProdutoService` |
 | `specification/` | Uma classe por entidade com os filtros de listagem montados com JPA Specification (seção 8). | `ProdutoSpecification` |
 
 O `<modulo>` é o nome da entidade em minúsculas e no singular: `auth`, `usuario`, `categoria`, `produto`, `servico`, `cliente`, `fornecedor`, `venda`, `despesa`, `movimentacaoestoque`, `alerta`. Os DTOs de `ItemVenda` ficam em `dto/venda/`. Crie só as subpastas que o módulo usar (por exemplo, `auth` não tem `filter/`).
 
-Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
+Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `model/record`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
 
 ### Pastas do frontend (`src/app/`)
 
@@ -231,7 +234,13 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 ### Regras de negócio que o código deve respeitar
 
 - Produto exige categoria do tipo PRODUTO; serviço, do tipo SERVICO; despesa, do tipo DESPESA.
+- Produto tem descrição obrigatória (RN-01).
+- Produto e serviço só podem ser vinculados a categoria **ATIVA** (RN-22): o cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados com `BusinessException`. Se a categoria atual do registro foi inativada depois, a edição sem trocar a categoria continua permitida.
 - Estoque nunca fica negativo. Serviços não têm estoque.
+- O saldo do estoque é atualizado **somente** pelo `MovimentacaoEstoqueService` (Java): entrada soma, saída subtrai e saída maior que o saldo é recusada com `BusinessException`, na mesma transação da movimentação. A venda usa o mesmo service. Nenhum trigger ou procedure altera o saldo; a stored procedure `gerar_alertas_reposicao` só gera e inativa o alerta de reposição. A concorrência entre operações simultâneas não é tratada por enquanto (sem lock).
+- O fornecedor é opcional em qualquer tipo de movimentação (entrada ou saída).
+- Nenhum registro **inativo** (categoria, produto, serviço, cliente, fornecedor) pode ser usado em nova operação: cadastro que o referencia, movimentação, venda ou despesa (RN-23, `BusinessException`). A exceção é a da RN-22 acima.
+- A quantidade em estoque inicial vem do cadastro do produto (0 quando omitida). Ela só pode ser alterada na edição do produto enquanto ele não tiver movimentações de estoque; depois disso, só por movimentações (RN-21, `BusinessException`). **Pendente:** essa verificação ainda não existe porque o módulo de movimentações não foi feito. Quem implementar o módulo deve acrescentá-la no `ProdutoService.update` e retirar esta observação daqui e do item correspondente da seção 8.2 do `docs/requisitos.md`.
 - Venda tem ao menos um item. Cada item tem **ou** produto **ou** serviço. Subtotal e total são calculados no backend, nunca aceitos do frontend.
 - O preço unitário do item preserva o valor do momento da venda.
 - Registrar a venda e dar baixa no estoque acontece na **mesma transação**.
@@ -278,7 +287,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 | Resposta | `dto/<modulo>/response/` | `<Entidade>ResponseDTO` | `ProdutoResponseDTO` |
 | Filtro de listagem | `dto/<modulo>/filter/` | `<Entidade>FilterDTO` | `ProdutoFilterDTO` |
 
-- Na autenticação: `dto/auth/request/LoginRequestDTO`, `dto/auth/request/RefreshTokenRequestDTO` e `dto/auth/response/LoginResponseDTO`.
+- Na autenticação: `dto/auth/request/LoginRequestDTO`, `dto/auth/request/RefreshTokenRequestDTO`, `dto/auth/request/ResetPasswordDTO`, `dto/auth/request/AdminResetPasswordDTO` e `dto/auth/response/LoginResponseDTO`.
 - Nenhum DTO de resposta contém senha ou hash.
 - Conversão entidade ↔ DTO com MapStruct: `@Mapper(componentModel = "spring")`.
 
@@ -368,11 +377,19 @@ Formato da listagem paginada:
 |---|---|---|---|
 | `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
 | `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
+| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual") | "Operação não permitida" |
 | `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
+| `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
-As exceções de autenticação (`InvalidCredentialsException`, `InactiveUserException`, `InvalidTokenException`, 401) e a de permissão (403) entram no handler junto com a tarefa de autenticação.
+| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos", "Senha atual incorreta") | "Verifique o e-mail e a senha informados" |
+| `InactiveUserException` | 401 | "Usuário inativo" | "Acesso negado" |
+| `InvalidTokenException` | 401 | "Sessão inválida" ou "Sessão expirada" | "Faça login novamente" |
+| `AuthenticationException` do Spring (sem token ou token inválido) | 401 | "Não autenticado" | "Faça login para acessar este recurso" |
+| `AccessDeniedException` do Spring (perfil sem permissão) | 403 | "Acesso negado" | "Seu perfil não tem permissão para esta operação" |
+
+Os erros barrados pelo Spring Security (401 e 403) chegam ao `ControllerExceptionHandler` porque o `SecurityConfig` repassa a exceção ao `HandlerExceptionResolver`.
 
 Todo erro responde no formato `StandardError`:
 
@@ -404,6 +421,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 - O `error` é o texto específico para o usuário e o `message` é o texto genérico da categoria do erro. Os dois em português do Brasil.
 - As mensagens de validação ficam no atributo `message` de cada anotação do DTO (`@NotBlank(message = "O nome é obrigatório")`).
+- Quando o valor de um campo nem pode ser convertido (por exemplo `?role=GERENTE` num filtro), o campo aparece em `errors` com a mensagem "Valor inválido".
 - Nunca devolva stack trace, nome de classe, SQL ou a mensagem original de exceções do Spring ou do banco.
 
 ### Autenticação e autorização
@@ -412,11 +430,25 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 - Refresh token salvo em **hash** na tabela `refresh_tokens`, **rotacionado** a cada uso e invalidado no logout.
 - Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
 - O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
+- O login usa o `AuthenticationManager`, que busca o usuário pelo `UsuarioDetailsService` (`config/security/`). Ele fica fora do `AuthService` para não criar dependência circular.
 - A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
+- A redefinição da senha de outro usuário é `PUT /api/auth/users/{id}/reset-password`, somente para ADMIN, sem a senha atual. O ADMIN não pode usá-la na própria conta (`BusinessException`, 400).
+- Troca de senha, redefinição pelo ADMIN e exclusão de usuário apagam todos os refresh tokens dele (`RefreshTokenService.deleteAllByUsuario`), encerrando as sessões abertas.
+- O refresh token é rotacionado com janela deslizante: cada token novo vale o tempo configurado a partir do momento em que é gerado.
 - Rotas públicas: `POST /api/auth/login` e `POST /api/auth/refresh`. Todo o resto exige token.
 - Autorização por perfil com `@EnableMethodSecurity` e `@PreAuthorize("hasRole('ADMIN')")` nos controllers. O menu do Angular **não** é proteção.
+- Permissões já definidas (matriz completa em `docs/requisitos.md`, seção 3.6):
+
+| Módulo | Consultar, cadastrar, editar e inativar | Excluir |
+|---|---|---|
+| Categorias, produtos, serviços, clientes e fornecedores | ADMIN e OPERADOR (sem `@PreAuthorize`) | Só ADMIN (`@PreAuthorize("hasRole('ADMIN')")` no método `delete`) |
+| Usuários | Só ADMIN (`@PreAuthorize` na classe) | Só ADMIN |
+| Despesas | Só ADMIN | Só ADMIN |
+| Vendas | ADMIN e OPERADOR registram, consultam todas as vendas e atualizam o pagamento | Não há exclusão; o cancelamento é só do ADMIN |
+| Movimentações de estoque | ADMIN e OPERADOR registram e consultam | Não há exclusão |
+| Dashboard, relatórios e alertas | Só ADMIN | — |
 - O `SecurityFilter` verifica, a cada requisição, se o usuário continua **ATIVO**.
-- O segredo e as expirações do token vêm do `application.yaml` por variáveis de ambiente.
+- O segredo e as expirações do token vêm do `application.yaml` por variáveis de ambiente: `JWT_SECRET` (obrigatória, sem valor padrão), `JWT_ACCESS_EXPIRATION` (padrão `15m`) e `JWT_REFRESH_EXPIRATION` (padrão `15d`), lidas como `Duration`.
 
 ### Código Java
 
@@ -479,8 +511,8 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 
 Não decida estes pontos sozinho. Implemente o que for pedido e pergunte quando esbarrar neles:
 
-- Matriz de permissões completa entre ADMIN e OPERADOR e a tela inicial do operador.
-- Quem dá baixa no estoque (service Java ou trigger/procedure) e o controle de concorrência entre vendas.
+- Tela inicial do operador.
+- O controle de concorrência entre vendas e movimentações sobre o mesmo saldo (adiado: hoje sem lock).
 - Parâmetros dos algoritmos: faixas da curva ABC, janela da média móvel, limiar de despesas atípicas, tipos e deduplicação de alertas.
 - Tipo de árvore usada em Estrutura de Dados II (qualquer tipo, recebendo dados do banco antes da manipulação pelo sistema).
 - Tempo de expiração do access token e do refresh token.

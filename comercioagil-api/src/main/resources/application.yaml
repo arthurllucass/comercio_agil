@@ -21,3 +21,15 @@ spring:
 app:
   cors:
     allowed-origins: http://localhost:4200
+  integration:
+    viacep:
+      base-url: ${VIACEP_URL:https://viacep.com.br/ws}
+      connect-timeout: 3s
+      read-timeout: 5s
+
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET}
+      access-expiration: ${JWT_ACCESS_EXPIRATION:15m}
+      refresh-expiration: ${JWT_REFRESH_EXPIRATION:15d}
