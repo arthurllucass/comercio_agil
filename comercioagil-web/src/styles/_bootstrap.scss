@@ -1,0 +1,25 @@
+$primary: #17162a;
+$secondary: #6b6a7c;
+$success: #22a35a;
+$info: #7a5ce0;
+$warning: #e3961a;
+$danger: #d1343a;
+
+$font-family-sans-serif: 'Poppins', system-ui, sans-serif;
+$font-size-base: 0.84375rem;
+$body-color: #1d1c2b;
+$body-bg: #ffffff;
+
+$link-color: #5a3ec6;
+$link-decoration: none;
+$link-hover-color: #17162a;
+$link-hover-decoration: underline;
+
+$border-color: #ebebf0;
+$border-radius: 8px;
+$border-radius-sm: 7px;
+$border-radius-lg: 12px;
+
+$input-placeholder-color: #a3a2b3;
+
+@import 'bootstrap/scss/bootstrap';

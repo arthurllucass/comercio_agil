@@ -63,7 +63,8 @@ As versões abaixo são as do repositório. Não invente outras.
 | Angular | 22.3 (componentes standalone, sem NgModules) |
 | TypeScript | 6.0 |
 | Estilos | SCSS |
-| UI | Bootstrap 5.3.9 (SCSS importado em `styles.scss`; JS via `bootstrap.bundle.min.js` no `angular.json`) |
+| UI | Bootstrap 5.3.9 (só o SCSS, personalizado e importado em `src/styles/_bootstrap.scss`; o JS do Bootstrap não é usado: modal, drawer, toast e dropdown são componentes Angular) |
+| Ícones | Bootstrap Icons 1.13 (`bootstrap-icons`, importado em `styles.scss`; usar a versão de contorno, sem `-fill`) |
 | RxJS | 7.8 |
 | Testes | Vitest + jsdom |
 | Formatação | Prettier |
