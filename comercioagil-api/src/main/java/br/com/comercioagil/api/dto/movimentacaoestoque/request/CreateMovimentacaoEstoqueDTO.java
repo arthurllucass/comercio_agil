@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.dto.movimentacaoestoque.request;
 
 import br.com.comercioagil.api.model.enums.MovementType;
@@ -6,14 +5,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public record CreateMovimentacaoEstoqueDTO(
-
-        @NotNull Long produtoId,
-
+        @NotNull(message = "O produto é obrigatório") Long produtoId,
         Long fornecedorId,
 
-        @NotNull MovementType tipo,
+        @NotNull(message = "O tipo da movimentação é obrigatório")
+        MovementType tipo,
 
-        @NotNull @Positive Integer quantidade
-
-) {
-}
+        @NotNull(message = "A quantidade é obrigatória") @Positive(message = "A quantidade deve ser maior que zero")
+        Integer quantidade) {}

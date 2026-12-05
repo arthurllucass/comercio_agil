@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.mapper;
 
 import br.com.comercioagil.api.dto.movimentacaoestoque.response.MovimentacaoEstoqueResponseDTO;
@@ -15,6 +14,5 @@ public interface MovimentacaoEstoqueMapper {
     @Mapping(target = "fornecedorNome", source = "fornecedor.razaoSocial")
     @Mapping(target = "usuarioId", source = "usuario.id")
     @Mapping(target = "usuarioNome", source = "usuario.nome")
-    MovimentacaoEstoqueResponseDTO toResponseDTO(
-            MovimentacaoEstoque movimentacao);
+    MovimentacaoEstoqueResponseDTO toResponseDTO(MovimentacaoEstoque movimentacao);
 }

@@ -1,9 +1,19 @@
-
 package br.com.comercioagil.api.model.entity;
 
 import br.com.comercioagil.api.model.enums.MovementType;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "movimentacoes_estoque")
@@ -32,28 +42,19 @@ public class MovimentacaoEstoque {
     @Column(nullable = false)
     private Integer quantidade;
 
+    @CreationTimestamp
     @Column(name = "data_movimentacao", nullable = false, updatable = false)
     private LocalDateTime dataMovimentacao;
 
-    public MovimentacaoEstoque() {
-    }
+    public MovimentacaoEstoque() {}
 
     public MovimentacaoEstoque(
-            Produto produto,
-            Fornecedor fornecedor,
-            Usuario usuario,
-            MovementType tipo,
-            Integer quantidade) {
+            Produto produto, Fornecedor fornecedor, Usuario usuario, MovementType tipo, Integer quantidade) {
         this.produto = produto;
         this.fornecedor = fornecedor;
         this.usuario = usuario;
         this.tipo = tipo;
         this.quantidade = quantidade;
-    }
-
-    @PrePersist
-    protected void antesDeSalvar() {
-        this.dataMovimentacao = LocalDateTime.now();
     }
 
     public Long getId() {

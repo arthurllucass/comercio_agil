@@ -1,4 +1,3 @@
-
 package br.com.comercioagil.api.dto.movimentacaoestoque.response;
 
 import br.com.comercioagil.api.model.enums.MovementType;
@@ -14,5 +13,4 @@ public record MovimentacaoEstoqueResponseDTO(
         String usuarioNome,
         MovementType tipo,
         Integer quantidade,
-        LocalDateTime dataMovimentacao) {
-}
+        LocalDateTime dataMovimentacao) {}

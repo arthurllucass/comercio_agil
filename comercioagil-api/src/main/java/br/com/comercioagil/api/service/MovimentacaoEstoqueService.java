@@ -1,24 +1,25 @@
-
 package br.com.comercioagil.api.service;
 
+import br.com.comercioagil.api.dto.movimentacaoestoque.filter.MovimentacaoEstoqueFilterDTO;
 import br.com.comercioagil.api.dto.movimentacaoestoque.request.CreateMovimentacaoEstoqueDTO;
 import br.com.comercioagil.api.dto.movimentacaoestoque.response.MovimentacaoEstoqueResponseDTO;
+import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
 import br.com.comercioagil.api.mapper.MovimentacaoEstoqueMapper;
 import br.com.comercioagil.api.model.entity.Fornecedor;
 import br.com.comercioagil.api.model.entity.MovimentacaoEstoque;
 import br.com.comercioagil.api.model.entity.Produto;
 import br.com.comercioagil.api.model.entity.Usuario;
+import br.com.comercioagil.api.model.enums.MovementType;
+import br.com.comercioagil.api.model.enums.Status;
 import br.com.comercioagil.api.repository.FornecedorRepository;
 import br.com.comercioagil.api.repository.MovimentacaoEstoqueRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import br.com.comercioagil.api.dto.movimentacaoestoque.filter.MovimentacaoEstoqueFilterDTO;
 import br.com.comercioagil.api.specification.MovimentacaoEstoqueSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MovimentacaoEstoqueService {
@@ -39,41 +40,16 @@ public class MovimentacaoEstoqueService {
         this.movimentacaoEstoqueMapper = movimentacaoEstoqueMapper;
     }
 
-    private Produto findProdutoById(Long id) {
-        return produtoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Produto não encontrado"));
-    }
-
-    private Fornecedor findFornecedorById(Long id) {
-        return fornecedorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Fornecedor não encontrado"));
-    }
-
-    private MovimentacaoEstoque findEntityById(Long id) {
-        return movimentacaoEstoqueRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Movimentação de estoque não encontrada"));
-    }
-
     @Transactional
-    public MovimentacaoEstoqueResponseDTO create(
-            CreateMovimentacaoEstoqueDTO dto,
-            Usuario usuario) {
+    public MovimentacaoEstoqueResponseDTO create(CreateMovimentacaoEstoqueDTO dto, Usuario usuario) {
+        Produto produto = findProdutoAtivo(dto.produtoId());
 
-        Produto produto = findProdutoById(dto.produtoId());
+        Fornecedor fornecedor = dto.fornecedorId() != null ? findFornecedorAtivo(dto.fornecedorId()) : null;
 
-        Fornecedor fornecedor = dto.fornecedorId() != null
-                ? findFornecedorById(dto.fornecedorId())
-                : null;
+        atualizarSaldo(produto, dto.tipo(), dto.quantidade());
 
-        MovimentacaoEstoque movimentacao = new MovimentacaoEstoque(
-                produto,
-                fornecedor,
-                usuario,
-                dto.tipo(),
-                dto.quantidade());
+        MovimentacaoEstoque movimentacao =
+                new MovimentacaoEstoque(produto, fornecedor, usuario, dto.tipo(), dto.quantidade());
 
         MovimentacaoEstoque movimentacaoSalva = movimentacaoEstoqueRepository.save(movimentacao);
 
@@ -88,14 +64,54 @@ public class MovimentacaoEstoqueService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MovimentacaoEstoqueResponseDTO> findAll(
-            MovimentacaoEstoqueFilterDTO filtro,
-            Pageable pageable) {
+    public Page<MovimentacaoEstoqueResponseDTO> findAll(MovimentacaoEstoqueFilterDTO filtro, Pageable pageable) {
+        return movimentacaoEstoqueRepository
+                .findAll(MovimentacaoEstoqueSpecification.comFiltros(filtro), pageable)
+                .map(movimentacaoEstoqueMapper::toResponseDTO);
+    }
 
-        Specification<MovimentacaoEstoque> specification = MovimentacaoEstoqueSpecification.comFiltros(filtro);
+    private void atualizarSaldo(Produto produto, MovementType tipo, Integer quantidade) {
+        int saldoAtual = produto.getQuantidadeEstoque();
 
-        Page<MovimentacaoEstoque> movimentacoes = movimentacaoEstoqueRepository.findAll(specification, pageable);
+        if (tipo == MovementType.ENTRADA) {
+            produto.setQuantidadeEstoque(saldoAtual + quantidade);
+            return;
+        }
 
-        return movimentacoes.map(movimentacaoEstoqueMapper::toResponseDTO);
+        if (quantidade > saldoAtual) {
+            throw new BusinessException("Saldo insuficiente. Estoque atual: " + saldoAtual);
+        }
+
+        produto.setQuantidadeEstoque(saldoAtual - quantidade);
+    }
+
+    private Produto findProdutoAtivo(Long id) {
+        Produto produto = produtoRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado"));
+
+        if (produto.getStatus() == Status.INATIVO) {
+            throw new BusinessException("O produto informado está inativo");
+        }
+
+        return produto;
+    }
+
+    private Fornecedor findFornecedorAtivo(Long id) {
+        Fornecedor fornecedor = fornecedorRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado"));
+
+        if (fornecedor.getStatus() == Status.INATIVO) {
+            throw new BusinessException("O fornecedor informado está inativo");
+        }
+
+        return fornecedor;
+    }
+
+    private MovimentacaoEstoque findEntityById(Long id) {
+        return movimentacaoEstoqueRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Movimentação de estoque não encontrada"));
     }
 }
