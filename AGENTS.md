@@ -63,7 +63,8 @@ As versões abaixo são as do repositório. Não invente outras.
 | Angular | 22.3 (componentes standalone, sem NgModules) |
 | TypeScript | 6.0 |
 | Estilos | SCSS |
-| UI | Bootstrap 5.3.9 (SCSS importado em `styles.scss`; JS via `bootstrap.bundle.min.js` no `angular.json`) |
+| UI | Bootstrap 5.3.9 (só o SCSS, personalizado e importado em `src/styles/_bootstrap.scss`; o JS do Bootstrap não é usado: modal, drawer, toast e dropdown são componentes Angular) |
+| Ícones | Bootstrap Icons 1.13 (`bootstrap-icons`, importado em `styles.scss`; usar a versão de contorno, sem `-fill`) |
 | RxJS | 7.8 |
 | Testes | Vitest + jsdom |
 | Formatação | Prettier |
@@ -82,7 +83,7 @@ As versões abaixo são as do repositório. Não invente outras.
 | ViaCEP | Preencher endereço de clientes e fornecedores pelo CEP |
 | OpenCNPJ | Consultar dados de clientes PJ e fornecedores pelo CNPJ |
 
-As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Em caso de falha ou indisponibilidade, o usuário pode preencher manualmente. Nunca invente dados que a API não retornou.
+As integrações são chamadas **pelo backend** (`RestClient`), nunca direto pelo Angular. Os dados retornados apenas sugerem o preenchimento: os campos continuam editáveis. Em caso de falha ou indisponibilidade, o backend responde 503 (`ExternalServiceUnavailableException`) e o usuário preenche manualmente, sem bloquear o cadastro (RN-24). Nunca invente dados que a API não retornou.
 
 ---
 
@@ -236,7 +237,10 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 - Produto tem descrição obrigatória (RN-01).
 - Produto e serviço só podem ser vinculados a categoria **ATIVA** (RN-22): o cadastro com categoria inativa e a edição que troca a categoria por uma inativa são recusados com `BusinessException`. Se a categoria atual do registro foi inativada depois, a edição sem trocar a categoria continua permitida.
 - Estoque nunca fica negativo. Serviços não têm estoque.
-- A quantidade em estoque inicial vem do cadastro do produto (0 quando omitida). Ela só pode ser alterada na edição do produto enquanto ele não tiver movimentações de estoque; depois disso, só por movimentações (RN-21, `BusinessException`). **Pendente:** essa verificação ainda não existe porque o módulo de movimentações não foi feito. Quem implementar o módulo deve acrescentá-la no `ProdutoService.update` e retirar esta observação daqui e do item correspondente da seção 8.2 do `docs/requisitos.md`.
+- O saldo do estoque é atualizado **somente** pelo `MovimentacaoEstoqueService` (Java): entrada soma, saída subtrai e saída maior que o saldo é recusada com `BusinessException`, na mesma transação da movimentação. A venda usa o mesmo service. Nenhum trigger ou procedure altera o saldo; a stored procedure `gerar_alertas_reposicao` só gera e inativa o alerta de reposição. A concorrência entre operações simultâneas não é tratada por enquanto (sem lock).
+- O fornecedor é opcional em qualquer tipo de movimentação (entrada ou saída).
+- Nenhum registro **inativo** (categoria, produto, serviço, cliente, fornecedor) pode ser usado em nova operação: cadastro que o referencia, movimentação, venda ou despesa (RN-23, `BusinessException`). A exceção é a da RN-22 acima.
+- A quantidade em estoque inicial vem do cadastro do produto (0 quando omitida). Ela só pode ser alterada na edição do produto enquanto ele não tiver movimentações de estoque; depois disso, só por movimentações (RN-21, `BusinessException`).
 - Venda tem ao menos um item. Cada item tem **ou** produto **ou** serviço. Subtotal e total são calculados no backend, nunca aceitos do frontend.
 - O preço unitário do item preserva o valor do momento da venda.
 - Registrar a venda e dar baixa no estoque acontece na **mesma transação**.
@@ -508,7 +512,7 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 Não decida estes pontos sozinho. Implemente o que for pedido e pergunte quando esbarrar neles:
 
 - Tela inicial do operador.
-- Quem dá baixa no estoque (service Java ou trigger/procedure) e o controle de concorrência entre vendas.
+- O controle de concorrência entre vendas e movimentações sobre o mesmo saldo (adiado: hoje sem lock).
 - Parâmetros dos algoritmos: faixas da curva ABC, janela da média móvel, limiar de despesas atípicas, tipos e deduplicação de alertas.
 - Tipo de árvore usada em Estrutura de Dados II (qualquer tipo, recebendo dados do banco antes da manipulação pelo sistema).
 - Tempo de expiração do access token e do refresh token.

@@ -22,6 +22,10 @@ app:
   cors:
     allowed-origins: http://localhost:4200
   integration:
+    viacep:
+      base-url: ${VIACEP_URL:https://viacep.com.br/ws}
+      connect-timeout: 3s
+      read-timeout: 5s
     opencnpj:
       base-url: ${OPENCNPJ_URL:https://api.opencnpj.org}
       connect-timeout: 3s
