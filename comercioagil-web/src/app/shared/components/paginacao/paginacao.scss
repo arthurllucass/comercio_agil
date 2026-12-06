@@ -1,0 +1,70 @@
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: 14px var(--space-16);
+  color: var(--text-table-head);
+  font-size: var(--fs-125);
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-20);
+}
+
+.tamanho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+
+  .form-select {
+    width: auto;
+    height: var(--control-h-xxs);
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: var(--border-control);
+    font-size: var(--fs-125);
+  }
+}
+
+.botoes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.btn-sm {
+  height: var(--control-h-xxs);
+  border-color: var(--border-control);
+  color: var(--text-secondary);
+  font-size: var(--fs-125);
+}
+
+.numero {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-table-head);
+  font-size: var(--fs-125);
+
+  &:hover {
+    background: var(--gray-75);
+  }
+
+  &.atual {
+    background: var(--border-divider);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.reticencias {
+  width: 24px;
+  text-align: center;
+}

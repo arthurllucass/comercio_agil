@@ -1,0 +1,48 @@
+@if (faixa(); as faixa) {
+  <nav class="paginacao" aria-label="Paginação">
+    <div class="resumo">
+      <span class="info">Exibindo {{ faixa.inicio }}–{{ faixa.fim }} de {{ faixa.total }}</span>
+      <label class="tamanho">
+        Itens por página
+        <select #campoTamanho class="form-select" (change)="trocarTamanho(campoTamanho.value)">
+          @for (opcao of tamanhos(); track opcao) {
+            <option [value]="opcao" [selected]="opcao === pagina().size">{{ opcao }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="botoes">
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        type="button"
+        [disabled]="pagina().number === 0"
+        (click)="ir(pagina().number - 1)"
+      >
+        Anterior
+      </button>
+      @for (item of itens(); track $index) {
+        @if (item === 'reticencias') {
+          <span class="reticencias">…</span>
+        } @else {
+          <button
+            class="numero"
+            type="button"
+            [class.atual]="item === pagina().number"
+            [attr.aria-current]="item === pagina().number ? 'page' : null"
+            (click)="ir(item)"
+          >
+            {{ item + 1 }}
+          </button>
+        }
+      }
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        type="button"
+        [disabled]="pagina().number >= pagina().totalPages - 1"
+        (click)="ir(pagina().number + 1)"
+      >
+        Próximo
+      </button>
+    </div>
+  </nav>
+}
