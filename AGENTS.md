@@ -426,7 +426,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 ### Autenticação e autorização
 
-- JWT stateless com `java-jwt` (HMAC256). Claims: `userId` e `role`. Subject: e-mail.
+- JWT stateless com `java-jwt` (HMAC256). Claims: `userId`, `nome` e `role`. Subject: e-mail.
 - Refresh token salvo em **hash** na tabela `refresh_tokens`, **rotacionado** a cada uso e invalidado no logout.
 - Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
 - O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
