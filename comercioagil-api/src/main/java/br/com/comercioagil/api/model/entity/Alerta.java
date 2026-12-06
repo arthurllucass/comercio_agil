@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "alertas")
@@ -35,6 +36,7 @@ public class Alerta {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String descricao;
 
+    @CreationTimestamp
     @Column(name = "data_geracao", nullable = false, updatable = false)
     private LocalDateTime dataGeracao;
 
