@@ -4,6 +4,7 @@ import br.com.comercioagil.api.dto.movimentacaoestoque.request.CreateMovimentaca
 import br.com.comercioagil.api.dto.venda.filter.VendaFilterDTO;
 import br.com.comercioagil.api.dto.venda.request.CreateItemVendaDTO;
 import br.com.comercioagil.api.dto.venda.request.CreateVendaDTO;
+import br.com.comercioagil.api.dto.venda.request.UpdatePagamentoVendaDTO;
 import br.com.comercioagil.api.dto.venda.response.VendaResponseDTO;
 import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
@@ -15,6 +16,7 @@ import br.com.comercioagil.api.model.entity.Servico;
 import br.com.comercioagil.api.model.entity.Usuario;
 import br.com.comercioagil.api.model.entity.Venda;
 import br.com.comercioagil.api.model.enums.MovementType;
+import br.com.comercioagil.api.model.enums.SaleStatus;
 import br.com.comercioagil.api.model.enums.Status;
 import br.com.comercioagil.api.repository.ClienteRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
@@ -77,8 +79,7 @@ public class VendaService {
 
     @Transactional(readOnly = true)
     public VendaResponseDTO findById(Long id) {
-        Venda venda =
-                vendaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada"));
+        Venda venda = findVenda(id);
 
         return vendaMapper.toResponseDTO(venda);
     }
@@ -88,6 +89,36 @@ public class VendaService {
         return vendaRepository
                 .findAll(VendaSpecification.comFiltros(filtro), pageable)
                 .map(vendaMapper::toResponseDTO);
+    }
+
+    @Transactional
+    public VendaResponseDTO updatePagamento(Long id, UpdatePagamentoVendaDTO dto) {
+        Venda venda = findVenda(id);
+
+        if (venda.getStatus() == SaleStatus.CANCELADA) {
+            throw new BusinessException("Não é possível alterar o pagamento de uma venda cancelada");
+        }
+
+        venda.setStatusPagamento(dto.statusPagamento());
+
+        return vendaMapper.toResponseDTO(venda);
+    }
+
+    @Transactional
+    public VendaResponseDTO cancelar(Long id) {
+        Venda venda = findVenda(id);
+
+        if (venda.getStatus() == SaleStatus.CANCELADA) {
+            throw new BusinessException("A venda já está cancelada");
+        }
+
+        venda.setStatus(SaleStatus.CANCELADA);
+
+        return vendaMapper.toResponseDTO(venda);
+    }
+
+    private Venda findVenda(Long id) {
+        return vendaRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada"));
     }
 
     private ItemVenda criarItem(CreateItemVendaDTO dto) {
