@@ -104,7 +104,7 @@ public class DespesaService {
         }
 
         if (categoria.getStatus() != Status.ATIVO) {
-            throw new BusinessException("Não é permitido vincular despesas a categorias inativas");
+            throw new BusinessException("A categoria informada está inativa");
         }
 
         return categoria;

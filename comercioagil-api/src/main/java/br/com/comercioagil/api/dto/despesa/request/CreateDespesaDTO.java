@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 public record CreateDespesaDTO(
         @NotBlank(message = "A descrição é obrigatória")
-        @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
+        @Size(max = 1000, message = "A descrição deve ter no máximo 1000 caracteres")
         String descricao,
 
         @NotNull(message = "O valor é obrigatório")
