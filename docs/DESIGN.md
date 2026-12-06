@@ -525,21 +525,25 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 
 | Design system | Angular | Uso |
 |---|---|---|
-| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"` e `formulario` (envia um formulário de fora dele) |
+| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"`, `formulario` (envia um formulário de fora dele) e `bloco` (largura total, dividindo o espaço com os vizinhos) |
 | IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`) |
 | Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
-| IconTile | `app-bloco-icone` | Bloco cinza de 38px com o `icone` |
+| IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
 | TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
 | FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo |
 | Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
-| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas`, o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
+| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas` (com `largura`, `centralizada` ou `direita`), o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
 | Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
 | Modal | `app-modal` | `titulo`, `subtitulo`, `largura` e `(fechar)`. Os botões do rodapé vão com `ngProjectAs="[rodape]"` |
 | Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas |
+| Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
+| Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
 | ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
 | Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
 
-Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido) e `.ca-aviso` (aviso de erro).
+Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido), `.ca-aviso` (aviso de erro), `.ca-valor` (valor em negrito, sem quebra), e, no drawer, `.ca-secao`, `.ca-secao-titulo`, `.ca-secao-texto` e `.ca-info-lista` (pares chave e valor em `<dl>`).
+
+Valores e datas usam os pipes do Angular com o formato brasileiro configurado no `app.config.ts`: `{{ valor | currency }}` → "R$ 150,00" e `{{ data | date: 'dd/MM/yyyy' }}` → "06/12/2026".
 
 ### 10.1 core/
 
@@ -763,6 +767,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 - Props: `title`, `subtitle`, `badge`, `avatar` ou `icon`, `sections` `[{title, text, items}]`, `footer`, `onClose`.
 - 440px. Cabeçalho 24/24/18. Seções 18/0 com overline e divisória `#f3f3f6`.
 - Rodapé 16/24: "Fechar" + "Editar" (cada um com flex 1).
+- Abre pelo botão "Ver detalhes" (`eye`) da linha. "Editar" fecha o drawer e abre o modal de edição. Fecha com Esc ou clicando fora.
 
 **Toast**
 - Prop: `message`.
@@ -869,7 +874,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | Tela | Abas | Filtros | Botões | Colunas |
 |---|---|---|---|---|
 | **Produtos** | — | Categoria · Disponibilidade · Situação | Adicionar | Produto e identificador · Categoria · Preço · Estoque · Mínimo · Situação · Cadastro |
-| **Serviços** | — | Categoria (Manutenção, Montagem, Software, Redes) · Situação | Adicionar | Serviço · Descrição · Categoria · Preço · Situação · Cadastro |
+| **Serviços** | — | Categoria (opções vindas da API, inclusive as inativas, marcadas "(inativa)") · Situação | Adicionar | Serviço (ícone e nome) · Descrição (até 2 linhas, com "…") · Categoria · Preço (à direita, em negrito) · Situação · Cadastro. Ações: ver detalhes, editar e excluir |
 | **Clientes** | Todos · Pessoa física · Pessoa jurídica | Situação | Adicionar | Nome e contato · Tipo · CPF/CNPJ · Telefone · Cidade · Situação · Cadastro |
 | **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
 | **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
@@ -980,7 +985,7 @@ O clique na linha abre:
 | Modal | Subtítulo | Campos (* obrigatório, ⟷ ocupa 2 colunas) |
 |---|---|---|
 | Nova/Editar categoria | Classifique produtos, serviços e despesas. | Nome* · Tipo de categoria* (Produto/Serviço/Despesa) · Situação · Descrição ⟷ (textarea) |
-| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* · Preço (R$)* · Situação · Data de cadastro · Descrição ⟷ |
+| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço (R$)* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador) |
 | Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* · Perfil de acesso* · E-mail* ⟷ · Senha* · Confirmar senha* · Situação |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
 | Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
@@ -1003,7 +1008,7 @@ Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar")
 |---|---|---|
 | Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
 | Fornecedor | Avatar · "Fornecedor" · situação | Dados cadastrais · Contato · Endereço · Entradas recentes |
-| Serviço | Ícone · SRV-0000 · situação | Informações (Controle de estoque: "Não se aplica") · Descrição (texto) |
+| Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
 | Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
 

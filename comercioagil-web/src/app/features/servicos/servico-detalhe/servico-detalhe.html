@@ -1,0 +1,41 @@
+<app-drawer [titulo]="servico().nome" subtitulo="Serviço" icone="bi-tools" (fechar)="fechar.emit()">
+  <ng-container ngProjectAs="[selo]">
+    @if (servico().status === 'ATIVO') {
+      <app-badge tom="success">Ativo</app-badge>
+    } @else {
+      <app-badge tom="neutral">Inativo</app-badge>
+    }
+  </ng-container>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Informações</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>Categoria</dt>
+        <dd>{{ servico().categoriaNome }}</dd>
+      </div>
+      <div>
+        <dt>Preço</dt>
+        <dd>{{ servico().preco | currency }}</dd>
+      </div>
+      <div>
+        <dt>Data de cadastro</dt>
+        <dd>{{ servico().dataCriacao | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>Controle de estoque</dt>
+        <dd>Não se aplica</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Descrição</h3>
+    <p class="ca-secao-texto">{{ servico().descricao }}</p>
+  </section>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" [bloco]="true" (click)="fechar.emit()">Fechar</app-botao>
+    <app-botao icone="bi-pencil" [bloco]="true" (click)="editar.emit(servico())">Editar</app-botao>
+  </ng-container>
+</app-drawer>

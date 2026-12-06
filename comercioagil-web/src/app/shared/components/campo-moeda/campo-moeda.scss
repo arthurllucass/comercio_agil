@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.campo-moeda {
+  position: relative;
+}
+
+.prefixo {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: var(--fs-135);
+  pointer-events: none;
+}
+
+.ca-input {
+  padding-left: 38px;
+}

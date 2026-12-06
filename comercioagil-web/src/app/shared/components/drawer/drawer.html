@@ -1,0 +1,27 @@
+<div class="fundo" (click)="fechar.emit()"></div>
+
+<aside class="painel" role="dialog" aria-modal="true" [attr.aria-label]="titulo()">
+  <header class="cabecalho">
+    @if (icone(); as icone) {
+      <app-bloco-icone [icone]="icone" [tamanho]="48" />
+    }
+    <div class="identificacao">
+      <h2 class="titulo">{{ titulo() }}</h2>
+      <div class="linha">
+        @if (subtitulo()) {
+          <span class="subtitulo">{{ subtitulo() }}</span>
+        }
+        <ng-content select="[selo]" />
+      </div>
+    </div>
+    <app-botao-icone icone="bi-x-lg" titulo="Fechar" (click)="fechar.emit()" />
+  </header>
+
+  <div class="corpo">
+    <ng-content />
+  </div>
+
+  <footer class="rodape">
+    <ng-content select="[rodape]" />
+  </footer>
+</aside>

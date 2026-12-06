@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { Categoria, CategoriaFiltro, CreateCategoria, UpdateCategoria } from '../models/categoria.model';
@@ -13,6 +13,12 @@ export class CategoriaService {
 
   listar(filtro: CategoriaFiltro, pagina = 0, tamanho = 10): Observable<Pagina<Categoria>> {
     return this.http.get<Pagina<Categoria>>(this.url, { params: parametrosDeListagem(filtro, pagina, tamanho) });
+  }
+
+  listarTodas(filtro: CategoriaFiltro): Observable<Categoria[]> {
+    return this.http
+      .get<Pagina<Categoria>>(this.url, { params: parametrosDeListagem(filtro, 0, 100, 'nome') })
+      .pipe(map((pagina) => pagina.content));
   }
 
   criar(categoria: CreateCategoria): Observable<Categoria> {

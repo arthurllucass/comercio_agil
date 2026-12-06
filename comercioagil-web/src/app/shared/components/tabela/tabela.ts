@@ -8,6 +8,7 @@ export interface ColunaTabela {
   rotulo: string;
   largura?: string;
   centralizada?: boolean;
+  direita?: boolean;
 }
 
 @Component({
