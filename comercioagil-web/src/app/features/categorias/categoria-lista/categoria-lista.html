@@ -44,7 +44,7 @@
       <div>
         <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(categoria)" />
         @if (ehAdmin()) {
-          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" />
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(categoria)" />
         }
       </div>
     </td>

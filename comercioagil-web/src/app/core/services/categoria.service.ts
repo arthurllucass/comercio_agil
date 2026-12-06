@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { Categoria, CategoriaFiltro, CreateCategoria, UpdateCategoria } from '../models/categoria.model';
+import { parametrosDeListagem } from '../utils/paginacao';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
@@ -11,13 +12,7 @@ export class CategoriaService {
   private readonly url = `${environment.apiUrl}/categorias`;
 
   listar(filtro: CategoriaFiltro, pagina = 0, tamanho = 10): Observable<Pagina<Categoria>> {
-    let params = new HttpParams().set('page', pagina).set('size', tamanho);
-    for (const [chave, valor] of Object.entries(filtro)) {
-      if (valor) {
-        params = params.set(chave, valor);
-      }
-    }
-    return this.http.get<Pagina<Categoria>>(this.url, { params });
+    return this.http.get<Pagina<Categoria>>(this.url, { params: parametrosDeListagem(filtro, pagina, tamanho) });
   }
 
   criar(categoria: CreateCategoria): Observable<Categoria> {

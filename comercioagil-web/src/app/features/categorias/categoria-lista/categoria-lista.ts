@@ -5,6 +5,8 @@ import { Status } from '../../../core/models/api.model';
 import { Categoria, CategoryType, CategoriaFiltro, TIPOS_CATEGORIA } from '../../../core/models/categoria.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
+import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { Aba, Abas } from '../../../shared/components/abas/abas';
 import { Badge, TomBadge } from '../../../shared/components/badge/badge';
 import { BlocoIcone } from '../../../shared/components/bloco-icone/bloco-icone';
@@ -42,6 +44,8 @@ const ESTILO_TIPO: Record<CategoryType, { tom: TomBadge; icone: string }> = {
 export class CategoriaLista {
   private readonly categoriaService = inject(CategoriaService);
   private readonly authService = inject(AuthService);
+  private readonly confirmacao = inject(ConfirmacaoService);
+  private readonly toast = inject(ToastService);
 
   protected readonly ehAdmin = computed(() => this.authService.usuario()?.role === 'ADMIN');
 
@@ -120,5 +124,24 @@ export class CategoriaLista {
     this.formulario.set(null);
     this.categorias.reload();
     this.contagens.reload();
+  }
+
+  protected async excluir(categoria: Categoria): Promise<void> {
+    const excluida = await this.confirmacao.confirmar({
+      titulo: 'Excluir registro?',
+      descricao: `“${categoria.nome}” será removido permanentemente. Esta ação não poderá ser desfeita.`,
+      acao: () => this.categoriaService.excluir(categoria.id),
+    });
+    if (!excluida) {
+      return;
+    }
+    this.toast.mostrar('Registro excluído com sucesso.');
+    this.contagens.reload();
+    const eraOUnicoDaPagina = this.categorias.value()?.content.length === 1;
+    if (eraOUnicoDaPagina && this.pagina() > 0) {
+      this.pagina.update((pagina) => pagina - 1);
+    } else {
+      this.categorias.reload();
+    }
   }
 }

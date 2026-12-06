@@ -72,12 +72,18 @@
   color: var(--text-primary);
   font-size: var(--fs-135);
   font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
 }
 
 .ca-texto-secundario {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--text-muted);
   font-size: var(--fs-12);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .ca-celula-principal {

@@ -502,7 +502,7 @@ Os nomes são das classes do Bootstrap Icons, sem o prefixo `bi-` (ex.: `cart` =
 |---|---|
 | Erro de campo | "Campo obrigatório.", "Informe um e-mail válido.", "Informe um CEP válido.", "As senhas não coincidem." |
 | Erro de formulário | "Adicione ao menos um item à venda.", "Selecione o cliente da venda.", "E-mail ou senha incorretos. Verifique os dados e tente novamente." |
-| Toast (passado) | "Venda VD-1053 registrada com sucesso.", "Produto salvo com sucesso.", "Registro excluído.", "Todos os alertas foram marcados como lidos." |
+| Toast (passado) | "Venda VD-1053 registrada com sucesso.", "Produto salvo com sucesso.", "Registro excluído com sucesso.", "Todos os alertas foram marcados como lidos." |
 | Confirmação | Título: "Excluir registro?". Texto: "“{nome}” será removido permanentemente. Esta ação não poderá ser desfeita." |
 | Vazio | "Nenhum registro encontrado" + "Ajuste os termos da pesquisa ou remova os filtros aplicados para ver mais resultados." · "Nenhum item adicionado" · "Tudo em dia por aqui" · "Nenhuma movimentação registrada nos últimos 30 dias." · "Nenhum registro." |
 | Regra do sistema | "Quando o estoque ficar abaixo do mínimo, o sistema gera um alerta de reposição automaticamente." · "CPF e perfil de acesso só podem ser alterados por outro administrador." |
@@ -515,9 +515,31 @@ Os nomes são das classes do Bootstrap Icons, sem o prefixo `bi-` (ex.: `cart` =
 
 ## 10. Referência de componentes
 
-Esta seção é a **especificação visual** dos componentes: medidas, variações e comportamento. Os nomes de props vieram do protótipo em React e servem como referência para os componentes Angular, que serão criados em `src/app/shared/` à medida que as telas precisarem deles. Quando um componente for implementado, os nomes de entradas (`input()`) devem seguir esta tabela sempre que fizer sentido.
+Esta seção é a **especificação visual** dos componentes: medidas, variações e comportamento. Os nomes de props vieram do protótipo em React e servem como referência para os componentes Angular, criados em `src/app/shared/components/` à medida que as telas precisam deles.
 
-Elementos que o Bootstrap já oferece (botões, campos, checkbox, spinner) usam as classes dele, com o visual ajustado em `src/styles/_bootstrap.scss` ou no SCSS do componente.
+Campos de formulário, checkbox e spinner usam as classes do Bootstrap, com o visual ajustado em `src/styles/_bootstrap.scss` e nas classes globais de `src/styles/_componentes.scss`.
+
+### Componentes Angular já implementados
+
+Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app/shared/components/<pasta>/`, exceto os services, que ficam em `src/app/core/services/`.
+
+| Design system | Angular | Uso |
+|---|---|---|
+| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"` e `formulario` (envia um formulário de fora dele) |
+| IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`) |
+| Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
+| IconTile | `app-bloco-icone` | Bloco cinza de 38px com o `icone` |
+| TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
+| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo |
+| Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
+| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas`, o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
+| Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
+| Modal | `app-modal` | `titulo`, `subtitulo`, `largura` e `(fechar)`. Os botões do rodapé vão com `ngProjectAs="[rodape]"` |
+| Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas |
+| ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
+| Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
+
+Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido) e `.ca-aviso` (aviso de erro).
 
 ### 10.1 core/
 
@@ -642,7 +664,7 @@ Padrão: borda `#ebebf0`, raio 12, `shadow-card`, padding 20/22, gap 16.
 | `badge` | `{label, tone, dot?}` |
 | `stock` | `{value, label, pct, tone}`: valor 600, rótulo do tom e barra de 5px |
 | `strong` | texto 13/600 |
-| `text` | string (até 2 linhas) ou `{text, sub}` |
+| `text` | string (até 2 linhas) ou `{text, sub}`. Palavras longas sem espaço quebram dentro da célula; o texto secundário fica limitado a 2 linhas, com "…" |
 
 Outras props:
 - `rows`, `rowKey`, `onRowClick`, `minWidth` (rolagem horizontal; 820–1140 conforme a tela).
@@ -656,7 +678,8 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **Pagination**
 - Props: `page`, `pages`, `info` ("Exibindo 1–10 de 126"), `onChange`.
 - Layout: "Anterior" (secundário xs) · páginas 34×34 · "Próximo".
-- Elipse "…" acima de 6 páginas. Padding 14/16.
+- Elipse "…" acima de 7 páginas. Padding 14/16.
+- Ao lado do "Exibindo…", o seletor **"Itens por página"** (10 · 20 · 50, o `size` da API, máximo 100). Trocar o tamanho volta para a primeira página.
 
 **ProgressBar**
 - Props: `value` 0–100, `tone`, `color`, `height` (5 listas / 12 nível de estoque), `marker` (traço ink de 2px no % do mínimo).
@@ -716,6 +739,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **FilterMenu**
 - Props: `label`, `icon`, `options`, `value` ('' = sem filtro), `onChange`, `allLabel` ("Todos" ou "Todas").
 - Botão de 42px. Menu na posição top 48, mín. 220, raio 10, padding 6, itens de 36.
+- O menu abre alinhado à **direita** do botão, porque o filtro costuma ficar perto da borda direita da tela. Fecha ao escolher, com Esc ou clicando fora.
 
 **Stepper**
 - Props: `steps` `[{label, sub, state: done|error|todo}]`, `progress` (0–100), `color`.
@@ -732,7 +756,8 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **ConfirmDialog**
 - Props: `title`, `description`, `confirmLabel` ("Excluir"), `cancelLabel` ("Voltar"), `onConfirm`, `onCancel`.
 - 420px, padding 26, gap 14. Círculo de 48 `#fdecec` com `alert-triangle` 23 `#d1343a`.
-- Botões sm alinhados à direita.
+- Botões alinhados à direita: "Voltar" (secundário) e "Excluir" (perigo, com `trash3`).
+- O diálogo executa a exclusão: "Excluir" mostra o spinner enquanto espera a API. Se a API recusar (por exemplo, 409 de registro vinculado), o diálogo **continua aberto** e mostra a mensagem do backend num aviso de erro, acima dos botões. Só fecha quando a exclusão dá certo ou o usuário volta.
 
 **Drawer**
 - Props: `title`, `subtitle`, `badge`, `avatar` ou `icon`, `sections` `[{title, text, items}]`, `footer`, `onClose`.
@@ -835,7 +860,8 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
    - FilterMenus.
    - Botão secundário.
    - Primário à direita.
-4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N").
+4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N" e "Itens por página").
+   - Ordem padrão: **cadastro mais recente primeiro** (`sort=id,desc`, já incluído em `parametrosDeListagem`, em `src/app/core/utils/paginacao.ts`).
 5. Ações de linha:
    - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash3` (`#d1343a`).
    - Excluir abre o ConfirmDialog.
@@ -850,7 +876,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
 | **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
-| **Categorias** | Todas · Produtos · Serviços · Despesas | Situação | Nova categoria | Categoria · Tipo · Itens vinculados · Situação |
+| **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
 | **Usuários** | — | Perfil · Situação | Novo usuário | Usuário · CPF · Perfil de acesso (badge dark/neutral) · Situação · Cadastro |
 
 KPIs por tela:
@@ -982,7 +1008,7 @@ Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar")
 | Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
 
 ### 14.4 Confirmação de exclusão
-Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído.".
+Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído com sucesso.".
 
 ---
 
