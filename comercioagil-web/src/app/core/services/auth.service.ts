@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, of, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { JwtPayload, LoginRequest, LoginResponse } from '../models/auth.model';
 import { TokenStorageService } from './token-storage.service';
@@ -12,6 +12,7 @@ export class AuthService {
   private readonly url = `${environment.apiUrl}/auth`;
 
   private readonly accessToken = signal<string | null>(null);
+  private renovacaoEmAndamento: Observable<string> | null = null;
 
   readonly usuario = computed(() => {
     const token = this.accessToken();
@@ -19,6 +20,10 @@ export class AuthService {
   });
 
   readonly autenticado = computed(() => this.usuario() !== null);
+
+  obterAccessToken(): string | null {
+    return this.accessToken();
+  }
 
   login(credenciais: LoginRequest, lembrar: boolean): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.url}/login`, credenciais).pipe(
@@ -30,16 +35,33 @@ export class AuthService {
   }
 
   restaurarSessao(): Observable<unknown> {
-    const refreshToken = this.tokenStorage.obterRefreshToken();
-    if (!refreshToken) {
+    if (!this.tokenStorage.obterRefreshToken()) {
       return of(null);
     }
-    return this.renovar(refreshToken).pipe(
+    return this.renovarSessao().pipe(
       catchError(() => {
-        this.tokenStorage.limpar();
+        this.encerrarSessaoLocal();
         return of(null);
       }),
     );
+  }
+
+  renovarSessao(): Observable<string> {
+    const refreshToken = this.tokenStorage.obterRefreshToken();
+    if (!refreshToken) {
+      return throwError(() => new Error('Sessão não encontrada'));
+    }
+    this.renovacaoEmAndamento ??= this.renovar(refreshToken).pipe(
+      map((resposta) => resposta.accessToken),
+      finalize(() => (this.renovacaoEmAndamento = null)),
+      shareReplay(1),
+    );
+    return this.renovacaoEmAndamento;
+  }
+
+  encerrarSessaoLocal(): void {
+    this.accessToken.set(null);
+    this.tokenStorage.limpar();
   }
 
   private renovar(refreshToken: string): Observable<LoginResponse> {
