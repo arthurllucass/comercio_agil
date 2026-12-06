@@ -1,0 +1,46 @@
+.compras {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-row);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    &.cancelada .ca-valor {
+      color: var(--text-subtle);
+      text-decoration: line-through;
+    }
+  }
+}
+
+.compra-data {
+  color: var(--text-primary);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+
+.compra-itens {
+  color: var(--text-subtle);
+  font-size: var(--fs-12);
+}
+
+.compra-valores {
+  align-items: flex-end;
+}

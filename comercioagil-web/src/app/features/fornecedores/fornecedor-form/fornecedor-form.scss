@@ -1,9 +1,5 @@
 .titulo-grupo {
   grid-column: 1 / -1;
-
-  &:not(:first-child) {
-    margin-top: var(--space-8);
-  }
 }
 
 .campo-com-acao {

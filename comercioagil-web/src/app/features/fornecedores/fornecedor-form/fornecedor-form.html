@@ -73,76 +73,7 @@
       </app-campo>
     }
 
-    <h3 class="ca-secao-titulo titulo-grupo">Endereço</h3>
-
-    <app-campo
-      rotulo="CEP"
-      [obrigatorio]="true"
-      [erro]="erro('cep')"
-      [dica]="consultandoCep() ? 'Consultando CEP…' : dicaCep()"
-    >
-      <input
-        class="ca-input"
-        formControlName="cep"
-        appMascara="cep"
-        placeholder="00000-000"
-        inputmode="numeric"
-        autocomplete="off"
-      />
-    </app-campo>
-
-    <app-campo rotulo="Número" [obrigatorio]="true" [erro]="erro('numero')">
-      <input
-        class="ca-input"
-        formControlName="numero"
-        placeholder="Ex.: 1250 ou S/N"
-        maxlength="20"
-        autocomplete="off"
-      />
-    </app-campo>
-
-    <app-campo rotulo="Logradouro" [obrigatorio]="true" [largo]="true" [erro]="erro('logradouro')">
-      <input
-        class="ca-input"
-        formControlName="logradouro"
-        placeholder="Ex.: Avenida Anhanguera"
-        maxlength="150"
-        autocomplete="off"
-      />
-    </app-campo>
-
-    <app-campo rotulo="Complemento" [erro]="erro('complemento')">
-      <input
-        class="ca-input"
-        formControlName="complemento"
-        placeholder="Ex.: Quadra 10, Lote 5"
-        maxlength="100"
-        autocomplete="off"
-      />
-    </app-campo>
-
-    <app-campo rotulo="Bairro" [obrigatorio]="true" [erro]="erro('bairro')">
-      <input
-        class="ca-input"
-        formControlName="bairro"
-        placeholder="Ex.: Setor Central"
-        maxlength="100"
-        autocomplete="off"
-      />
-    </app-campo>
-
-    <app-campo rotulo="Cidade" [obrigatorio]="true" [erro]="erro('cidade')">
-      <input class="ca-input" formControlName="cidade" placeholder="Ex.: Goiânia" maxlength="100" autocomplete="off" />
-    </app-campo>
-
-    <app-campo rotulo="UF" [obrigatorio]="true" [erro]="erro('uf')">
-      <select class="form-select ca-input" formControlName="uf">
-        <option value="" disabled>Selecione a UF</option>
-        @for (uf of ufs; track uf) {
-          <option [value]="uf">{{ uf }}</option>
-        }
-      </select>
-    </app-campo>
+    <app-campos-endereco [grupo]="form.controls.endereco" [enviado]="enviado()" [errosServidor]="errosServidor()" />
 
     @if (erroGeral(); as mensagem) {
       <div class="ca-aviso" role="alert">

@@ -539,6 +539,8 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
 | Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
 | Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
+| Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName`. Trilho `--surface-segment`, opção ativa branca. Usado no tipo de pessoa do cliente |
+| Endereço | `app-campos-endereco` | Grupo "Endereço" pronto para formulários: CEP com preenchimento automático, Número, Logradouro, Complemento, Bairro, Cidade e UF. Recebe o `grupo` criado com `grupoEndereco(fb)` e entra direto na grade do formulário. `dadosEndereco(grupo)` devolve os valores prontos para a API. Usado em clientes e fornecedores |
 | Requisitos da senha (§13.11) | `app-requisitos-senha` | Lista ao vivo das regras da RN-20 (8 a 72 caracteres, maiúscula, minúscula, número e caractere especial) e, se `confirmacao` for informada, "Confirmação igual à senha". As regras ficam em `shared/validators/senha.validator.ts` |
 
 Máscaras e documentos (`src/app/shared/`):
@@ -548,7 +550,7 @@ Máscaras e documentos (`src/app/shared/`):
 - `validators/cnpj.validator.ts`: o mesmo para o CNPJ, numérico ou alfanumérico ("CNPJ inválido.").
 - `utils/uf.ts`: lista das 27 UFs, usada no select de UF dos formulários e no filtro de UF.
 
-Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaService` em `src/app/core/services/`):
+Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaService` em `src/app/core/services/`; mensagens e preenchimento do endereço pelo CNPJ em `shared/utils/consulta-externa.ts`):
 - **CEP:** ao completar os 8 dígitos, o formulário consulta o endereço e preenche logradouro, bairro, cidade e UF. A dica do campo muda para "Consultando CEP…" e depois "Endereço preenchido pelo CEP. Confira e informe o número.".
 - **CNPJ:** o botão secundário "Consultar CNPJ" (`search`), ao lado do campo, só fica habilitado com um CNPJ válido e preenche os dados que a API retornar. A dica do campo passa a ser "Dados preenchidos pela consulta do CNPJ. Confira antes de salvar.".
 - Se a consulta não encontrar o documento ou o serviço estiver fora, a dica avisa ("… não encontrado na consulta. Preencha os dados manualmente." ou "Não foi possível consultar o … agora. Preencha os dados manualmente.") e o cadastro continua. Os campos preenchidos continuam editáveis.
@@ -891,7 +893,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 |---|---|---|---|---|
 | **Produtos** | — | Categoria · Disponibilidade · Situação | Adicionar | Produto e identificador · Categoria · Preço · Estoque · Mínimo · Situação · Cadastro |
 | **Serviços** | — | Categoria (opções vindas da API, inclusive as inativas, marcadas "(inativa)") · Situação | Adicionar | Serviço (ícone e nome) · Descrição (até 2 linhas, com "…") · Categoria · Preço (à direita, em negrito) · Situação · Cadastro. Ações: ver detalhes, editar e excluir |
-| **Clientes** | Todos · Pessoa física · Pessoa jurídica | Situação | Adicionar | Nome e contato · Tipo · CPF/CNPJ · Telefone · Cidade · Situação · Cadastro |
+| **Clientes** | Todos · Pessoa física · Pessoa jurídica (com contador, que acompanha a busca e a situação) | Situação; a busca procura por nome, CPF ou CNPJ | Adicionar | Nome e contato (avatar, nome e e-mail ou "Sem e-mail") · CPF / CNPJ (formatado, com o tipo de pessoa abaixo) · Telefone · Cidade / UF · Situação · Cadastro. O tipo fica abaixo do documento, e não numa coluna própria, para sobrar espaço para o nome. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
 | **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
 | **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
@@ -965,10 +967,7 @@ O clique na linha abre:
   - Card "Movimentações recentes": Data · Tipo · Qtd. · Origem/fornecedor · Responsável.
 
 ### 13.9 Formulário de cliente
-- **"Dados cadastrais"** (`id`, info): Tipo de pessoa (segmentado block Física/Jurídica) · Nome / Razão social* · CPF / CNPJ* · Situação · Data de cadastro.
-- **"Contato"** (`address-book`, blue): E-mail · Telefone*.
-- **"Endereço"** (`map-pin`, success): CEP* · Logradouro · Bairro · Cidade · UF (2, maiúsculas).
-- Rodapé: "Cancelar" + "Salvar cliente".
+O formulário do cliente é um modal (§14.1), como o de fornecedores, e não uma página separada.
 
 ### 13.10 Alertas e recomendações
 - Container: borda, raio 14, flex-wrap.
@@ -1005,6 +1004,7 @@ O clique na linha abre:
 | Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* (com máscara) · Perfil de acesso* · E-mail* ⟷ · Senha* e Confirmar senha* com a lista de requisitos (só no cadastro) · Situação e Data de cadastro (só na edição). Na própria conta, Perfil e Situação ficam bloqueados, com a nota "Você não pode alterar o próprio perfil de acesso nem a própria situação." |
 | Redefinir senha (RF-26) | Defina uma nova senha para {nome}. As sessões abertas dele serão encerradas. | Nova senha* · Confirmar senha* · lista de requisitos. Modal de 520px, botão "Redefinir senha" (`key`). Não aparece para o próprio usuário logado, que troca a senha em "Meu perfil" |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
+| Novo/Editar cliente | Dados cadastrais, contato e endereço. | Modal de 680px em três grupos. **Dados cadastrais:** Tipo de pessoa (`app-segmentado`: Pessoa física `person` / Pessoa jurídica `building`) ⟷ · Nome completo ou Razão social* ⟷ · CPF ou CNPJ* (máscara e validador conforme o tipo; na pessoa jurídica ocupa as duas colunas e tem o botão "Consultar CNPJ") · Situação e Data de cadastro (só na edição). Trocar o tipo limpa o documento. **Contato:** E-mail · Telefone*. **Endereço:** `app-campos-endereco`. Botão "Salvar cliente" |
 | Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Modal de 680px em dois grupos com título em overline. **Dados cadastrais:** Razão social* ⟷ · CNPJ* ⟷ (com máscara e o botão "Consultar CNPJ") · E-mail · Telefone* · Situação e Data de cadastro (só na edição). **Endereço:** CEP* (preenchimento automático) · Número* · Logradouro* ⟷ · Complemento · Bairro* · Cidade* · UF* (select). Os campos ficam separados porque a API recebe cada um deles |
 
 Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
@@ -1023,7 +1023,7 @@ Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A ediç�
 ### 14.3 Drawers de detalhe
 | Registro | Cabeçalho | Seções |
 |---|---|---|
-| Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
+| Cliente | Ícone (`person` ou `building`) · tipo de pessoa · situação | Dados cadastrais (CPF ou CNPJ, Data de cadastro) · Contato · Endereço · Últimas compras (as 5 vendas mais recentes: data e hora, quantidade de itens, total e badge Pago `success` / Pendente `warning` / Cancelada `danger`, com o total riscado; "Nenhuma compra registrada." quando não há) |
 | Fornecedor | Ícone `truck` · "Fornecedor" · situação | Dados cadastrais (CNPJ, Data de cadastro) · Contato (Telefone, E-mail ou "Não informado") · Endereço (CEP, Logradouro com número, Complemento se houver, Bairro, Cidade / UF). "Entradas recentes" fica para quando a API filtrar movimentações por fornecedor |
 | Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |

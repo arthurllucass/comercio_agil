@@ -1,0 +1,18 @@
+<div class="segmentado" role="radiogroup" [attr.aria-label]="rotulo()">
+  @for (opcao of opcoes(); track opcao.rotulo) {
+    <button
+      class="opcao"
+      type="button"
+      role="radio"
+      [class.ativa]="opcao.valor === valor()"
+      [attr.aria-checked]="opcao.valor === valor()"
+      [disabled]="desabilitado()"
+      (click)="escolher(opcao.valor)"
+    >
+      @if (opcao.icone) {
+        <i [class]="'bi ' + opcao.icone" aria-hidden="true"></i>
+      }
+      {{ opcao.rotulo }}
+    </button>
+  }
+</div>
