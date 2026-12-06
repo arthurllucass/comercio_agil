@@ -27,6 +27,11 @@ export const routes: Routes = [
           import('./features/categorias/categoria-lista/categoria-lista').then((m) => m.CategoriaLista),
       },
       {
+        path: 'clientes',
+        data: { grupo: 'Comercial', titulo: 'Clientes' },
+        loadComponent: () => import('./features/clientes/cliente-lista/cliente-lista').then((m) => m.ClienteLista),
+      },
+      {
         path: 'servicos',
         data: { grupo: 'Comercial', titulo: 'Serviços' },
         loadComponent: () => import('./features/servicos/servico-lista/servico-lista').then((m) => m.ServicoLista),
