@@ -3,12 +3,12 @@
 Especificação completa de design do **Comércio Ágil**. É um ERP web interno, em pt-BR, de uma microempresa de varejo de informática e acessórios que também presta serviços técnicos. O sistema é administrativo e usado só por administradores e operadores. Não é e-commerce nem site institucional.
 
 > **Fonte de verdade:**
-> - Tokens: `tokens/*.css`, carregados via `styles.css`.
-> - Componentes: `components/`.
-> - Kit de telas: `ui_kits/erp/`.
-> - Mockup original: `uploads/Comércio Ágil UI Mockups/Comercio Agil.dc.html`.
+> - Tokens: `comercioagil-web/src/styles/tokens/`, carregados por `src/styles.scss`.
+> - Bootstrap personalizado: `comercioagil-web/src/styles/_bootstrap.scss`.
+> - Fontes: `comercioagil-web/src/styles/fonts/`. Logos e favicons: `comercioagil-web/public/brand/`.
+> - Ícones: Bootstrap Icons (§8).
 >
-> Este documento descreve esses arquivos. Se houver divergência, valem os arquivos de código.
+> As medidas e regras visuais vieram do protótipo gerado no claude.design (pacote "Comércio Ágil - Design System", com componentes em React). O pacote não faz parte do repositório: ele é a referência de visual, não de código, pastas ou dependências. Se houver divergência entre este documento e o código do projeto, vale o código.
 
 **Sumário**
 1. Princípios
@@ -38,7 +38,7 @@ Especificação completa de design do **Comércio Ágil**. É um ERP web interno
 2. **Estrutura por bordas, não por sombras.** Linhas finas `#ebebf0` organizam a tela; sombra só em camadas flutuantes.
 3. **Uma cor de marca, um acento.** Ink `#17162a` para a marca, violeta `#7a5ce0` para destaque. O resto é branco e cinza frio.
 4. **Dados que se justificam.** Todo alerta traz o fato, o número, a justificativa e uma ação.
-5. **Sem ornamento.** Nada de fotos, ilustrações, emoji ou texturas. Produtos aparecem como ícones Tabler em blocos cinza.
+5. **Sem ornamento.** Nada de fotos, ilustrações, emoji ou texturas. Produtos aparecem como ícones do Bootstrap Icons em blocos cinza.
 6. **Copiar valores exatos.** Os meios-pixels e os valores fora da grade de 4 (7, 11,5, 13,5, 22…) vêm do mockup e não devem ser arredondados.
 
 ---
@@ -58,20 +58,20 @@ Especificação completa de design do **Comércio Ágil**. É um ERP web interno
 | `mono-escuro` | `#17162a` | — | — | `#17162a` | Impressão em uma cor |
 | `mono-branco` | `#fff` | — | — | `#fff` | Impressão em uma cor, fundo escuro |
 
-**Formatos.** Em `assets/logo/svg/` há quatro formatos, cada um nas quatro versões. O texto está em curvas.
+**Formatos.** Em `public/brand/svg/` há quatro formatos, cada um nas quatro versões. O texto está em curvas.
 - `simbolo/`: só o selo.
 - `horizontal/`: selo e nome em linha.
 - `vertical/`: selo acima do nome.
 - `nome/`: só o nome.
 
-Os PNG transparentes ficam em `assets/logo/png/`.
-
-**Favicon e ícones** (`assets/logo/favicon/`): `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. Para usar:
+**Favicon e ícones** (`public/brand/`): `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. Já estão no `src/index.html`:
 ```html
-<link rel="icon" href="assets/logo/favicon/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/logo/favicon/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="assets/logo/favicon/apple-touch-icon.png">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 ```
+
+Nas telas, o logo é usado como imagem: `<img src="brand/svg/horizontal/comercio-agil-horizontal-padrao.svg" alt="Comércio Ágil">`.
 
 **Regras de uso**
 - **Área de proteção:** no mínimo metade da largura do selo.
@@ -165,7 +165,7 @@ Outros valores violeta do mockup:
 | `--border-row` (`--gray-125`) | `#f3f3f6` | Divisória de linha das tabelas simples, seções do drawer |
 | `--track` (`--gray-175`) | `#f0eff4` | Trilho de barras de progresso |
 
-Avulsos do mockup: `#ebeaf0` (trilho do stepper), `#c9c8d3` (borda do checkbox e do passo pendente), `#d6d5de` (switch desligado), `#ececf2` (grade tracejada do gráfico de linha).
+Avulsos do mockup: `#ebeaf0` (trilho do stepper), `#c9c8d3` (borda do passo pendente), `#d6d5de` (switch desligado), `#ececf2` (grade tracejada do gráfico de linha). A borda do checkbox usa `--gray-600` `#6b6a7c` (§10.2).
 
 ### 3.6 Tons semânticos
 Cada tom tem três cores: fundo claro (bg), texto escuro (fg) e ponto saturado (dot).
@@ -229,7 +229,7 @@ A cor segue o índice do registro (`i % 5`). As iniciais são a primeira letra d
 
 ## 4. Tipografia
 
-**Família:** Poppins (`--font-sans: 'Poppins', system-ui, sans-serif`). Auto-hospedada em `assets/fonts/Poppins-{300,400,500,600,700}.woff2`, subconjunto latino, `font-display: swap`. Nenhuma outra família.
+**Família:** Poppins (`--font-sans: 'Poppins', system-ui, sans-serif`). Auto-hospedada em `src/styles/fonts/Poppins-{300,400,500,600,700}.woff2`, subconjunto latino, `font-display: swap`. Nenhuma outra família.
 
 ### 4.1 Tokens
 - **Pesos:** `--fw-light 300` · `--fw-regular 400` · `--fw-medium 500` · `--fw-semibold 600` · `--fw-bold 700`
@@ -422,7 +422,7 @@ Sombras pontuais:
 | Campo preenchido | `#f4f4f6`, borda transparente | — | — | fundo branco + borda `#17162a` |
 | Campo contornado | branco, borda `#e1e0e8` | — | — | borda ink + `ring-focus` |
 | Campo com erro | + `ring-error` | — | — | — |
-| Checkbox | borda `#c9c8d3` | — | ink + check branco 12px | — |
+| Checkbox | borda 2px `#6b6a7c` | — | ink + check branco 12px | borda ink + `ring-focus` |
 | Switch | `#d6d5de` | — | `#7a5ce0`, botão em x=16 | — |
 | Card de alerta | borda `#ebebf0` | — | não lido: borda `#ddd5f7` + brilho violeta + ponto 8px | — |
 | Categoria de alerta | transparente | — | `#f5f5f8`, borda direita 3px ink, círculo ink | — |
@@ -436,8 +436,10 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 
 ## 8. Iconografia
 
-- **Sistema:** Tabler Icons webfont **v3.19.0** via jsDelivr (`tokens/icons.css`). Uso: `<i class="ti ti-package"></i>`. Só estilo outline.
+- **Sistema:** Bootstrap Icons **1.13** (pacote npm `bootstrap-icons`, importado em `src/styles.scss`). Uso: `<i class="bi bi-box-seam"></i>`. O ícone é um caractere de fonte: herda `color` e `font-size` do elemento pai.
+- **Só a versão de contorno:** nunca usar as variantes `-fill`, para manter o traço fino do design system.
 - **Proibido:** emoji, ícones PNG, SVGs desenhados à mão, outra biblioteca.
+- O protótipo do claude.design usava Tabler Icons. Os nomes abaixo já estão traduzidos para o Bootstrap Icons. Para ícones novos, pesquisar em `icons.getbootstrap.com`.
 
 | Tamanho | Uso |
 |---|---|
@@ -451,13 +453,16 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 | 64–72 | Área de "imagem" do produto nos painéis ink |
 
 ### Vocabulário fixo
-- **Módulos:** dashboard `layout-dashboard` · vendas `shopping-cart` · clientes `users` · produtos `package` · serviços `tool` · estoque `building-warehouse` · movimentações `arrows-exchange` · fornecedores `truck` · despesas `receipt-2` · relatórios `chart-bar` · alertas `sparkles` · categorias `tags` · usuários `user-shield` · perfil `user-circle` · sair `logout`
-- **Produtos:** `device-laptop`, `mouse`, `keyboard`, `device-desktop`, `device-sd-card`, `camera`, `router`, `cpu`, `headset`, `cable`, `device-desktop-cog` (formatação)
-- **Ações:** `plus`, `pencil`, `trash`, `eye`, `check`, `checks`, `x`, `arrow-left/right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `file-export`, `cash` (marcar como pago), `circle-x` (cancelar venda), `key`, `square-rounded-plus` (entrada rápida)
-- **Filtros:** `filter`, `category`, `tags`, `stack-2`, `toggle-left/right`, `map-pin`, `calendar`, `user`, `shield`
-- **KPIs:** `currency-real`, `receipt-2`, `shopping-cart`, `clock-dollar`, `stack-2`, `alert-triangle`, `package-off`, `trophy`, `chart-pie`, `arrows-diff`, `calendar-stats`
-- **Alertas:** `package-off` (estoque), `truck-loading` (reposição), `trending-up` (despesas), `calendar-due` (vencida), `chart-arrows-vertical` (tendências), `chart-pie` (ABC), `bulb` (oportunidade)
-- **Formulários:** `id`, `address-book`, `map-pin`, `lock` (campo bloqueado), `calendar`, `info-circle`, `alert-circle`, `eye` / `eye-off`, `shield-check`
+Os nomes são das classes do Bootstrap Icons, sem o prefixo `bi-` (ex.: `cart` = `<i class="bi bi-cart"></i>`).
+
+- **Módulos:** dashboard `grid-1x2` · vendas `cart` · clientes `people` · produtos `box-seam` · serviços `tools` · estoque `building` · movimentações `arrow-left-right` · fornecedores `truck` · despesas `receipt` · relatórios `bar-chart` · alertas `stars` · categorias `tags` · usuários `person-gear` · perfil `person-circle` · sair `box-arrow-right`
+- **Produtos:** `laptop`, `mouse`, `keyboard`, `pc-display`, `sd-card`, `camera`, `router`, `cpu`, `headset`, `usb-plug`, `gear-wide-connected` (formatação)
+- **Ações:** `plus-lg`, `pencil`, `trash`, `eye`, `check-lg`, `check-all`, `x-lg`, `arrow-left` / `arrow-right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `box-arrow-up` (exportar), `cash` (marcar como pago), `x-circle` (cancelar venda), `key`, `plus-square` (entrada rápida)
+- **Navegação e busca:** `search`, `bell` (sino da topbar), `chevron-left` / `chevron-right`
+- **Filtros:** `funnel`, `grid` (categoria), `tags`, `stack`, `toggle-off` / `toggle-on`, `geo-alt`, `calendar`, `person`, `shield`
+- **KPIs:** `cash-coin` (faturamento), `receipt`, `cart`, `clock-history` (a receber), `stack`, `exclamation-triangle`, `slash-circle` (sem estoque), `trophy`, `pie-chart`, `arrow-down-up`, `calendar3`, `graph-up-arrow` / `graph-down-arrow` (delta)
+- **Alertas:** `slash-circle` (estoque), `box-arrow-in-down` (reposição), `graph-up-arrow` (despesas), `calendar-x` (vencida), `bar-chart-line` (tendências), `pie-chart` (ABC), `lightbulb` (oportunidade)
+- **Formulários:** `person-vcard` (dados cadastrais), `telephone` (contato), `geo-alt` (endereço), `lock` (campo bloqueado), `calendar`, `info-circle`, `exclamation-circle`, `eye` / `eye-slash`, `shield-check`
 
 ---
 
@@ -510,15 +515,9 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 
 ## 10. Referência de componentes
 
-Namespace do bundle: `window.ComRcioGilDesignSystem_50ae98`.
+Esta seção é a **especificação visual** dos componentes: medidas, variações e comportamento. Os nomes de props vieram do protótipo em React e servem como referência para os componentes Angular, que serão criados em `src/app/shared/` à medida que as telas precisarem deles. Quando um componente for implementado, os nomes de entradas (`input()`) devem seguir esta tabela sempre que fizer sentido.
 
-```html
-<link rel="stylesheet" href="styles.css">
-<script src="_ds_bundle.js"></script>
-<script type="text/babel">const { Button, Card } = window.ComRcioGilDesignSystem_50ae98;</script>
-```
-
-Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta tem um card `*.card.html`.
+Elementos que o Bootstrap já oferece (botões, campos, checkbox, spinner) usam as classes dele, com o visual ajustado em `src/styles/_bootstrap.scss` ou no SCSS do componente.
 
 ### 10.1 core/
 
@@ -527,7 +526,7 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 |---|---|---|
 | `variant` | `primary`, `secondary`, `ghost`, `link`, `danger`, `danger-outline`, `inverse`, `inverse-outline` | `primary` |
 | `size` | `lg` 46/20px pad/9r/14px · `md` 42/18/8r/13,5 · `sm` 40/16/13 · `xs` 36/14/12,5 · `xxs` 34/12/12,5 | `md` |
-| `icon` / `iconRight` | classe Tabler | — |
+| `icon` / `iconRight` | classe do Bootstrap Icons (`bi-...`) | — |
 | `loading` | bool (spinner) | false |
 | `block` | bool (100%) | false |
 
@@ -537,7 +536,7 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 **IconButton**
 | Prop | Valores | Padrão |
 |---|---|---|
-| `icon` | classe Tabler | obrigatório |
+| `icon` | classe do Bootstrap Icons (`bi-...`) | obrigatório |
 | `title` | texto pt-BR (vira tooltip e aria-label) | obrigatório |
 | `size` | `sm` 32 / 7r / ícone 17 · `md` 34 / 8r / 19 · `lg` 38 / 9r / 21 | `sm` |
 | `variant` | `ghost`, `outline`, `danger`, `on-dark` | `ghost` |
@@ -600,10 +599,10 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 
 **StaticField**
 - Valor somente leitura, 40px `#f4f4f6`, texto `#6b6a7c`.
-- `icon`: `ti-calendar` para datas, `ti-lock` para bloqueado.
+- `icon`: `bi-calendar` para datas, `bi-lock` para bloqueado.
 - `tone`: status calculado (fundo do tom, ponto 7px, 12,5/500, centralizado).
 
-**Checkbox**: 17px, raio 4, borda 1,5 `#c9c8d3`. Marcado = ink com check 12. Label 12,5 `#3b3a4a`.
+**Checkbox**: `form-check-input` do Bootstrap, no tamanho padrão dele. Raio 4 (`--radius-xs`), borda 2px `#6b6a7c` (`--gray-600`), mais forte que a do protótipo para dar contraste sobre o fundo branco. Marcado = fundo e borda ink com check branco. Foco = borda ink + `ring-focus`. Label 12,5 `#3b3a4a`. É o padrão de todos os checkboxes do sistema.
 
 **Switch**: 34×20, raio 10, botão 16. Ligado = `#7a5ce0`. Transição .2s.
 
@@ -664,7 +663,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 - Trilho `#f0eff4`.
 
 **EmptyState**
-- Props: `icon` (`ti-search-off`), `tone`, `title`, `description` (máx. 360px), `action`.
+- Props: `icon` (`bi-search`), `tone`, `title`, `description` (máx. 360px), `action`.
 - Padrão: padding 56/24, bloco 56 / 16r / ícone 26, título 15/600.
 - `compact`: padding 44/24, bloco 52 / 14r / ícone 24, título 14.
 
@@ -763,7 +762,9 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 
 ---
 
-## 11. Classes utilitárias (`components/components.css`)
+## 11. Classes utilitárias (`ca-*`)
+
+Classes do protótipo para estados de hover, foco e carregamento. **Ainda não existem no projeto:** serão criadas em `src/styles/` quando os componentes que as usam forem implementados, ou substituídas pelas classes equivalentes do Bootstrap.
 
 | Classe | Função |
 |---|---|
@@ -777,7 +778,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 | `.ca-skel` | Shimmer |
 | `.ca-spinner` | Spinner branco 16px |
 
-Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antialiasing, placeholder `#a3a2b3`, links violeta (hover ink + sublinhado).
+A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `#a3a2b3`, links violeta com hover ink e sublinhado) vem do reboot do Bootstrap, configurado pelas variáveis de `src/styles/_bootstrap.scss`.
 
 ---
 
@@ -814,12 +815,13 @@ Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antial
   - Título "Entre em sua conta" (24/600).
   - Subtítulo "Seja bem-vindo(a). Informe seus dados de acesso." (13,5 muted).
   - E-mail e Senha (outline 44, senha com olho).
-  - Checkbox "Lembrar login" + link "Esqueceu a senha?" (12,5/600 ink).
-  - Botão lg block "Entrar" ("Entrando…" + spinner).
-- Erro de credencial: Notice danger.
+  - Checkbox "Lembrar login". Marcado, a sessão continua ao fechar e reabrir o navegador. Desmarcado (padrão), a sessão termina ao fechar o navegador.
+  - Botão lg block "Entrar" ("Entrando…" + spinner, botão desabilitado durante a requisição).
+- **Sem "Esqueceu a senha?":** não existe recuperação de senha pelo próprio usuário. Quem redefine a senha é o administrador (RF-26).
+- Erro da API: Notice danger acima do botão, com a mensagem devolvida pelo backend ("E-mail ou senha inválidos", "Usuário inativo"). Servidor indisponível: "Não foi possível conectar ao servidor. Tente novamente em instantes.".
 
 ### 13.2 Dashboard
-1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `ti-calendar` (40px, borda `#dedde6`).
+1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `bi-calendar` (40px, borda `#dedde6`).
 2. KPIs: Faturamento (info) · Despesas (rose, delta danger quando sobe) · Vendas realizadas (blue) · A receber (warning).
 3. "Evolução do faturamento" (LineChart, com "Total no período" 18/600 no slot do cabeçalho) + "Recebimentos" (Donut, legenda recebido/pendente, botão secundário "Ver vendas com pagamento pendente").
 4. "Receitas x despesas" (BarChart, 6 meses, linha "Resultado de novembro" em verde) + "Produtos mais vendidos" (RankList top 5, link "Ver relatório").
@@ -829,7 +831,7 @@ Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antial
 1. TabBar, opcional.
 2. KPIs, opcional (Estoque, Despesas, Relatórios).
 3. Barra de ferramentas, nesta ordem:
-   - Busca (`flex: 1 1 280px`, `ti-search`).
+   - Busca (`flex: 1 1 280px`, `bi-search`).
    - FilterMenus.
    - Botão secundário.
    - Primário à direita.
@@ -986,7 +988,7 @@ Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com 
 
 ## 15. Validação e mensagens
 
-- **Quando valida:** ao enviar o formulário (não a cada tecla). Ao editar o campo, o erro dele some.
+- **Quando valida:** a tela abre sem erros. Os erros aparecem na primeira tentativa de envio e, a partir daí, acompanham a digitação: o erro de um campo some assim que o valor fica válido e muda de mensagem se o problema mudar (ex.: de "Informe seu e-mail." para "Informe um e-mail válido.").
 - **Erro de campo:** `ring-error` em volta do controle + mensagem 12px `#c42f37` abaixo. A mensagem padrão é "Campo obrigatório.".
 - **Erro de formulário ou regra:** `Notice tone="danger"` acima das ações ("danger-on-dark" em painel ink).
 - **Login:** e-mail com formato válido e senha preenchida. Credencial inválida → Notice danger.
@@ -1024,24 +1026,18 @@ Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com 
 
 ## 18. Arquivos
 
+Arquivos do design system no projeto (`comercioagil-web/`):
+
 ```
-styles.css                 ponto de entrada (só @import)
-tokens/                    fonts · icons · colors · typography · spacing · radii · shadows · motion · base
-components/components.css  classes ca-* (§11)
-components/core/           Button · IconButton · Badge · CountBadge · Avatar · IconTile · Logo/Seal
-components/forms/          Field · Input · Select · Textarea · StaticField · Checkbox · Switch · SegmentedControl · QuantityStepper
-components/data/           Card · KpiCard · DataTable · Pagination · ProgressBar · EmptyState · Skeleton · InfoList
-components/charts/         LineChart · BarChart/ChartLegend · Donut · RankList
-components/navigation/     Sidebar · Topbar · TabBar · FilterMenu · Stepper
-components/feedback/       Modal · ConfirmDialog · Drawer · Toast · Notice · AlertCard
-guidelines/                cards de fundamentos (Colors · Type · Spacing · Brand)
-assets/fonts/              Poppins 300–700 (woff2)
-assets/logo/               svg/ · png/ · favicon/ (selo "á")
-ui_kits/erp/               protótipo clicável: login · dashboard · listas · nova venda · alertas
-readme.md                  guia em inglês
-SKILL.md                   entrada para agentes
-thumbnail.html             miniatura do projeto
+src/styles.scss                    ponto de entrada: tokens, Bootstrap e Bootstrap Icons (só @use)
+src/styles/tokens/                 _fonts · _colors · _typography · _spacing · _radii · _shadows · _motion (_index junta todos)
+src/styles/_bootstrap.scss         variáveis do Bootstrap com os valores do design system + import do Bootstrap
+src/styles/fonts/                  Poppins 300–700 (woff2)
+public/brand/                      favicons e logos SVG (simbolo · horizontal · vertical · nome, nas quatro versões)
+src/app/shared/                    componentes reutilizáveis do §10, criados conforme as telas precisarem
 ```
 
-**Telas do mockup que não estão no kit** (documentadas no §13–14): detalhe da venda, formulários de produto e cliente, detalhe do produto, serviços, movimentações, fornecedores, despesas, relatórios, categorias, usuários, perfil e os modais de cadastro e de movimentação.
+Cada tela tem o próprio `.scss`, com estilo isolado, e usa os tokens com `var(--...)`.
+
+O protótipo original (pacote "Comércio Ágil - Design System" do claude.design, com os componentes React, o kit clicável e o mockup completo) fica fora do repositório e serve apenas como referência visual. As telas descritas no §13–14 que ainda não foram implementadas seguem as medidas deste documento.
 
