@@ -13,6 +13,7 @@ import br.com.comercioagil.api.model.entity.Produto;
 import br.com.comercioagil.api.model.enums.CategoryType;
 import br.com.comercioagil.api.model.enums.Status;
 import br.com.comercioagil.api.repository.CategoriaRepository;
+import br.com.comercioagil.api.repository.MovimentacaoEstoqueRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
 import br.com.comercioagil.api.specification.ProdutoSpecification;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,12 +27,17 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final MovimentacaoEstoqueRepository movimentacaoEstoqueRepository;
     private final ProdutoMapper produtoMapper;
 
     public ProdutoService(
-            ProdutoRepository produtoRepository, CategoriaRepository categoriaRepository, ProdutoMapper produtoMapper) {
+            ProdutoRepository produtoRepository,
+            CategoriaRepository categoriaRepository,
+            MovimentacaoEstoqueRepository movimentacaoEstoqueRepository,
+            ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
         this.produtoMapper = produtoMapper;
     }
 
@@ -65,6 +71,12 @@ public class ProdutoService {
     @Transactional
     public ProdutoResponseDTO update(Long id, UpdateProdutoDTO dto) {
         Produto produto = findEntityById(id);
+
+        if (!produto.getQuantidadeEstoque().equals(dto.quantidadeEstoque())
+                && movimentacaoEstoqueRepository.existsByProdutoId(id)) {
+            throw new BusinessException(
+                    "O produto já possui movimentações. Altere a quantidade em estoque por uma movimentação");
+        }
 
         if (!produto.getCategoria().getId().equals(dto.categoriaId())) {
             Categoria novaCategoria = findCategoriaValida(dto.categoriaId());
