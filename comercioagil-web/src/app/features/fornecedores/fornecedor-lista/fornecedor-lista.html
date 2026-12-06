@@ -1,0 +1,56 @@
+<div class="ca-barra">
+  <app-campo-busca
+    placeholder="Procure por razão social ou CNPJ…"
+    rotulo="Buscar fornecedores"
+    (buscar)="busca.set($event)"
+  />
+  <app-filtro rotulo="UF" icone="bi-geo-alt" rotuloTodos="Todas" [opcoes]="opcoesUf" [(valor)]="uf" />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Adicionar</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="fornecedores"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="fornecedores" let-fornecedor>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone icone="bi-truck" />
+        <span class="ca-texto-principal">{{ fornecedor.razaoSocial }}</span>
+      </div>
+    </td>
+    <td class="text-nowrap">{{ fornecedor.cnpj | documento: 'cnpj' }}</td>
+    <td class="text-nowrap">{{ fornecedor.telefone | documento: 'telefone' }}</td>
+    <td>{{ fornecedor.cidade }} / {{ fornecedor.uf }}</td>
+    <td class="text-center">
+      @if (fornecedor.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="text-center">{{ fornecedor.dataCriacao | date: 'dd/MM/yyyy' }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(fornecedor)" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(fornecedor)" />
+        @if (ehAdmin()) {
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(fornecedor)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as fornecedor) {
+  <app-fornecedor-detalhe [fornecedor]="fornecedor" (fechar)="detalhe.set(null)" (editar)="editar($event)" />
+}
+
+@if (formulario(); as aberto) {
+  <app-fornecedor-form [fornecedor]="aberto.fornecedor" (fechar)="formulario.set(null)" (salvo)="aoSalvar()" />
+}

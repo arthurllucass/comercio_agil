@@ -530,7 +530,7 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
 | IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
 | TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
-| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo |
+| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo. Listas longas rolam dentro do menu (até 320px de altura) |
 | Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
 | DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas` (com `largura`, `centralizada` ou `direita`), o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
 | Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
@@ -545,6 +545,13 @@ Máscaras e documentos (`src/app/shared/`):
 - `directives/mascara.directive.ts`: `<input appMascara="cpf">` (também `cnpj`, `cep` e `telefone`) mostra o valor formatado e entrega ao formulário só os caracteres, sem pontuação, como a API espera. O CNPJ aceita o formato alfanumérico.
 - `pipes/documento.pipe.ts`: `{{ cpf | documento: 'cpf' }}` formata na tela.
 - `validators/cpf.validator.ts`: confere os dígitos verificadores do CPF no próprio front ("CPF inválido."), sem chamar a API. A validação do backend continua valendo.
+- `validators/cnpj.validator.ts`: o mesmo para o CNPJ, numérico ou alfanumérico ("CNPJ inválido.").
+- `utils/uf.ts`: lista das 27 UFs, usada no select de UF dos formulários e no filtro de UF.
+
+Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaService` em `src/app/core/services/`):
+- **CEP:** ao completar os 8 dígitos, o formulário consulta o endereço e preenche logradouro, bairro, cidade e UF. A dica do campo muda para "Consultando CEP…" e depois "Endereço preenchido pelo CEP. Confira e informe o número.".
+- **CNPJ:** o botão secundário "Consultar CNPJ" (`search`), ao lado do campo, só fica habilitado com um CNPJ válido e preenche os dados que a API retornar. A dica do campo passa a ser "Dados preenchidos pela consulta do CNPJ. Confira antes de salvar.".
+- Se a consulta não encontrar o documento ou o serviço estiver fora, a dica avisa ("… não encontrado na consulta. Preencha os dados manualmente." ou "Não foi possível consultar o … agora. Preencha os dados manualmente.") e o cadastro continua. Os campos preenchidos continuam editáveis.
 
 Telas só do ADMIN usam o `perfilGuard('ADMIN')` (`src/app/core/guards/perfil.guard.ts`) na rota: além de sumir do menu, a tela não abre pelo endereço para o OPERADOR.
 | ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
@@ -888,7 +895,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
 | **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
 | **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
-| **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
+| **Fornecedores** | (abas de Estoque, quando Visão geral e Movimentações existirem) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
 | **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
 | **Usuários** (só ADMIN) | — | Perfil · Situação; a busca procura por nome, CPF ou e-mail | Novo usuário | Usuário (avatar, nome e e-mail) · CPF (formatado) · Perfil de acesso (badge dark/neutral) · Situação · Cadastro. Ações: editar, redefinir senha (`key`) e excluir. Na linha do próprio usuário logado aparece "(você)" e só a ação de editar |
@@ -998,7 +1005,7 @@ O clique na linha abre:
 | Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* (com máscara) · Perfil de acesso* · E-mail* ⟷ · Senha* e Confirmar senha* com a lista de requisitos (só no cadastro) · Situação e Data de cadastro (só na edição). Na própria conta, Perfil e Situação ficam bloqueados, com a nota "Você não pode alterar o próprio perfil de acesso nem a própria situação." |
 | Redefinir senha (RF-26) | Defina uma nova senha para {nome}. As sessões abertas dele serão encerradas. | Nova senha* · Confirmar senha* · lista de requisitos. Modal de 520px, botão "Redefinir senha" (`key`). Não aparece para o próprio usuário logado, que troca a senha em "Meu perfil" |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
-| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
+| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Modal de 680px em dois grupos com título em overline. **Dados cadastrais:** Razão social* ⟷ · CNPJ* ⟷ (com máscara e o botão "Consultar CNPJ") · E-mail · Telefone* · Situação e Data de cadastro (só na edição). **Endereço:** CEP* (preenchimento automático) · Número* · Logradouro* ⟷ · Complemento · Bairro* · Cidade* · UF* (select). Os campos ficam separados porque a API recebe cada um deles |
 
 Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
 
@@ -1017,7 +1024,7 @@ Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A ediç�
 | Registro | Cabeçalho | Seções |
 |---|---|---|
 | Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
-| Fornecedor | Avatar · "Fornecedor" · situação | Dados cadastrais · Contato · Endereço · Entradas recentes |
+| Fornecedor | Ícone `truck` · "Fornecedor" · situação | Dados cadastrais (CNPJ, Data de cadastro) · Contato (Telefone, E-mail ou "Não informado") · Endereço (CEP, Logradouro com número, Complemento se houver, Bairro, Cidade / UF). "Entradas recentes" fica para quando a API filtrar movimentações por fornecedor |
 | Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
 | Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |

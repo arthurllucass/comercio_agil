@@ -211,6 +211,7 @@ textarea.ca-input {
   }
 
   dt {
+    flex-shrink: 0;
     color: var(--text-muted);
     font-size: var(--fs-13);
     font-weight: var(--fw-regular);
@@ -222,6 +223,7 @@ textarea.ca-input {
     font-size: var(--fs-13);
     font-weight: var(--fw-medium);
     text-align: right;
+    overflow-wrap: anywhere;
   }
 }
 

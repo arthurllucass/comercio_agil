@@ -32,6 +32,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/servicos/servico-lista/servico-lista').then((m) => m.ServicoLista),
       },
       {
+        path: 'estoque/fornecedores',
+        data: { grupo: 'Estoque', titulo: 'Fornecedores' },
+        loadComponent: () =>
+          import('./features/fornecedores/fornecedor-lista/fornecedor-lista').then((m) => m.FornecedorLista),
+      },
+      {
         path: 'usuarios',
         canMatch: [perfilGuard('ADMIN')],
         data: { grupo: 'Administração', titulo: 'Usuários' },
