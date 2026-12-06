@@ -14,6 +14,10 @@ export class TokenStorageService {
     return localStorage.getItem(CHAVE_REFRESH_TOKEN) ?? sessionStorage.getItem(CHAVE_REFRESH_TOKEN);
   }
 
+  lembrado(): boolean {
+    return localStorage.getItem(CHAVE_REFRESH_TOKEN) !== null;
+  }
+
   limpar(): void {
     localStorage.removeItem(CHAVE_REFRESH_TOKEN);
     sessionStorage.removeItem(CHAVE_REFRESH_TOKEN);
