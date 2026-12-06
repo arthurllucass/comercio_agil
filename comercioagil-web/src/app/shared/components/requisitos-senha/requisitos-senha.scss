@@ -1,0 +1,24 @@
+.requisitos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-subtle);
+  font-size: var(--fs-12);
+
+  &.atendido {
+    color: var(--success-fg);
+  }
+}

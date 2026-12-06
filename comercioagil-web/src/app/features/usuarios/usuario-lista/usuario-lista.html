@@ -1,0 +1,61 @@
+<div class="ca-barra">
+  <app-campo-busca placeholder="Procure por nome, CPF ou e-mail…" rotulo="Buscar usuários" (buscar)="busca.set($event)" />
+  <app-filtro rotulo="Perfil" icone="bi-shield" [opcoes]="opcoesPerfil" [(valor)]="role" />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Novo usuário</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="usuarios"
+  [larguraMinima]="880"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="usuarios" let-usuario>
+    <td>
+      <div class="ca-celula-principal">
+        <app-avatar [nome]="usuario.nome" [indice]="usuario.id" />
+        <div>
+          <span class="ca-texto-principal">
+            {{ usuario.nome }}
+            @if (usuario.id === idLogado()) {
+              <span class="voce">(você)</span>
+            }
+          </span>
+          <span class="ca-texto-secundario">{{ usuario.email }}</span>
+        </div>
+      </div>
+    </td>
+    <td>{{ usuario.cpf | documento: 'cpf' }}</td>
+    <td class="text-center">
+      <app-badge [tom]="usuario.role === 'ADMIN' ? 'dark' : 'neutral'">{{ nomesPerfil[usuario.role] }}</app-badge>
+    </td>
+    <td class="text-center">
+      @if (usuario.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="text-center">{{ usuario.dataCriacao | date: 'dd/MM/yyyy' }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(usuario)" />
+        @if (usuario.id !== idLogado()) {
+          <app-botao-icone icone="bi-key" titulo="Redefinir senha" (click)="redefinindo.set(usuario)" />
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(usuario)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (formulario(); as aberto) {
+  <app-usuario-form [usuario]="aberto.usuario" (fechar)="formulario.set(null)" (salvo)="aoSalvar()" />
+}
+
+@if (redefinindo(); as usuario) {
+  <app-usuario-senha [usuario]="usuario" (fechar)="redefinindo.set(null)" (concluido)="redefinindo.set(null)" />
+}

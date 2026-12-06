@@ -2,14 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { NOMES_PERFIL } from '../../models/auth.model';
 import { AuthService } from '../../services/auth.service';
 
 interface DadosRota {
   grupo?: string;
   titulo?: string;
 }
-
-const NOMES_PERFIL = { ADMIN: 'Administrador', OPERADOR: 'Operador' };
 
 @Component({
   imports: [],

@@ -1,0 +1,14 @@
+:host {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-full);
+  font-weight: var(--fw-semibold);
+}
+
+@for $indice from 1 through 5 {
+  :host(.cor-#{$indice}) {
+    background: var(--avatar-#{$indice}-bg);
+    color: var(--avatar-#{$indice}-fg);
+  }
+}
