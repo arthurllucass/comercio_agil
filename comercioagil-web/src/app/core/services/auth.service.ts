@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { JwtPayload, LoginRequest, LoginResponse } from '../models/auth.model';
 import { TokenStorageService } from './token-storage.service';
@@ -59,9 +59,26 @@ export class AuthService {
     return this.renovacaoEmAndamento;
   }
 
+  logout(): Observable<unknown> {
+    const sessaoValida: Observable<unknown> = this.tokenExpirado() ? this.renovarSessao() : of(null);
+    return sessaoValida.pipe(
+      switchMap(() => {
+        const refreshToken = this.tokenStorage.obterRefreshToken();
+        return refreshToken ? this.http.post(`${this.url}/logout`, { refreshToken }) : of(null);
+      }),
+      catchError(() => of(null)),
+      tap(() => this.encerrarSessaoLocal()),
+    );
+  }
+
   encerrarSessaoLocal(): void {
     this.accessToken.set(null);
     this.tokenStorage.limpar();
+  }
+
+  private tokenExpirado(): boolean {
+    const usuario = this.usuario();
+    return !usuario || usuario.exp * 1000 <= Date.now();
   }
 
   private renovar(refreshToken: string): Observable<LoginResponse> {
