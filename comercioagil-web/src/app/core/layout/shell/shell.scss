@@ -1,0 +1,10 @@
+.shell {
+  display: flex;
+  height: 100vh;
+}
+
+.shell-conteudo {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--page-pad-top) var(--page-pad-x) var(--page-pad-bottom);
+}
