@@ -1,0 +1,14 @@
+<label class="campo">
+  <span class="rotulo">
+    {{ rotulo() }}
+    @if (obrigatorio()) {
+      <span class="asterisco" aria-hidden="true">*</span>
+    }
+  </span>
+  <ng-content />
+  @if (erro()) {
+    <span class="erro">{{ erro() }}</span>
+  } @else if (dica()) {
+    <span class="dica">{{ dica() }}</span>
+  }
+</label>

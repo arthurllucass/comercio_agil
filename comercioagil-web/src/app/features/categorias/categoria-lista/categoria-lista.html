@@ -7,6 +7,7 @@
     (buscar)="nome.set($event)"
   />
   <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Nova categoria</app-botao>
 </div>
 
 <app-tabela
@@ -41,7 +42,7 @@
     </td>
     <td class="ca-acoes">
       <div>
-        <app-botao-icone icone="bi-pencil" titulo="Editar" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(categoria)" />
         @if (ehAdmin()) {
           <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" />
         }
@@ -49,3 +50,7 @@
     </td>
   </ng-template>
 </app-tabela>
+
+@if (formulario(); as formulario) {
+  <app-categoria-form [categoria]="formulario.categoria" (fechar)="fecharFormulario()" (salvo)="aoSalvar()" />
+}

@@ -2,17 +2,19 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin, map } from 'rxjs';
 import { Status } from '../../../core/models/api.model';
-import { CategoryType, CategoriaFiltro, TIPOS_CATEGORIA } from '../../../core/models/categoria.model';
+import { Categoria, CategoryType, CategoriaFiltro, TIPOS_CATEGORIA } from '../../../core/models/categoria.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
 import { Aba, Abas } from '../../../shared/components/abas/abas';
 import { Badge, TomBadge } from '../../../shared/components/badge/badge';
 import { BlocoIcone } from '../../../shared/components/bloco-icone/bloco-icone';
+import { Botao } from '../../../shared/components/botao/botao';
 import { BotaoIcone } from '../../../shared/components/botao-icone/botao-icone';
 import { CampoBusca } from '../../../shared/components/campo-busca/campo-busca';
 import { FiltroSituacao } from '../../../shared/components/filtro-situacao/filtro-situacao';
 import { LinhaTabela } from '../../../shared/components/tabela/linha-tabela';
 import { ColunaTabela, Tabela } from '../../../shared/components/tabela/tabela';
+import { CategoriaForm } from '../categoria-form/categoria-form';
 
 const ESTILO_TIPO: Record<CategoryType, { tom: TomBadge; icone: string }> = {
   PRODUTO: { tom: 'info', icone: 'bi-box-seam' },
@@ -21,7 +23,18 @@ const ESTILO_TIPO: Record<CategoryType, { tom: TomBadge; icone: string }> = {
 };
 
 @Component({
-  imports: [Abas, Badge, BlocoIcone, BotaoIcone, CampoBusca, FiltroSituacao, LinhaTabela, Tabela],
+  imports: [
+    Abas,
+    Badge,
+    BlocoIcone,
+    Botao,
+    BotaoIcone,
+    CampoBusca,
+    CategoriaForm,
+    FiltroSituacao,
+    LinhaTabela,
+    Tabela,
+  ],
   selector: 'app-categoria-lista',
   styleUrl: './categoria-lista.scss',
   templateUrl: './categoria-lista.html',
@@ -88,4 +101,24 @@ export class CategoriaLista {
       { rotulo: 'Despesas', valor: 'DESPESA', icone: 'bi-receipt', contagem: contagem?.despesas },
     ];
   });
+
+  protected readonly formulario = signal<{ categoria: Categoria | null } | null>(null);
+
+  protected novo(): void {
+    this.formulario.set({ categoria: null });
+  }
+
+  protected editar(categoria: Categoria): void {
+    this.formulario.set({ categoria });
+  }
+
+  protected fecharFormulario(): void {
+    this.formulario.set(null);
+  }
+
+  protected aoSalvar(): void {
+    this.formulario.set(null);
+    this.categorias.reload();
+    this.contagens.reload();
+  }
 }
