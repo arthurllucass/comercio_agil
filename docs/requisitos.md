@@ -435,7 +435,6 @@ Resultados obtidos e evidências devem ser registrados em `testes.md` após exec
 
 ### 8.2 Pontos adicionais
 
-- Verificação pendente da RN-21: o módulo de movimentações de estoque ainda não existe, então a edição do produto ainda não confere se há movimentações. Quem implementar o módulo deve acrescentar a verificação no `ProdutoService.update` e retirar este item.
 - Resolver conflito entre permissões antigas do operador e RN-14; definir matriz final e tela inicial.
 - Sincronizar RF-24 proposto, histórias e critérios de OpenCNPJ com a documentação acadêmica.
 - Revisar CA-10.1: estoque atual não representa automaticamente um saldo histórico filtrado por período.

@@ -1,0 +1,21 @@
+<div class="fundo" (click)="fechar.emit()"></div>
+
+<div class="janela" role="dialog" aria-modal="true" [attr.aria-label]="titulo()" [style.max-width.px]="largura()">
+  <header class="cabecalho">
+    <div>
+      <h2 class="titulo">{{ titulo() }}</h2>
+      @if (subtitulo()) {
+        <p class="subtitulo">{{ subtitulo() }}</p>
+      }
+    </div>
+    <app-botao-icone icone="bi-x-lg" titulo="Fechar" (click)="fechar.emit()" />
+  </header>
+
+  <div class="corpo">
+    <ng-content />
+  </div>
+
+  <footer class="rodape">
+    <ng-content select="[rodape]" />
+  </footer>
+</div>

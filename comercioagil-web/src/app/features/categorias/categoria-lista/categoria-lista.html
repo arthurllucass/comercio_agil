@@ -1,0 +1,56 @@
+<app-abas rotulo="Filtrar por tipo" [abas]="abas()" [(valor)]="tipo" />
+
+<div class="ca-barra">
+  <app-campo-busca
+    placeholder="Procure pelo nome da categoria…"
+    rotulo="Buscar categorias"
+    (buscar)="nome.set($event)"
+  />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Nova categoria</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="categorias"
+  [larguraMinima]="640"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="categorias" let-categoria>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone [icone]="estilos[categoria.tipo].icone" />
+        <div>
+          <span class="ca-texto-principal">{{ categoria.nome }}</span>
+          @if (categoria.descricao) {
+            <span class="ca-texto-secundario">{{ categoria.descricao }}</span>
+          }
+        </div>
+      </div>
+    </td>
+    <td class="text-center">
+      <app-badge [tom]="estilos[categoria.tipo].tom" [ponto]="false">{{ tipos[categoria.tipo] }}</app-badge>
+    </td>
+    <td class="text-center">
+      @if (categoria.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(categoria)" />
+        @if (ehAdmin()) {
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(categoria)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (formulario(); as formulario) {
+  <app-categoria-form [categoria]="formulario.categoria" (fechar)="fecharFormulario()" (salvo)="aoSalvar()" />
+}

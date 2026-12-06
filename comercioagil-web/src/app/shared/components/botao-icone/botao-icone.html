@@ -1,0 +1,10 @@
+<button
+  class="botao"
+  type="button"
+  [class]="'botao ' + variante()"
+  [title]="titulo()"
+  [attr.aria-label]="titulo()"
+  [disabled]="desabilitado()"
+>
+  <i [class]="'bi ' + icone()" aria-hidden="true"></i>
+</button>

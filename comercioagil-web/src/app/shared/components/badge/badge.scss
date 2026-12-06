@@ -1,0 +1,40 @@
+$tons-semanticos: 'success', 'warning', 'danger', 'info', 'blue', 'rose';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-115);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+:host(.com-ponto)::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--cor-ponto);
+}
+
+@each $tom in $tons-semanticos {
+  :host(.tom-#{$tom}) {
+    --cor-ponto: var(--#{$tom}-dot);
+    background: var(--#{$tom}-bg);
+    color: var(--#{$tom}-fg);
+  }
+}
+
+:host(.tom-neutral) {
+  --cor-ponto: var(--muted-dot);
+  background: var(--muted-bg);
+  color: var(--muted-fg);
+}
+
+:host(.tom-dark) {
+  --cor-ponto: var(--violet-300);
+  background: var(--ink-900);
+  color: var(--white);
+}

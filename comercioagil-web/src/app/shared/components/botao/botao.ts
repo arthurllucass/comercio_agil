@@ -1,0 +1,18 @@
+import { Component, input } from '@angular/core';
+
+export type VarianteBotao = 'primario' | 'secundario' | 'perigo';
+
+@Component({
+  imports: [],
+  selector: 'app-botao',
+  styleUrl: './botao.scss',
+  templateUrl: './botao.html',
+})
+export class Botao {
+  readonly variante = input<VarianteBotao>('primario');
+  readonly icone = input<string>();
+  readonly tipo = input<'button' | 'submit'>('button');
+  readonly formulario = input<string>();
+  readonly carregando = input(false);
+  readonly desabilitado = input(false);
+}

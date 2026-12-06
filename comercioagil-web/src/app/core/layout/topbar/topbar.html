@@ -1,0 +1,16 @@
+<header class="topbar">
+  <div>
+    @if (rota().grupo; as grupo) {
+      <p class="topbar-grupo">{{ grupo }}</p>
+    }
+    <h1 class="topbar-titulo">{{ rota().titulo }}</h1>
+  </div>
+
+  <div class="topbar-usuario">
+    <span class="topbar-avatar" aria-hidden="true">{{ inicial() }}</span>
+    <div>
+      <p class="topbar-email">{{ usuario()?.sub }}</p>
+      <p class="topbar-perfil">{{ perfil() }}</p>
+    </div>
+  </div>
+</header>

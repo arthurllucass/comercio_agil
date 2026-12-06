@@ -1,3 +1,32 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
+import { Shell } from './core/layout/shell/shell';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'login',
+    canMatch: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: '',
+    component: Shell,
+    canMatch: [authGuard],
+    children: [
+      {
+        path: 'inicio',
+        data: { grupo: 'Visão geral', titulo: 'Início' },
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
+      {
+        path: 'categorias',
+        data: { grupo: 'Administração', titulo: 'Categorias' },
+        loadComponent: () =>
+          import('./features/categorias/categoria-lista/categoria-lista').then((m) => m.CategoriaLista),
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+    ],
+  },
+  { path: '**', redirectTo: 'inicio' },
+];
