@@ -19,6 +19,12 @@ export const routes: Routes = [
         data: { grupo: 'Visão geral', titulo: 'Início' },
         loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
       },
+      {
+        path: 'categorias',
+        data: { grupo: 'Administração', titulo: 'Categorias' },
+        loadComponent: () =>
+          import('./features/categorias/categoria-lista/categoria-lista').then((m) => m.CategoriaLista),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
     ],
   },

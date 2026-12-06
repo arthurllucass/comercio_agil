@@ -1,0 +1,48 @@
+.abas {
+  display: flex;
+  gap: var(--space-4);
+  padding: 6px;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--ink-900);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.aba {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-dark-3);
+  font-size: var(--fs-135);
+  white-space: nowrap;
+
+  i {
+    font-size: 18px;
+  }
+
+  &:hover {
+    color: var(--on-dark-1);
+  }
+
+  &.ativa {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--on-dark-1);
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.contagem {
+  padding: 0 7px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--fs-11);
+  line-height: 18px;
+}
