@@ -1,0 +1,12 @@
+<div class="campo-busca">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input
+    #campo
+    class="form-control"
+    type="search"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="rotulo()"
+    [value]="texto()"
+    (input)="texto.set(campo.value)"
+  />
+</div>

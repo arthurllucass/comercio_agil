@@ -457,7 +457,7 @@ Os nomes são das classes do Bootstrap Icons, sem o prefixo `bi-` (ex.: `cart` =
 
 - **Módulos:** dashboard `grid-1x2` · vendas `cart` · clientes `people` · produtos `box-seam` · serviços `tools` · estoque `building` · movimentações `arrow-left-right` · fornecedores `truck` · despesas `receipt` · relatórios `bar-chart` · alertas `stars` · categorias `tags` · usuários `person-gear` · perfil `person-circle` · sair `box-arrow-right`
 - **Produtos:** `laptop`, `mouse`, `keyboard`, `pc-display`, `sd-card`, `camera`, `router`, `cpu`, `headset`, `usb-plug`, `gear-wide-connected` (formatação)
-- **Ações:** `plus-lg`, `pencil`, `trash`, `eye`, `check-lg`, `check-all`, `x-lg`, `arrow-left` / `arrow-right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `box-arrow-up` (exportar), `cash` (marcar como pago), `x-circle` (cancelar venda), `key`, `plus-square` (entrada rápida)
+- **Ações:** `plus-lg`, `pencil`, `trash3`, `eye`, `check-lg`, `check-all`, `x-lg`, `arrow-left` / `arrow-right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `box-arrow-up` (exportar), `cash` (marcar como pago), `x-circle` (cancelar venda), `key`, `plus-square` (entrada rápida)
 - **Navegação e busca:** `search`, `bell` (sino da topbar), `chevron-left` / `chevron-right`
 - **Filtros:** `funnel`, `grid` (categoria), `tags`, `stack`, `toggle-off` / `toggle-on`, `geo-alt`, `calendar`, `person`, `shield`
 - **KPIs:** `cash-coin` (faturamento), `receipt`, `cart`, `clock-history` (a receber), `stack`, `exclamation-triangle`, `slash-circle` (sem estoque), `trophy`, `pie-chart`, `arrow-down-up`, `calendar3`, `graph-up-arrow` / `graph-down-arrow` (delta)
@@ -837,7 +837,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
    - Primário à direita.
 4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N").
 5. Ações de linha:
-   - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash` (`#d1343a`).
+   - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash3` (`#d1343a`).
    - Excluir abre o ConfirmDialog.
 
 | Tela | Abas | Filtros | Botões | Colunas |
