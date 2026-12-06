@@ -1,0 +1,49 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--page-pad-x) 18px;
+}
+
+.topbar-grupo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-12);
+  color: var(--text-subtle);
+}
+
+.topbar-titulo {
+  margin: 0;
+  font: var(--type-page-title);
+  letter-spacing: var(--ls-snug);
+}
+
+.topbar-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding-left: var(--space-20);
+  border-left: 1px solid var(--gray-240);
+}
+
+.topbar-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--avatar-1-bg);
+  color: var(--avatar-1-fg);
+  font-weight: var(--fw-semibold);
+}
+
+.topbar-email {
+  margin: 0;
+  font-size: var(--fs-135);
+  font-weight: var(--fw-semibold);
+}
+
+.topbar-perfil {
+  margin: 0;
+  font-size: var(--fs-115);
+  color: var(--text-muted);
+}

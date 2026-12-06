@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { Shell } from './core/layout/shell/shell';
 
 export const routes: Routes = [
   {
@@ -9,10 +10,17 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
-    path: 'inicio',
+    path: '',
+    component: Shell,
     canMatch: [authGuard],
-    loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+    children: [
+      {
+        path: 'inicio',
+        data: { grupo: 'Visão geral', titulo: 'Início' },
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+    ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: '**', redirectTo: 'inicio' },
 ];
