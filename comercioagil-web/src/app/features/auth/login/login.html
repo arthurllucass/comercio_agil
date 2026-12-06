@@ -1,0 +1,76 @@
+<main class="login">
+  <section class="login-card">
+    <img class="login-logo" src="brand/svg/horizontal/comercio-agil-horizontal-padrao.svg" alt="Comércio Ágil" />
+
+    <header class="text-center">
+      <h1 class="login-title">Entre em sua conta</h1>
+      <p class="login-subtitle">Seja bem-vindo(a). Informe seus dados de acesso.</p>
+    </header>
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <div>
+        <label class="form-label" for="email">E-mail</label>
+        <input
+          class="form-control"
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="seuemail@empresa.com.br"
+          autocomplete="username"
+          [class.is-invalid]="erro('email')"
+        />
+        @if (erro('email'); as mensagem) {
+          <p class="login-error">{{ mensagem }}</p>
+        }
+      </div>
+
+      <div>
+        <label class="form-label" for="senha">Senha</label>
+        <div class="login-password">
+          <input
+            class="form-control"
+            id="senha"
+            [type]="senhaVisivel() ? 'text' : 'password'"
+            formControlName="senha"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            [class.is-invalid]="erro('senha')"
+          />
+          <button
+            class="login-password-toggle"
+            type="button"
+            [title]="rotuloSenha()"
+            [attr.aria-label]="rotuloSenha()"
+            (click)="alternarSenha()"
+          >
+            <i class="bi" [class.bi-eye]="!senhaVisivel()" [class.bi-eye-slash]="senhaVisivel()"></i>
+          </button>
+        </div>
+        @if (erro('senha'); as mensagem) {
+          <p class="login-error">{{ mensagem }}</p>
+        }
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" id="lembrar" type="checkbox" formControlName="lembrar" />
+        <label class="form-check-label" for="lembrar">Lembrar login</label>
+      </div>
+
+      @if (erroLogin(); as mensagem) {
+        <div class="login-notice" role="alert">
+          <i class="bi bi-exclamation-circle"></i>
+          <span>{{ mensagem }}</span>
+        </div>
+      }
+
+      <button class="btn btn-primary btn-lg w-100" type="submit" [disabled]="carregando()">
+        @if (carregando()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          Entrando…
+        } @else {
+          Entrar
+        }
+      </button>
+    </form>
+  </section>
+</main>
