@@ -330,6 +330,39 @@ cd $HOME\Documents\comercioagil\comercioagil-api
 - Quando aparecer `Started ComercioagilApiApplication`, a API está no ar em http://localhost:8080.
 - **Deixe esse terminal aberto.** Para parar a API: `Ctrl + C`.
 
+### Popular o banco com dados de teste (opcional)
+
+Com o banco vazio, não há usuário para entrar no sistema. Para criar usuários de teste e um histórico fictício de 12 meses (categorias, produtos, serviços, clientes, fornecedores, vendas, movimentações de estoque e despesas), suba a API **uma vez** com o perfil `dev`, informando as senhas dos dois usuários de teste.
+
+As senhas seguem a regra do sistema: de 8 a 72 caracteres, com letra maiúscula, letra minúscula, número e caractere especial. Elas não ficam salvas em nenhum arquivo do projeto.
+
+**Linux:**
+
+```bash
+cd ~/Documentos/comercioagil/comercioagil-api
+SEED_ADMIN_PASSWORD='SuaSenha@1' SEED_OPERADOR_PASSWORD='OutraSenha@2' ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+**Windows:**
+
+```powershell
+cd $HOME\Documents\comercioagil\comercioagil-api
+$env:SEED_ADMIN_PASSWORD='SuaSenha@1'; $env:SEED_OPERADOR_PASSWORD='OutraSenha@2'
+.\mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Quando aparecer `Seed de desenvolvimento aplicado`, entre no sistema com:
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| ADMIN | `admin@comercioagil.test` | a que você definiu em `SEED_ADMIN_PASSWORD` |
+| OPERADOR | `operador@comercioagil.test` | a que você definiu em `SEED_OPERADOR_PASSWORD` |
+
+- Todos os dados são fictícios (gerados com o Datafaker), com CPF e CNPJ válidos e e-mails `@example.com`.
+- Se o usuário `admin@comercioagil.test` já existir, o seed não faz nada. Rodar de novo não duplica dados.
+- Sem o perfil `dev` (o `./mvnw spring-boot:run` de sempre), o seed não roda e as variáveis `SEED_*` não são necessárias.
+- Para gerar os dados de novo do zero, é preciso recriar o banco `comercioagil` (apagando tudo o que existe nele) e subir a API com o perfil `dev` outra vez.
+
 ### Terminal 2: Front-end (Angular)
 
 Abra **outro** terminal.

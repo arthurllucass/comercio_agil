@@ -152,7 +152,7 @@ br.com.comercioagil.api/
 
 | Pacote | O que contém | Exemplo |
 |---|---|---|
-| `config/` | Configurações gerais da aplicação (beans, CORS, paginação). | `CorsConfig` |
+| `config/` | Configurações gerais da aplicação (beans, CORS, paginação) e a carga de dados fictícios de desenvolvimento, que só roda com o perfil `dev`. | `CorsConfig`, `DevDataSeeder` |
 | `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token, o record com os dados extraídos dele e o `UserDetailsService` usado no login. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData`, `UsuarioDetailsService` |
 | `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
 | `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
@@ -258,6 +258,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 - **CHECKs, DEFAULTs, views, stored procedures, functions, triggers, usuários e permissões do PostgreSQL** são escritos à mão em scripts SQL e executados direto no banco. Não tente criar esses objetos por anotações JPA.
 - Esses scripts ficam versionados na pasta `database/`, um arquivo por tipo de objeto, numerados na ordem de execução: `01-constraints.sql`, `02-functions.sql`, `03-procedures.sql`, `04-triggers.sql`, `05-views.sql` e `06-usuarios-permissoes.sql`. O Spring não executa esses arquivos.
 - Escreva os scripts para poderem rodar mais de uma vez (`CREATE OR REPLACE`, `DROP ... IF EXISTS` antes de recriar triggers e constraints) e nunca use `DROP TABLE` ou `DROP DATABASE`.
+- Dados fictícios de desenvolvimento são inseridos pelo `config/DevDataSeeder`, só com o perfil `dev` ativo. Ele passa pelos services (mesmas regras de negócio da API) e não roda se o usuário `admin@comercioagil.test` já existir. As senhas dos usuários de teste vêm de `SEED_ADMIN_PASSWORD` e `SEED_OPERADOR_PASSWORD`, sem valor padrão.
 - Backups do `pg_dump` ficam em `database/backup/`, ignorada pelo Git. Não commite dumps.
 - Não existe ferramenta de migração. Não adicione Flyway nem Liquibase.
 - Configuração local (`application.yaml`): banco `comercioagil`, usuário `postgres`, senha `postgres`, porta 5432, sobrescrevíveis por `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
@@ -497,6 +498,7 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 | Ação | Comando |
 |---|---|
 | Rodar a API | `cd comercioagil-api && ./mvnw spring-boot:run` |
+| Rodar a API e popular o banco com dados fictícios | `cd comercioagil-api && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` (com `SEED_ADMIN_PASSWORD` e `SEED_OPERADOR_PASSWORD` definidas) |
 | Testes da API | `cd comercioagil-api && ./mvnw test` |
 | Formatar o código Java | `cd comercioagil-api && ./mvnw spotless:apply` |
 | Verificar a formatação | `cd comercioagil-api && ./mvnw spotless:check` |
