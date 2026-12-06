@@ -3,6 +3,13 @@
   height: 100vh;
 }
 
+.shell-principal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .shell-conteudo {
   flex: 1;
   overflow-y: auto;

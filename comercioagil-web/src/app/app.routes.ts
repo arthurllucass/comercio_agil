@@ -16,6 +16,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'inicio',
+        data: { grupo: 'Visão geral', titulo: 'Início' },
         loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
       },
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
