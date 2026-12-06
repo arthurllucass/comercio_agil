@@ -1,0 +1,35 @@
+<app-modal
+  titulo="Redefinir senha"
+  [subtitulo]="'Defina uma nova senha para ' + usuario().nome + '. As sessões abertas dele serão encerradas.'"
+  [largura]="520"
+  (fechar)="fechar.emit()"
+>
+  <form id="form-senha" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo rotulo="Nova senha" [obrigatorio]="true" [erro]="erro('novaSenha')">
+      <input class="ca-input" type="password" formControlName="novaSenha" autocomplete="new-password" />
+    </app-campo>
+
+    <app-campo rotulo="Confirmar senha" [obrigatorio]="true" [erro]="erro('confirmacao')">
+      <input class="ca-input" type="password" formControlName="confirmacao" autocomplete="new-password" />
+    </app-campo>
+
+    <div class="requisitos">
+      <app-requisitos-senha
+        [senha]="form.controls.novaSenha.value"
+        [confirmacao]="form.controls.confirmacao.value"
+      />
+    </div>
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-senha" icone="bi-key" [carregando]="salvando()">Redefinir senha</app-botao>
+  </ng-container>
+</app-modal>

@@ -538,6 +538,15 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas |
 | Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
 | Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
+| Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
+| Requisitos da senha (§13.11) | `app-requisitos-senha` | Lista ao vivo das regras da RN-20 (8 a 72 caracteres, maiúscula, minúscula, número e caractere especial) e, se `confirmacao` for informada, "Confirmação igual à senha". As regras ficam em `shared/validators/senha.validator.ts` |
+
+Máscaras e documentos (`src/app/shared/`):
+- `directives/mascara.directive.ts`: `<input appMascara="cpf">` (também `cnpj`, `cep` e `telefone`) mostra o valor formatado e entrega ao formulário só os caracteres, sem pontuação, como a API espera. O CNPJ aceita o formato alfanumérico.
+- `pipes/documento.pipe.ts`: `{{ cpf | documento: 'cpf' }}` formata na tela.
+- `validators/cpf.validator.ts`: confere os dígitos verificadores do CPF no próprio front ("CPF inválido."), sem chamar a API. A validação do backend continua valendo.
+
+Telas só do ADMIN usam o `perfilGuard('ADMIN')` (`src/app/core/guards/perfil.guard.ts`) na rota: além de sumir do menu, a tela não abre pelo endereço para o OPERADOR.
 | ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
 | Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
 
@@ -882,7 +891,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
 | **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
-| **Usuários** | — | Perfil · Situação | Novo usuário | Usuário · CPF · Perfil de acesso (badge dark/neutral) · Situação · Cadastro |
+| **Usuários** (só ADMIN) | — | Perfil · Situação; a busca procura por nome, CPF ou e-mail | Novo usuário | Usuário (avatar, nome e e-mail) · CPF (formatado) · Perfil de acesso (badge dark/neutral) · Situação · Cadastro. Ações: editar, redefinir senha (`key`) e excluir. Na linha do próprio usuário logado aparece "(você)" e só a ação de editar |
 
 KPIs por tela:
 - **Estoque:** Produtos ativos · Unidades em estoque · Estoque baixo · Sem estoque. A tabela é ordenada pela razão estoque/mínimo, com ação rápida `square-rounded-plus` violeta "Registrar entrada".
@@ -986,11 +995,12 @@ O clique na linha abre:
 |---|---|---|
 | Nova/Editar categoria | Classifique produtos, serviços e despesas. | Nome* · Tipo de categoria* (Produto/Serviço/Despesa) · Situação · Descrição ⟷ (textarea) |
 | Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço (R$)* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador) |
-| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* · Perfil de acesso* · E-mail* ⟷ · Senha* · Confirmar senha* · Situação |
+| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* (com máscara) · Perfil de acesso* · E-mail* ⟷ · Senha* e Confirmar senha* com a lista de requisitos (só no cadastro) · Situação e Data de cadastro (só na edição). Na própria conta, Perfil e Situação ficam bloqueados, com a nota "Você não pode alterar o próprio perfil de acesso nem a própria situação." |
+| Redefinir senha (RF-26) | Defina uma nova senha para {nome}. As sessões abertas dele serão encerradas. | Nova senha* · Confirmar senha* · lista de requisitos. Modal de 520px, botão "Redefinir senha" (`key`). Não aparece para o próprio usuário logado, que troca a senha em "Meu perfil" |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
 | Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
 
-Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar"). Na edição de usuário, a senha não é obrigatória ("Deixe em branco para manter").
+Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
 
 ### 14.2 Registrar movimentação (modal 880, raio 18)
 - **Painel ink (290):**

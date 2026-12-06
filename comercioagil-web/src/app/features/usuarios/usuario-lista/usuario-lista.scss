@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.voce {
+  color: var(--text-subtle);
+  font-weight: var(--fw-regular);
+}

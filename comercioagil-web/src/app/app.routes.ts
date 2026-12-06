@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { perfilGuard } from './core/guards/perfil.guard';
 import { Shell } from './core/layout/shell/shell';
 
 export const routes: Routes = [
@@ -29,6 +30,12 @@ export const routes: Routes = [
         path: 'servicos',
         data: { grupo: 'Comercial', titulo: 'Serviços' },
         loadComponent: () => import('./features/servicos/servico-lista/servico-lista').then((m) => m.ServicoLista),
+      },
+      {
+        path: 'usuarios',
+        canMatch: [perfilGuard('ADMIN')],
+        data: { grupo: 'Administração', titulo: 'Usuários' },
+        loadComponent: () => import('./features/usuarios/usuario-lista/usuario-lista').then((m) => m.UsuarioLista),
       },
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
     ],

@@ -1,0 +1,9 @@
+<ul class="requisitos" aria-label="Requisitos da senha">
+  @for (item of itens(); track item.rotulo) {
+    <li [class.atendido]="item.atendido">
+      <i class="bi" [class.bi-check-circle]="item.atendido" [class.bi-circle]="!item.atendido" aria-hidden="true"></i>
+      {{ item.rotulo }}
+      <span class="visually-hidden">{{ item.atendido ? '(atendido)' : '(pendente)' }}</span>
+    </li>
+  }
+</ul>
