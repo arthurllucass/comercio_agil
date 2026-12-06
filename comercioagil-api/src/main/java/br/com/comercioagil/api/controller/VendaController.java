@@ -2,6 +2,7 @@ package br.com.comercioagil.api.controller;
 
 import br.com.comercioagil.api.dto.venda.filter.VendaFilterDTO;
 import br.com.comercioagil.api.dto.venda.request.CreateVendaDTO;
+import br.com.comercioagil.api.dto.venda.request.UpdatePagamentoVendaDTO;
 import br.com.comercioagil.api.dto.venda.response.VendaResponseDTO;
 import br.com.comercioagil.api.model.entity.Usuario;
 import br.com.comercioagil.api.service.VendaService;
@@ -13,8 +14,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,5 +65,23 @@ public class VendaController {
         Page<VendaResponseDTO> vendas = vendaService.findAll(filtro, pageable);
 
         return ResponseEntity.ok(new PagedModel<>(vendas));
+    }
+
+    @PatchMapping("/{id}/pagamento")
+    public ResponseEntity<VendaResponseDTO> updatePagamento(
+            @PathVariable Long id, @Valid @RequestBody UpdatePagamentoVendaDTO dto) {
+
+        VendaResponseDTO venda = vendaService.updatePagamento(id, dto);
+
+        return ResponseEntity.ok(venda);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/cancelamento")
+    public ResponseEntity<VendaResponseDTO> cancelar(@PathVariable Long id) {
+
+        VendaResponseDTO venda = vendaService.cancelar(id);
+
+        return ResponseEntity.ok(venda);
     }
 }
