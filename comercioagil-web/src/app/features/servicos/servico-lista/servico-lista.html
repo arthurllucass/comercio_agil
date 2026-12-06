@@ -1,0 +1,61 @@
+<div class="ca-barra">
+  <app-campo-busca placeholder="Procure pelo nome do serviço…" rotulo="Buscar serviços" (buscar)="nome.set($event)" />
+  <app-filtro rotulo="Categoria" icone="bi-grid" [opcoes]="opcoesCategoria()" [(valor)]="categoriaId" />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Adicionar</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="servicos"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="servicos" let-servico>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone icone="bi-tools" />
+        <span class="ca-texto-principal">{{ servico.nome }}</span>
+      </div>
+    </td>
+    <td>
+      <span class="ca-texto-secundario">{{ servico.descricao }}</span>
+    </td>
+    <td>{{ servico.categoriaNome }}</td>
+    <td class="text-end">
+      <span class="ca-valor">{{ servico.preco | currency }}</span>
+    </td>
+    <td class="text-center">
+      @if (servico.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="text-center">{{ servico.dataCriacao | date: 'dd/MM/yyyy' }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(servico)" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(servico)" />
+        @if (ehAdmin()) {
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(servico)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as servico) {
+  <app-servico-detalhe [servico]="servico" (fechar)="detalhe.set(null)" (editar)="editar($event)" />
+}
+
+@if (formulario(); as aberto) {
+  <app-servico-form
+    [servico]="aberto.servico"
+    [categorias]="categorias.value() ?? []"
+    (fechar)="formulario.set(null)"
+    (salvo)="aoSalvar()"
+  />
+}

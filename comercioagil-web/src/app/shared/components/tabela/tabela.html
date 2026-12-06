@@ -7,7 +7,9 @@
         <thead>
           <tr>
             @for (coluna of colunas(); track coluna.rotulo) {
-              <th [style.width]="coluna.largura" [class.text-center]="coluna.centralizada">{{ coluna.rotulo }}</th>
+              <th [style.width]="coluna.largura" [class.text-center]="coluna.centralizada" [class.text-end]="coluna.direita">
+                {{ coluna.rotulo }}
+              </th>
             }
             @if (comAcoes()) {
               <th class="ca-coluna-acoes"><span class="visually-hidden">Ações</span></th>
