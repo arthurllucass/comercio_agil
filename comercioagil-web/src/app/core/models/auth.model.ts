@@ -18,6 +18,7 @@ export interface LoginResponse {
 export interface JwtPayload {
   sub: string;
   userId: number;
+  nome: string;
   role: UserRole;
   iat: number;
   exp: number;

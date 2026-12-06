@@ -129,6 +129,9 @@ export class UsuarioForm implements OnInit {
     requisicao.pipe(finalize(() => this.salvando.set(false))).subscribe({
       next: (salvo) => {
         this.toast.mostrar(usuario ? 'Usuário atualizado com sucesso.' : 'Usuário cadastrado com sucesso.');
+        if (usuario && salvo.id === this.authService.usuario()?.userId) {
+          this.authService.renovarSessao().subscribe({ error: () => undefined });
+        }
         this.salvo.emit(salvo);
       },
       error: (erro: HttpErrorResponse) => this.tratarErro(erro),
