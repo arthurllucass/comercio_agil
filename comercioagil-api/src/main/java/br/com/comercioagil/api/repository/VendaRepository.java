@@ -1,10 +1,12 @@
 package br.com.comercioagil.api.repository;
 
+import br.com.comercioagil.api.dto.painelgerencial.response.ProdutoMaisVendidoResponseDTO;
 import br.com.comercioagil.api.model.entity.Venda;
 import br.com.comercioagil.api.model.enums.SaleStatus;
 import br.com.comercioagil.api.model.record.FaturamentoDiario;
 import br.com.comercioagil.api.model.record.ProdutoVendido;
 import br.com.comercioagil.api.model.record.ValorVendidoProduto;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,4 +63,22 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
             order by sum(quantidade_vendida) desc, sum(valor_vendido) desc, nome asc, produto_id asc
             """, nativeQuery = true)
     List<ProdutoVendido> buscarProdutosVendidos(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    @Query(value = """
+            select coalesce(sum(valor_faturado), 0)
+            from vw_faturamento_diario
+            where data between :inicio and :fim
+            """, nativeQuery = true)
+    BigDecimal somarFaturamento(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    @Query(value = """
+            select produto_id, nome, cast(sum(quantidade_vendida) as bigint)
+            from vw_produtos_vendidos_diario
+            where data between :inicio and :fim
+            group by produto_id, nome
+            order by sum(quantidade_vendida) desc, nome asc, produto_id asc
+            limit 5
+            """, nativeQuery = true)
+    List<ProdutoMaisVendidoResponseDTO> buscarMaisVendidosPainel(
+            @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }
