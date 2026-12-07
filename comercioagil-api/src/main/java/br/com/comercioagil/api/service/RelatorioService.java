@@ -56,13 +56,14 @@ public class RelatorioService {
                 valores.stream().map(ValorVendidoProduto::valorVendido).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         List<ItemCurvaAbcResponseDTO> produtos = new ArrayList<>();
-        BigDecimal acumuladaAnterior = BigDecimal.ZERO;
+        BigDecimal valorAcumuladoAnterior = BigDecimal.ZERO;
 
         for (ValorVendidoProduto valor : valores) {
-            BigDecimal participacao =
-                    valor.valorVendido().multiply(CEM).divide(valorTotal, ESCALA_CALCULO, RoundingMode.HALF_UP);
-            BigDecimal acumulada = acumuladaAnterior.add(participacao);
-            String classe = classificar(acumuladaAnterior);
+            BigDecimal valorAcumulado = valorAcumuladoAnterior.add(valor.valorVendido());
+            BigDecimal participacao = percentualDe(valor.valorVendido(), valorTotal);
+            BigDecimal acumuladaAnterior = percentualDe(valorAcumuladoAnterior, valorTotal);
+            BigDecimal acumulada = percentualDe(valorAcumulado, valorTotal);
+            String classe = classificar(valorAcumuladoAnterior, valorTotal);
 
             produtos.add(new ItemCurvaAbcResponseDTO(
                     produtos.size() + 1,
@@ -75,7 +76,7 @@ public class RelatorioService {
                     classe,
                     justificar(acumuladaAnterior, classe)));
 
-            acumuladaAnterior = acumulada;
+            valorAcumuladoAnterior = valorAcumulado;
         }
 
         return new CurvaAbcResponseDTO(
@@ -87,13 +88,21 @@ public class RelatorioService {
                 produtos);
     }
 
-    private String classificar(BigDecimal acumuladaAnterior) {
-        if (acumuladaAnterior.compareTo(LIMITE_CLASSE_A) < 0) {
+    private BigDecimal percentualDe(BigDecimal valor, BigDecimal total) {
+        return valor.multiply(CEM).divide(total, ESCALA_CALCULO, RoundingMode.HALF_UP);
+    }
+
+    private String classificar(BigDecimal valorAcumuladoAnterior, BigDecimal valorTotal) {
+        BigDecimal acumuladoEmCem = valorAcumuladoAnterior.multiply(CEM);
+
+        if (acumuladoEmCem.compareTo(LIMITE_CLASSE_A.multiply(valorTotal)) < 0) {
             return "A";
         }
-        if (acumuladaAnterior.compareTo(LIMITE_CLASSE_B) < 0) {
+
+        if (acumuladoEmCem.compareTo(LIMITE_CLASSE_B.multiply(valorTotal)) < 0) {
             return "B";
         }
+
         return "C";
     }
 
