@@ -17,6 +17,35 @@ A numeração indica a ordem em que os scripts devem ser executados, porque um a
 
 Os relatórios de faturamento (`/api/relatorios/faturamento`) e de produtos mais vendidos (`/api/relatorios/produtos-mais-vendidos`) consultam as views de `05-views.sql`. Sem esse script executado, essas rotas falham.
 
+## Usuários e permissões
+
+O `06-usuarios-permissoes.sql` cria o usuário `comercioagil_app`, usado pela API, apenas com as permissões que ela precisa:
+
+| Pode | Não pode |
+|---|---|
+| Conectar no banco `comercioagil` | Criar, alterar ou apagar tabelas, schemas e tabelas temporárias |
+| `SELECT`, `INSERT`, `UPDATE` e `DELETE` nas tabelas | `DELETE` em `vendas`, `itens_venda` e `movimentacoes_estoque` (vendas são canceladas e movimentações preservam o histórico) |
+| Ler as views | `UPDATE` em `movimentacoes_estoque` |
+| Executar as functions e procedures | `TRUNCATE` e escrita nas views |
+
+O script também tira de `PUBLIC` o acesso ao banco: só o `comercioagil_app` e os superusuários (como o `postgres`) conectam. Tabelas, sequences e functions criadas depois pelo `postgres` já recebem as permissões do app automaticamente.
+
+A senha não fica no script. Ela é informada ao `psql` na execução; sem ela, o script para sem alterar nada:
+
+```bash
+psql -U postgres -d comercioagil -v app_senha=<senha> -f database/06-usuarios-permissoes.sql
+```
+
+O script pode ser executado de novo a qualquer momento: ele atualiza a senha e refaz as permissões, inclusive das tabelas novas.
+
+Para rodar a API com esse usuário, defina as variáveis antes de subir:
+
+```bash
+DB_USERNAME=comercioagil_app DB_PASSWORD=<senha> ./mvnw spring-boot:run
+```
+
+Como o `comercioagil_app` não altera a estrutura do banco, o `ddl-auto: update` só funciona com ele quando as tabelas já estão em dia com as entidades. Depois de criar ou alterar uma entidade, suba a API uma vez com o `postgres` (padrão do `application.yaml`), rode este script de novo e então volte ao `comercioagil_app`.
+
 ## Backup, exportação e restauração
 
 Os arquivos gerados ficam em `database/backup/`, que é ignorada pelo Git: **não commite dumps**, porque eles contêm todos os dados do banco, inclusive os hashes de senha.
