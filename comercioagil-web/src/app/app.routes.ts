@@ -81,6 +81,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/despesas/despesa-lista/despesa-lista').then((m) => m.DespesaLista),
       },
       {
+        path: 'alertas',
+        canMatch: [perfilGuard('ADMIN')],
+        data: { grupo: 'Inteligência', titulo: 'Alertas e recomendações' },
+        loadComponent: () => import('./features/alertas/alerta-lista/alerta-lista').then((m) => m.AlertaLista),
+      },
+      {
         path: 'usuarios',
         canMatch: [perfilGuard('ADMIN')],
         data: { grupo: 'Administração', titulo: 'Usuários' },
