@@ -54,7 +54,13 @@
           : 'Disponível quando a despesa estiver paga.'
       "
     >
-      <input class="ca-input" type="date" formControlName="dataPagamento" />
+      <input
+        class="ca-input"
+        type="date"
+        formControlName="dataPagamento"
+        [min]="form.controls.dataDespesa.value || null"
+        [max]="dataHoje"
+      />
     </app-campo>
 
     <app-campo rotulo="Usuário responsável">

@@ -13,4 +13,6 @@ public interface ServicoRepository extends JpaRepository<Servico, Long>, JpaSpec
     @Override
     @EntityGraph(attributePaths = "categoria")
     Page<Servico> findAll(Specification<Servico> spec, Pageable pageable);
+
+    boolean existsByCategoriaId(Long categoriaId);
 }

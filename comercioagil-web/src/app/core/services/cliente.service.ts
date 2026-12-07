@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { Cliente, ClienteFiltro, CreateCliente, UpdateCliente } from '../models/cliente.model';
-import { parametrosDeListagem } from '../utils/paginacao';
+import { TAMANHO_PAGINA_MAXIMO, buscarTodasAsPaginas, parametrosDeListagem } from '../utils/paginacao';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
@@ -12,13 +12,17 @@ export class ClienteService {
   private readonly url = `${environment.apiUrl}/clientes`;
 
   listar(filtro: ClienteFiltro, pagina = 0, tamanho = 10): Observable<Pagina<Cliente>> {
-    return this.http.get<Pagina<Cliente>>(this.url, { params: parametrosDeListagem(filtro, pagina, tamanho) });
+    return this.http.get<Pagina<Cliente>>(this.url, {
+      params: parametrosDeListagem(filtro, pagina, tamanho),
+    });
   }
 
   listarTodos(filtro: ClienteFiltro): Observable<Cliente[]> {
-    return this.http
-      .get<Pagina<Cliente>>(this.url, { params: parametrosDeListagem(filtro, 0, 100, 'nome') })
-      .pipe(map((pagina) => pagina.content));
+    return buscarTodasAsPaginas((pagina) =>
+      this.http.get<Pagina<Cliente>>(this.url, {
+        params: parametrosDeListagem(filtro, pagina, TAMANHO_PAGINA_MAXIMO, 'nome'),
+      }),
+    );
   }
 
   buscar(id: number): Observable<Cliente> {

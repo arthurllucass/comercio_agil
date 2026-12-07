@@ -1,9 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, map, of } from 'rxjs';
+import { map, of } from 'rxjs';
 import { TIPOS_CLIENTE } from '../../../core/models/cliente.model';
 import { ItemVenda } from '../../../core/models/venda.model';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,7 +11,6 @@ import { ClienteService } from '../../../core/services/cliente.service';
 import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { VendaService } from '../../../core/services/venda.service';
-import { mensagemDeErro } from '../../../core/utils/erro-api';
 import { Avatar } from '../../../shared/components/avatar/avatar';
 import { Badge } from '../../../shared/components/badge/badge';
 import { Botao } from '../../../shared/components/botao/botao';
@@ -52,8 +51,10 @@ export class VendaDetalhe {
     },
   );
 
+  private readonly idValido = computed(() => Number.isInteger(this.id()) && this.id() > 0);
+
   protected readonly venda = rxResource({
-    params: () => ({ id: this.id() }),
+    params: () => (this.idValido() ? { id: this.id() } : undefined),
     stream: ({ params }) => this.vendaService.buscar(params.id),
   });
 
@@ -63,6 +64,9 @@ export class VendaDetalhe {
   });
 
   protected readonly naoEncontrada = computed(() => {
+    if (!this.idValido()) {
+      return true;
+    }
     const erro = this.venda.error();
     return erro instanceof HttpErrorResponse ? erro.status === 404 || erro.status === 400 : !!erro;
   });
@@ -84,11 +88,20 @@ export class VendaDetalhe {
     }
     const cancelada = venda.status === 'CANCELADA';
     const paga = venda.statusPagamento === 'PAGO';
+    const temProdutos = venda.itens.some((item) => item.produtoId !== null);
     return [
       { rotulo: 'Venda registrada', descricao: 'Itens e cliente confirmados', estado: 'feita' },
       cancelada
-        ? { rotulo: 'Venda cancelada', descricao: 'Mantida no histórico, sem estorno', estado: 'erro' }
-        : { rotulo: 'Venda concluída', descricao: 'Baixa no estoque realizada', estado: 'feita' },
+        ? {
+            rotulo: 'Venda cancelada',
+            descricao: 'Mantida no histórico, sem estorno',
+            estado: 'erro',
+          }
+        : {
+            rotulo: 'Venda concluída',
+            descricao: temProdutos ? 'Baixa no estoque realizada' : 'Somente serviços, sem baixa no estoque',
+            estado: 'feita',
+          },
       {
         rotulo: 'Pagamento recebido',
         descricao: paga ? 'Pagamento confirmado' : cancelada ? 'Não se aplica' : 'Aguardando pagamento',
@@ -104,24 +117,24 @@ export class VendaDetalhe {
 
   protected readonly podeCancelar = computed(() => this.ehAdmin() && this.venda.value()?.status === 'CONCLUIDA');
 
-  protected readonly registrandoPagamento = signal(false);
-
-  protected marcarComoPago(): void {
+  protected async marcarComoPago(): Promise<void> {
     const venda = this.venda.value();
-    if (!venda || this.registrandoPagamento()) {
+    if (!venda) {
       return;
     }
-    this.registrandoPagamento.set(true);
-    this.vendaService
-      .atualizarPagamento(venda.id, 'PAGO')
-      .pipe(finalize(() => this.registrandoPagamento.set(false)))
-      .subscribe({
-        next: (atualizada) => {
-          this.venda.set(atualizada);
-          this.toast.mostrar('Pagamento registrado com sucesso.');
-        },
-        error: (erro: HttpErrorResponse) => this.toast.mostrar(mensagemDeErro(erro)),
-      });
+    const pago = await this.confirmacao.confirmar({
+      titulo: 'Marcar venda como paga?',
+      descricao:
+        'O pagamento desta venda será registrado como recebido. Depois de confirmado, não é possível voltar para pendente.',
+      rotuloConfirmar: 'Marcar como pago',
+      icone: 'bi-cash',
+      tom: 'primario',
+      acao: () => this.vendaService.atualizarPagamento(venda.id, 'PAGO'),
+    });
+    if (pago) {
+      this.toast.mostrar('Pagamento registrado com sucesso.');
+      this.venda.reload();
+    }
   }
 
   protected async cancelar(): Promise<void> {

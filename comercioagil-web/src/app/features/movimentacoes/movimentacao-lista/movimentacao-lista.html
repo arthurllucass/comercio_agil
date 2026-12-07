@@ -10,7 +10,7 @@
     [(valor)]="produtoId"
   />
   <app-filtro rotulo="Tipo" icone="bi-arrow-left-right" alinhamento="esquerda" [opcoes]="opcoesTipo" [(valor)]="tipo" />
-  <app-filtro-periodo [(valor)]="periodo" />
+  <app-filtro-periodo alinhamento="esquerda" [(valor)]="periodo" />
   @if (ehAdmin()) {
     <app-filtro rotulo="Responsável" icone="bi-person" [opcoes]="opcoesUsuario()" [(valor)]="usuarioId" />
   }

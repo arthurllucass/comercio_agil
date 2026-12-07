@@ -25,6 +25,7 @@ import { mensagemDeConsulta, preencherEnderecoDaEmpresa } from '../../../shared/
 import { limpar } from '../../../shared/utils/mascara';
 import { cnpjValido, validadorCnpj } from '../../../shared/validators/cnpj.validator';
 import { validadorCpf } from '../../../shared/validators/cpf.validator';
+import { validadorObrigatorio } from '../../../shared/validators/obrigatorio.validator';
 
 type CampoCliente = 'nome' | 'documento' | 'email' | 'telefone';
 
@@ -58,7 +59,7 @@ export class ClienteForm implements OnInit {
 
   protected readonly form = this.fb.group({
     tipo: this.fb.nonNullable.control<ClientType>('PESSOA_FISICA'),
-    nome: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(150)]),
+    nome: this.fb.nonNullable.control('', [validadorObrigatorio, Validators.maxLength(150)]),
     documento: this.fb.nonNullable.control('', [Validators.required, validadorCpf]),
     email: this.fb.nonNullable.control('', [Validators.email, Validators.maxLength(150)]),
     telefone: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(10)]),

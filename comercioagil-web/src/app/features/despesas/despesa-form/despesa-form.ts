@@ -53,6 +53,7 @@ export class DespesaForm implements OnInit {
   readonly salvo = output<Despesa>();
   readonly fechar = output<void>();
 
+  protected readonly dataHoje = hoje();
   protected readonly edicao = computed(() => this.despesa() !== null);
   protected readonly responsavel = computed(
     () =>
@@ -116,6 +117,9 @@ export class DespesaForm implements OnInit {
         ? 'Informe a data de pagamento da despesa paga.'
         : 'Campo obrigatório.';
     }
+    if (this.enviado() && campo === 'dataPagamento' && this.erroDataPagamento()) {
+      return this.erroDataPagamento();
+    }
     if (this.enviado() && controle.hasError('min')) {
       return 'O valor deve ser maior que zero.';
     }
@@ -127,7 +131,7 @@ export class DespesaForm implements OnInit {
 
   protected salvar(): void {
     this.enviado.set(true);
-    if (this.form.invalid || this.salvando()) {
+    if (this.form.invalid || this.erroDataPagamento() || this.salvando()) {
       return;
     }
 
@@ -160,6 +164,21 @@ export class DespesaForm implements OnInit {
         this.erroGeral.set(Object.keys(campos).length > 0 ? null : mensagemDeErro(erro));
       },
     });
+  }
+
+  private erroDataPagamento(): string | null {
+    const controle = this.form.controls.dataPagamento;
+    const dataDespesa = this.form.controls.dataDespesa.value;
+    if (controle.disabled || !controle.value) {
+      return null;
+    }
+    if (dataDespesa && controle.value < dataDespesa) {
+      return 'A data de pagamento não pode ser anterior à data da despesa.';
+    }
+    if (controle.value > hoje()) {
+      return 'A data de pagamento não pode ser posterior à data de hoje.';
+    }
+    return null;
   }
 
   private ajustarDataPagamento(status: PaymentStatus): void {

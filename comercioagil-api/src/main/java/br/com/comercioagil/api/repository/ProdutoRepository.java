@@ -15,4 +15,10 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long>, JpaSpec
             order by nome asc, produto_id asc
             """, nativeQuery = true)
     List<ProdutoEstoqueBaixoResponseDTO> buscarEstoqueBaixo();
+
+    boolean existsByNomeIgnoreCase(String nome);
+
+    boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
+
+    boolean existsByCategoriaId(Long categoriaId);
 }

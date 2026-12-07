@@ -1,4 +1,4 @@
-import { Component, computed, model, signal } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 import { Botao } from '../botao/botao';
 
 export interface Periodo {
@@ -28,6 +28,7 @@ function formatarData(data: string): string {
 })
 export class FiltroPeriodo {
   readonly valor = model<Periodo>({});
+  readonly alinhamento = input<'direita' | 'esquerda'>('direita');
 
   protected readonly aberto = signal(false);
   protected readonly inicio = signal('');

@@ -8,7 +8,7 @@
     [opcoes]="opcoesCliente()"
     [(valor)]="clienteId"
   />
-  <app-filtro-periodo [(valor)]="periodo" />
+  <app-filtro-periodo alinhamento="esquerda" [(valor)]="periodo" />
   @if (ehAdmin()) {
     <app-filtro rotulo="Responsável" icone="bi-person" [opcoes]="opcoesUsuario()" [(valor)]="usuarioId" />
   }

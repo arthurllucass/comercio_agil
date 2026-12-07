@@ -52,7 +52,7 @@ public class DespesaService {
 
     @Transactional
     public DespesaResponseDTO create(CreateDespesaDTO dto, Usuario usuario) {
-        validarPagamento(dto.statusPagamento(), dto.dataPagamento());
+        validarPagamento(dto.statusPagamento(), dto.dataDespesa(), dto.dataPagamento());
         Categoria categoria = findCategoriaDeDespesa(dto.categoriaId());
 
         Despesa despesa = despesaMapper.toEntity(dto);
@@ -65,7 +65,7 @@ public class DespesaService {
     @Transactional
     public DespesaResponseDTO update(Long id, UpdateDespesaDTO dto) {
         Despesa despesa = findEntityById(id);
-        validarPagamento(dto.statusPagamento(), dto.dataPagamento());
+        validarPagamento(dto.statusPagamento(), dto.dataDespesa(), dto.dataPagamento());
 
         if (!despesa.getCategoria().getId().equals(dto.categoriaId())) {
             despesa.setCategoria(findCategoriaDeDespesa(dto.categoriaId()));
@@ -110,13 +110,21 @@ public class DespesaService {
         return categoria;
     }
 
-    private void validarPagamento(PaymentStatus statusPagamento, LocalDate dataPagamento) {
+    private void validarPagamento(PaymentStatus statusPagamento, LocalDate dataDespesa, LocalDate dataPagamento) {
         if (statusPagamento == PaymentStatus.PAGO && dataPagamento == null) {
             throw new BusinessException("Informe a data de pagamento da despesa paga");
         }
 
         if (statusPagamento == PaymentStatus.PENDENTE && dataPagamento != null) {
             throw new BusinessException("Despesa pendente não pode ter data de pagamento");
+        }
+
+        if (dataPagamento != null && dataPagamento.isBefore(dataDespesa)) {
+            throw new BusinessException("A data de pagamento não pode ser anterior à data da despesa");
+        }
+
+        if (dataPagamento != null && dataPagamento.isAfter(LocalDate.now())) {
+            throw new BusinessException("A data de pagamento não pode ser posterior à data de hoje");
         }
     }
 }

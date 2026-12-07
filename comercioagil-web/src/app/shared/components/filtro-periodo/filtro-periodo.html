@@ -17,7 +17,7 @@
 
 @if (aberto()) {
   <div class="fundo" (click)="aberto.set(false)"></div>
-  <div class="menu" role="dialog" aria-label="Filtrar por período">
+  <div class="menu" role="dialog" aria-label="Filtrar por período" [class.esquerda]="alinhamento() === 'esquerda'">
     <div class="datas">
       <label>
         <span>De</span>

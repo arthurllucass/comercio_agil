@@ -10,6 +10,9 @@ import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
 import br.com.comercioagil.api.mapper.CategoriaMapper;
 import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.repository.CategoriaRepository;
+import br.com.comercioagil.api.repository.DespesaRepository;
+import br.com.comercioagil.api.repository.ProdutoRepository;
+import br.com.comercioagil.api.repository.ServicoRepository;
 import br.com.comercioagil.api.specification.CategoriaSpecification;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -22,11 +25,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
+    private final ProdutoRepository produtoRepository;
+    private final ServicoRepository servicoRepository;
+    private final DespesaRepository despesaRepository;
     private final CategoriaMapper categoriaMapper;
 
-    public CategoriaService(CategoriaMapper categoriaMapper, CategoriaRepository categoriaRepository) {
+    public CategoriaService(
+            CategoriaMapper categoriaMapper,
+            CategoriaRepository categoriaRepository,
+            ProdutoRepository produtoRepository,
+            ServicoRepository servicoRepository,
+            DespesaRepository despesaRepository) {
         this.categoriaMapper = categoriaMapper;
         this.categoriaRepository = categoriaRepository;
+        this.produtoRepository = produtoRepository;
+        this.servicoRepository = servicoRepository;
+        this.despesaRepository = despesaRepository;
     }
 
     private Categoria findEntityById(Long id) {
@@ -38,7 +52,8 @@ public class CategoriaService {
     @Transactional
     public CategoriaResponseDTO create(CreateCategoriaDTO dto) {
 
-        boolean existe = categoriaRepository.existsByNomeAndTipo(dto.nome(), dto.tipo());
+        boolean existe =
+                categoriaRepository.existsByNomeIgnoreCaseAndTipo(dto.nome().trim(), dto.tipo());
 
         if (existe) {
             throw new ResourceAlreadyExistsException("Já existe uma categoria com esse nome e tipo");
@@ -73,10 +88,15 @@ public class CategoriaService {
 
         Categoria categoria = findEntityById(id);
 
-        boolean existe = categoriaRepository.existsByNomeAndTipoAndIdNot(dto.nome(), dto.tipo(), id);
+        boolean existe = categoriaRepository.existsByNomeIgnoreCaseAndTipoAndIdNot(
+                dto.nome().trim(), dto.tipo(), id);
 
         if (existe) {
             throw new ResourceAlreadyExistsException("Já existe uma categoria com esse nome e tipo");
+        }
+
+        if (categoria.getTipo() != dto.tipo() && possuiVinculos(id)) {
+            throw new ResourceInUseException("Categoria possui registros vinculados e o tipo não pode ser alterado");
         }
 
         categoriaMapper.updateEntity(dto, categoria);
@@ -99,5 +119,11 @@ public class CategoriaService {
             throw new ResourceInUseException(
                     "Categoria possui registros vinculados e não pode ser excluída. Inative a categoria");
         }
+    }
+
+    private boolean possuiVinculos(Long categoriaId) {
+        return produtoRepository.existsByCategoriaId(categoriaId)
+                || servicoRepository.existsByCategoriaId(categoriaId)
+                || despesaRepository.existsByCategoriaId(categoriaId);
     }
 }

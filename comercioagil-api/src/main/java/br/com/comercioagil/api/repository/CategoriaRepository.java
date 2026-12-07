@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface CategoriaRepository extends JpaRepository<Categoria, Long>, JpaSpecificationExecutor<Categoria> {
 
-    boolean existsByNomeAndTipo(String nome, CategoryType tipo);
+    boolean existsByNomeIgnoreCaseAndTipo(String nome, CategoryType tipo);
 
-    boolean existsByNomeAndTipoAndIdNot(String nome, CategoryType tipo, Long id);
+    boolean existsByNomeIgnoreCaseAndTipoAndIdNot(String nome, CategoryType tipo, Long id);
 }

@@ -24,4 +24,6 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long>, JpaSpec
             where data_despesa between :inicio and :fim
             """, nativeQuery = true)
     BigDecimal somarDespesas(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    boolean existsByCategoriaId(Long categoriaId);
 }

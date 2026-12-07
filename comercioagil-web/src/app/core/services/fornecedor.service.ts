@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { CreateFornecedor, Fornecedor, FornecedorFiltro, UpdateFornecedor } from '../models/fornecedor.model';
-import { parametrosDeListagem } from '../utils/paginacao';
+import { TAMANHO_PAGINA_MAXIMO, buscarTodasAsPaginas, parametrosDeListagem } from '../utils/paginacao';
 
 @Injectable({ providedIn: 'root' })
 export class FornecedorService {
@@ -18,9 +18,11 @@ export class FornecedorService {
   }
 
   listarTodos(filtro: FornecedorFiltro): Observable<Fornecedor[]> {
-    return this.http
-      .get<Pagina<Fornecedor>>(this.url, { params: parametrosDeListagem(filtro, 0, 100, 'razaoSocial') })
-      .pipe(map((pagina) => pagina.content));
+    return buscarTodasAsPaginas((pagina) =>
+      this.http.get<Pagina<Fornecedor>>(this.url, {
+        params: parametrosDeListagem(filtro, pagina, TAMANHO_PAGINA_MAXIMO, 'razaoSocial'),
+      }),
+    );
   }
 
   criar(fornecedor: CreateFornecedor): Observable<Fornecedor> {

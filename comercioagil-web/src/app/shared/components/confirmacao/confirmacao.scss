@@ -31,16 +31,23 @@
   background: var(--danger-bg);
   color: var(--danger-solid);
   font-size: 23px;
+
+  &.primario {
+    background: var(--info-bg);
+    color: var(--info-fg);
+  }
 }
 
 .titulo {
   margin: 0 0 var(--space-6);
+  overflow-wrap: anywhere;
   font-size: var(--fs-17);
   font-weight: var(--fw-semibold);
 }
 
 .descricao {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--text-label);
   font-size: var(--fs-135);
   line-height: var(--lh-body);

@@ -39,7 +39,11 @@ public class DespesaController {
     @GetMapping
     public ResponseEntity<PagedModel<DespesaResponseDTO>> findAll(
             DespesaFilterDTO filtro,
-            @PageableDefault(size = 10, sort = "dataDespesa", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(
+                            size = 10,
+                            sort = {"dataDespesa", "id"},
+                            direction = Sort.Direction.DESC)
+                    Pageable pageable) {
         return ResponseEntity.ok(new PagedModel<>(despesaService.findAll(filtro, pageable)));
     }
 

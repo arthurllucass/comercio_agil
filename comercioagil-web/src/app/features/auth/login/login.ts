@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { rotaInicial } from '../../../core/layout/menu';
 import { AuthService } from '../../../core/services/auth.service';
+import { mensagemDeErro } from '../../../core/utils/erro-api';
 
 type CampoLogin = 'email' | 'senha';
 
@@ -61,14 +62,8 @@ export class Login {
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
         next: () => this.router.navigateByUrl(rotaInicial(this.authService.usuario()?.role)),
-        error: (erro: HttpErrorResponse) => this.erroLogin.set(this.mensagemDeErro(erro)),
+        error: (erro: HttpErrorResponse) =>
+          this.erroLogin.set(mensagemDeErro(erro, 'Não foi possível entrar. Tente novamente.')),
       });
-  }
-
-  private mensagemDeErro(erro: HttpErrorResponse): string {
-    if (erro.status === 0 || erro.status >= 500) {
-      return 'Não foi possível conectar ao servidor. Tente novamente em instantes.';
-    }
-    return erro.error?.error ?? 'Não foi possível entrar. Tente novamente.';
   }
 }

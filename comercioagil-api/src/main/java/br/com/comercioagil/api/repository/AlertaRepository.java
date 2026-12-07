@@ -16,6 +16,8 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long>, JpaSpecif
     @EntityGraph(attributePaths = "produto")
     Page<Alerta> findAll(Specification<Alerta> specification, Pageable pageable);
 
+    void deleteByProdutoId(Long produtoId);
+
     @Procedure(procedureName = "gerar_alertas_reposicao")
     void gerarAlertasReposicao(@Param("p_produto_id") Long produtoId);
 }

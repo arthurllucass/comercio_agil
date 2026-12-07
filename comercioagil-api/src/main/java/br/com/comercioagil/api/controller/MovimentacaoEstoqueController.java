@@ -57,7 +57,11 @@ public class MovimentacaoEstoqueController {
     @GetMapping
     public ResponseEntity<PagedModel<MovimentacaoEstoqueResponseDTO>> findAll(
             MovimentacaoEstoqueFilterDTO filtro,
-            @PageableDefault(size = 10, sort = "dataMovimentacao", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(
+                            size = 10,
+                            sort = {"dataMovimentacao", "id"},
+                            direction = Sort.Direction.DESC)
+                    Pageable pageable) {
 
         Page<MovimentacaoEstoqueResponseDTO> movimentacoes = movimentacaoEstoqueService.findAll(filtro, pageable);
 

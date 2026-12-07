@@ -140,6 +140,9 @@ export class ProdutoForm implements OnInit {
       },
       error: (erro: HttpErrorResponse) => {
         const campos = errosDeCampo(erro);
+        if (erro.status === 409) {
+          campos['nome'] = mensagemDeErro(erro);
+        }
         this.errosServidor.set(campos);
         this.erroGeral.set(Object.keys(campos).length > 0 ? null : mensagemDeErro(erro));
       },

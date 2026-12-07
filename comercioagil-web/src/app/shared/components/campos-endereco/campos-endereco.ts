@@ -7,6 +7,7 @@ import { Endereco } from '../../../core/models/endereco.model';
 import { EnderecoService } from '../../../core/services/endereco.service';
 import { MascaraDirective } from '../../directives/mascara.directive';
 import { UFS } from '../../utils/uf';
+import { validadorObrigatorio } from '../../validators/obrigatorio.validator';
 import { Campo } from '../campo/campo';
 
 export type CampoEndereco = 'cep' | 'logradouro' | 'numero' | 'complemento' | 'bairro' | 'cidade' | 'uf';
@@ -14,11 +15,11 @@ export type CampoEndereco = 'cep' | 'logradouro' | 'numero' | 'complemento' | 'b
 export function grupoEndereco(fb: FormBuilder) {
   return fb.nonNullable.group({
     cep: ['', [Validators.required, Validators.minLength(8)]],
-    logradouro: ['', [Validators.required, Validators.maxLength(150)]],
-    numero: ['', [Validators.required, Validators.maxLength(20)]],
+    logradouro: ['', [validadorObrigatorio, Validators.maxLength(150)]],
+    numero: ['', [validadorObrigatorio, Validators.maxLength(20)]],
     complemento: ['', Validators.maxLength(100)],
-    bairro: ['', [Validators.required, Validators.maxLength(100)]],
-    cidade: ['', [Validators.required, Validators.maxLength(100)]],
+    bairro: ['', [validadorObrigatorio, Validators.maxLength(100)]],
+    cidade: ['', [validadorObrigatorio, Validators.maxLength(100)]],
     uf: ['', Validators.required],
   });
 }

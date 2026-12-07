@@ -5,6 +5,7 @@ import br.com.comercioagil.api.dto.produto.request.CreateProdutoDTO;
 import br.com.comercioagil.api.dto.produto.request.UpdateProdutoDTO;
 import br.com.comercioagil.api.dto.produto.response.ProdutoResponseDTO;
 import br.com.comercioagil.api.exceptions.BusinessException;
+import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
 import br.com.comercioagil.api.mapper.ProdutoMapper;
@@ -25,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProdutoService {
+
+    private static final String NOME_DUPLICADO = "Já existe um produto com esse nome";
 
     private final ProdutoRepository produtoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -47,6 +50,10 @@ public class ProdutoService {
 
     @Transactional
     public ProdutoResponseDTO create(CreateProdutoDTO dto) {
+        if (produtoRepository.existsByNomeIgnoreCase(dto.nome().trim())) {
+            throw new ResourceAlreadyExistsException(NOME_DUPLICADO);
+        }
+
         Categoria categoria = findCategoriaValida(dto.categoriaId());
 
         Produto produto = produtoMapper.toEntity(dto);
@@ -76,6 +83,10 @@ public class ProdutoService {
     public ProdutoResponseDTO update(Long id, UpdateProdutoDTO dto) {
         Produto produto = findEntityById(id);
 
+        if (produtoRepository.existsByNomeIgnoreCaseAndIdNot(dto.nome().trim(), id)) {
+            throw new ResourceAlreadyExistsException(NOME_DUPLICADO);
+        }
+
         if (!produto.getQuantidadeEstoque().equals(dto.quantidadeEstoque())
                 && movimentacaoEstoqueRepository.existsByProdutoId(id)) {
             throw new BusinessException(
@@ -100,6 +111,7 @@ public class ProdutoService {
         Produto produto = findEntityById(id);
 
         try {
+            alertaRepository.deleteByProdutoId(id);
             produtoRepository.delete(produto);
             produtoRepository.flush();
         } catch (DataIntegrityViolationException exception) {

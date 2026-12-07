@@ -24,14 +24,7 @@
       </div>
       <div class="acoes">
         @if (podePagar()) {
-          <app-botao
-            variante="secundario"
-            icone="bi-cash"
-            [carregando]="registrandoPagamento()"
-            (click)="marcarComoPago()"
-          >
-            Marcar como pago
-          </app-botao>
+          <app-botao variante="secundario" icone="bi-cash" (click)="marcarComoPago()">Marcar como pago</app-botao>
         }
         @if (podeCancelar()) {
           <app-botao variante="perigo-contorno" icone="bi-x-circle" (click)="cancelar()">Cancelar venda</app-botao>

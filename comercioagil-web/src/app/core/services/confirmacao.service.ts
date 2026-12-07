@@ -6,6 +6,7 @@ export interface OpcoesConfirmacao {
   descricao: string;
   rotuloConfirmar?: string;
   icone?: string;
+  tom?: 'perigo' | 'primario';
   acao: () => Observable<unknown>;
 }
 
