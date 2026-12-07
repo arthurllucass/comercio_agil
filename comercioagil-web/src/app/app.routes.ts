@@ -42,6 +42,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/servicos/servico-lista/servico-lista').then((m) => m.ServicoLista),
       },
       {
+        path: 'estoque/movimentacoes',
+        data: { grupo: 'Estoque', titulo: 'Movimentações' },
+        loadComponent: () =>
+          import('./features/movimentacoes/movimentacao-lista/movimentacao-lista').then((m) => m.MovimentacaoLista),
+      },
+      {
         path: 'estoque/fornecedores',
         data: { grupo: 'Estoque', titulo: 'Fornecedores' },
         loadComponent: () =>

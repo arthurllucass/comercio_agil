@@ -3,7 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
-import { MovimentacaoEstoque, MovimentacaoEstoqueFiltro } from '../models/movimentacao-estoque.model';
+import {
+  CreateMovimentacaoEstoque,
+  MovimentacaoEstoque,
+  MovimentacaoEstoqueFiltro,
+} from '../models/movimentacao-estoque.model';
 import { parametrosDeListagem } from '../utils/paginacao';
 
 @Injectable({ providedIn: 'root' })
@@ -20,5 +24,9 @@ export class MovimentacaoEstoqueService {
     return this.http.get<Pagina<MovimentacaoEstoque>>(this.url, {
       params: parametrosDeListagem(filtro, pagina, tamanho, ordenacao),
     });
+  }
+
+  registrar(movimentacao: CreateMovimentacaoEstoque): Observable<MovimentacaoEstoque> {
+    return this.http.post<MovimentacaoEstoque>(this.url, movimentacao);
   }
 }

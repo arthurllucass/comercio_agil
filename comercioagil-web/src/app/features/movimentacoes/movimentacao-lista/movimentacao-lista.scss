@@ -1,0 +1,22 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.quantidade {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  &.entrada {
+    color: var(--success-fg);
+  }
+
+  &.saida {
+    color: var(--danger-fg);
+  }
+}

@@ -530,7 +530,9 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
 | IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
 | TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
-| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo. Listas longas rolam dentro do menu (até 320px de altura) |
+| TabBar de navegação | `app-abas-navegacao` | Mesmo visual do `app-abas`, mas cada aba é um link de rota (`rotulo`, `rota`, `icone`), marcada quando a rota é a atual. As abas de Estoque ficam em `features/estoque/abas-estoque.ts` |
+| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo. Listas longas rolam dentro do menu (até 320px de altura). `alinhamento="esquerda"` abre o menu a partir da borda esquerda, para filtros no começo da barra |
+| Filtro de período | `app-filtro-periodo` | Botão "Período" (`calendar`) com menu de 300px: campos De e Até, "Limpar" e "Aplicar". `[(valor)]` recebe `{ inicio, fim }` em `aaaa-mm-dd`. Com filtro, o botão mostra "Período: 01/11/2026 – 30/11/2026". Data final antes da inicial mostra o erro e desabilita "Aplicar" |
 | Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
 | DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas` (com `largura`, `centralizada` ou `direita`), o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
 | Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
@@ -850,7 +852,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 - O sino leva a Alertas e mostra o ponto vermelho quando há não lidos. O chip do usuário leva ao Perfil.
 
 ### 12.3 Abas
-- **Estoque:** a TabBar (Visão geral · Movimentações · Fornecedores) navega entre telas.
+- **Estoque:** a TabBar de navegação (`app-abas-navegacao`: Visão geral `building` · Movimentações `arrow-left-right` · Fornecedores `truck`) fica no topo das três telas e navega entre elas.
 - **Clientes, Vendas, Categorias e Relatórios:** a TabBar filtra a própria lista.
 
 ---
@@ -897,8 +899,8 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | **Clientes** | Todos · Pessoa física · Pessoa jurídica (com contador, que acompanha a busca e a situação) | Situação; a busca procura por nome, CPF ou CNPJ | Adicionar | Nome e contato (avatar, nome e e-mail ou "Sem e-mail") · CPF / CNPJ (formatado, com o tipo de pessoa abaixo) · Telefone · Cidade / UF · Situação · Cadastro. O tipo fica abaixo do documento, e não numa coluna própria, para sobrar espaço para o nome. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
 | **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
-| **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
-| **Fornecedores** | (abas de Estoque, quando Visão geral e Movimentações existirem) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
+| **Movimentações** | (abas de Estoque) | Produto · Tipo · Período · Responsável (só ADMIN, que pode listar usuários); sem busca | Registrar movimentação | Data e hora · Produto · Tipo (badge Entrada `success` / Saída `danger`) · Quantidade (+verde / −vermelho) · Fornecedor (ou "—") · Responsável. Sem coluna de ações nem drawer: movimentação não é editada nem excluída. "Origem/documento" fica de fora porque a API não guarda a origem |
+| **Fornecedores** | (abas de Estoque) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
 | **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
 | **Usuários** (só ADMIN) | — | Perfil · Situação; a busca procura por nome, CPF ou e-mail | Novo usuário | Usuário (avatar, nome e e-mail) · CPF (formatado) · Perfil de acesso (badge dark/neutral) · Situação · Cadastro. Ações: editar, redefinir senha (`key`) e excluir. Na linha do próprio usuário logado aparece "(você)" e só a ação de editar |
@@ -1009,6 +1011,7 @@ O formulário do cliente é um modal (§14.1), como o de fornecedores, e não um
 Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
 
 ### 14.2 Registrar movimentação (modal 880, raio 18)
+Implementado em `features/movimentacoes/movimentacao-form/` como abaixo, com estas diferenças: sem os campos Data e Observação (a API registra a data do momento e não guarda observação); Fornecedor opcional nos dois tipos, só com fornecedores ativos (a regra do sistema permite fornecedor em entrada e saída); Produto só com produtos ativos, com o saldo ao lado do nome. O modal abre no produto do filtro de Produto da lista, se houver, ou no primeiro produto ativo. As setas do painel percorrem os produtos de forma circular. Saída maior que o saldo mostra "Saldo insuficiente. Estoque atual: X un." na quantidade e não chama a API. Toast: "Movimentação registrada com sucesso.". A nota mostra o e-mail do responsável (o token não traz o nome).
 - **Painel ink (290):**
   - Navegação de produto (chevrons 30) e área de imagem de 150px com ícone 64.
   - Nome 15,5/600, InfoList (Identificador · Estoque atual · Estoque mínimo).
@@ -1027,7 +1030,7 @@ Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A ediç�
 | Produto | Ícone `box-seam` · categoria · situação | Estoque (Quantidade atual, Estoque mínimo, Situação do estoque) · Informações (Categoria, Preço de venda, Data de cadastro, Identificador com o UUID completo) · Descrição · Movimentações recentes (as 5 mais recentes: data e hora, fornecedor ou "Sem fornecedor" · responsável, e a quantidade em verde "+10 un." na entrada ou vermelho "−3 un." na saída) |
 | Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
-| Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
+| Movimentação | (não implementado: a linha da tabela já mostra todos os dados da movimentação) | — |
 
 ### 14.4 Confirmação de exclusão
 Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído com sucesso.".

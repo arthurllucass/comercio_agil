@@ -1,0 +1,16 @@
+<nav class="abas" [attr.aria-label]="rotulo()">
+  @for (aba of abas(); track aba.rota) {
+    <a
+      class="aba"
+      [routerLink]="aba.rota"
+      routerLinkActive="ativa"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      @if (aba.icone) {
+        <i [class]="'bi ' + aba.icone" aria-hidden="true"></i>
+      }
+      {{ aba.rotulo }}
+    </a>
+  }
+</nav>
