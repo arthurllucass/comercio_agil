@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type VarianteBotaoIcone = 'neutro' | 'perigo' | 'contorno';
+export type VarianteBotaoIcone = 'neutro' | 'perigo' | 'contorno' | 'destaque';
 
 @Component({
   imports: [],

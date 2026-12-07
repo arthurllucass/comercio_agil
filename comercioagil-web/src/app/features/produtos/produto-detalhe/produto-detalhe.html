@@ -88,6 +88,8 @@
 
   <ng-container ngProjectAs="[rodape]">
     <app-botao variante="secundario" [bloco]="true" (click)="fechar.emit()">Fechar</app-botao>
-    <app-botao icone="bi-pencil" [bloco]="true" (click)="editar.emit(produto())">Editar</app-botao>
+    @if (comEditar()) {
+      <app-botao icone="bi-pencil" [bloco]="true" (click)="editar.emit(produto())">Editar</app-botao>
+    }
   </ng-container>
 </app-drawer>

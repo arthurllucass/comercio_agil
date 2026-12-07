@@ -1,4 +1,4 @@
-<section class="ca-card" [class.ca-recarregando]="recurso().isLoading()">
+<section class="ca-card" [class.ca-recarregando]="recurso().isLoading() || carregando()">
   @if (recurso().error()) {
     <p class="ca-aviso-erro">{{ mensagemErro() }}</p>
   } @else {
@@ -24,7 +24,7 @@
           } @empty {
             <tr>
               <td class="ca-tabela-vazio" [attr.colspan]="totalColunas()">
-                @if (recurso().isLoading()) {
+                @if (recurso().isLoading() || carregando()) {
                   Carregando…
                 } @else {
                   <strong>Nenhum registro encontrado</strong>

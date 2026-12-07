@@ -1,0 +1,125 @@
+<app-abas-navegacao rotulo="Telas de estoque" [abas]="abasEstoque" />
+
+<div class="indicadores">
+  @let kpis = indicadores();
+  <app-kpi
+    rotulo="Produtos ativos"
+    icone="bi-box-seam"
+    tom="info"
+    [valor]="kpis.ativos"
+    [rodape]="'Em ' + kpis.categorias + (kpis.categorias === 1 ? ' categoria de produto' : ' categorias de produto')"
+  />
+  <app-kpi
+    rotulo="Unidades em estoque"
+    icone="bi-stack"
+    tom="blue"
+    [valor]="kpis.unidades.toLocaleString('pt-BR')"
+    [rodape]="'Valor de venda: ' + (kpis.valor | currency)"
+  />
+  <app-kpi
+    rotulo="Estoque baixo"
+    icone="bi-exclamation-triangle"
+    tom="warning"
+    [valor]="kpis.baixo"
+    rodape="No mínimo definido ou abaixo dele"
+  />
+  <app-kpi
+    rotulo="Sem estoque"
+    icone="bi-slash-circle"
+    tom="danger"
+    [valor]="kpis.semEstoque"
+    rodape="Reposição urgente"
+  />
+</div>
+
+<div class="ca-barra">
+  <app-campo-busca
+    placeholder="Procure por produto, identificador ou categoria…"
+    rotulo="Buscar produtos no estoque"
+    (buscar)="busca.set($event)"
+  />
+  <app-filtro
+    rotulo="Situação do estoque"
+    icone="bi-exclamation-triangle"
+    rotuloTodos="Todas"
+    [opcoes]="opcoesSituacao"
+    [(valor)]="situacao"
+  />
+  <app-filtro
+    rotulo="Categoria"
+    icone="bi-tags"
+    rotuloTodos="Todas"
+    [opcoes]="opcoesCategoria()"
+    [(valor)]="categoriaId"
+  />
+  <app-botao variante="secundario" icone="bi-arrow-up-right" (click)="registrar('SAIDA')">Registrar saída</app-botao>
+  <app-botao icone="bi-arrow-down-left" (click)="registrar('ENTRADA')">Registrar entrada</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="tabela"
+  [carregando]="carregando()"
+  [larguraMinima]="960"
+  [comAcoes]="true"
+  mensagemErro="Não foi possível carregar o estoque. Tente novamente em instantes."
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="tabela" let-linha>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone icone="bi-box-seam" />
+        <div>
+          <span class="ca-texto-principal">{{ linha.produto.nome }}</span>
+          <span class="ca-texto-secundario">#{{ identificadorCurto(linha.produto.uuid) }}</span>
+        </div>
+      </div>
+    </td>
+    <td>{{ linha.categoria }}</td>
+    <td>
+      <div class="nivel">
+        <div class="nivel-texto">
+          <span class="nivel-quantidade">{{ linha.produto.quantidadeEstoque }} un.</span>
+          <span [class]="'nivel-rotulo tom-' + linha.situacao.tom">{{ linha.situacao.rotulo }}</span>
+        </div>
+        <app-barra-progresso [valor]="linha.nivel" [tom]="linha.situacao.tom" />
+      </div>
+    </td>
+    <td class="text-center">{{ linha.produto.estoqueMinimo }} un.</td>
+    <td class="text-end">
+      <span class="ca-valor">{{ linha.valor | currency }}</span>
+    </td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone
+          icone="bi-plus-square"
+          titulo="Registrar entrada"
+          variante="destaque"
+          (click)="registrar('ENTRADA', linha.produto.id)"
+        />
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(linha)" />
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as linha) {
+  <app-produto-detalhe
+    [produto]="linha.produto"
+    [categoria]="linha.categoria"
+    [comEditar]="false"
+    (fechar)="detalhe.set(null)"
+  />
+}
+
+@if (movimentacao(); as aberta) {
+  <app-movimentacao-form
+    [produtos]="produtosAtivos()"
+    [fornecedores]="fornecedores()"
+    [produtoInicial]="aberta.produtoId"
+    [tipoInicial]="aberta.tipo"
+    (fechar)="movimentacao.set(null)"
+    (salvo)="aoRegistrar()"
+  />
+}

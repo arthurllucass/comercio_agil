@@ -19,6 +19,7 @@ export class ProdutoDetalhe {
 
   readonly produto = input.required<Produto>();
   readonly categoria = input.required<string>();
+  readonly comEditar = input(true);
   readonly fechar = output<void>();
   readonly editar = output<Produto>();
 

@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: 18px var(--space-20);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.rotulo {
+  color: var(--text-label);
+  font-size: var(--fs-13);
+}
+
+.icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-tile);
+  font-size: 17px;
+
+  @each $tom in "info", "blue", "warning", "danger", "success", "rose" {
+    &.tom-#{$tom} {
+      background: var(--#{$tom}-bg);
+      color: var(--#{$tom}-fg);
+    }
+  }
+}
+
+.valor {
+  color: var(--text-primary);
+  font: var(--type-kpi);
+  letter-spacing: -0.02em;
+}
+
+.rodape {
+  color: var(--text-muted);
+  font-size: var(--fs-125);
+}

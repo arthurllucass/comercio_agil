@@ -51,3 +51,11 @@
     background: #f6f6f9;
   }
 }
+
+.destaque {
+  color: var(--violet-700);
+
+  &:hover:not(:disabled) {
+    background: var(--violet-50);
+  }
+}
