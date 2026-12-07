@@ -1,0 +1,89 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar despesa' : 'Nova despesa'"
+  subtitulo="Registre despesas administrativas e operacionais."
+  (fechar)="fechar.emit()"
+>
+  <form id="form-despesa" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo
+      rotulo="Descrição"
+      [obrigatorio]="true"
+      [largo]="true"
+      [erro]="erro('descricao')"
+      [dica]="form.controls.descricao.value.length + '/1000'"
+    >
+      <textarea
+        class="ca-input"
+        formControlName="descricao"
+        rows="3"
+        maxlength="1000"
+        placeholder="Ex.: Conta de energia elétrica da loja"
+      ></textarea>
+    </app-campo>
+
+    <app-campo rotulo="Categoria" [obrigatorio]="true" [erro]="erro('categoriaId')">
+      <select class="form-select ca-input" formControlName="categoriaId">
+        <option [ngValue]="null" disabled>Selecione a categoria</option>
+        @for (opcao of opcoesCategoria(); track opcao.id) {
+          <option [ngValue]="opcao.id">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </app-campo>
+
+    <app-campo rotulo="Valor (R$)" [obrigatorio]="true" [erro]="erro('valor')">
+      <app-campo-moeda formControlName="valor" />
+    </app-campo>
+
+    <app-campo rotulo="Data da despesa" [obrigatorio]="true" [erro]="erro('dataDespesa')">
+      <input class="ca-input" type="date" formControlName="dataDespesa" />
+    </app-campo>
+
+    <app-campo rotulo="Situação do pagamento" [obrigatorio]="true" [erro]="erro('statusPagamento')">
+      <select class="form-select ca-input" formControlName="statusPagamento">
+        <option value="PENDENTE">Pendente</option>
+        <option value="PAGO">Pago</option>
+      </select>
+    </app-campo>
+
+    <app-campo
+      rotulo="Data do pagamento"
+      [obrigatorio]="form.controls.statusPagamento.value === 'PAGO'"
+      [erro]="erro('dataPagamento')"
+      [dica]="
+        form.controls.statusPagamento.value === 'PAGO'
+          ? undefined
+          : 'Disponível quando a despesa estiver paga.'
+      "
+    >
+      <input class="ca-input" type="date" formControlName="dataPagamento" />
+    </app-campo>
+
+    <app-campo rotulo="Usuário responsável">
+      <input class="ca-input" [value]="responsavel()" disabled />
+    </app-campo>
+
+    @if (despesa(); as despesa) {
+      <app-campo rotulo="Registrada em">
+        <input class="ca-input" [value]="despesa.dataCriacao | date: 'dd/MM/yyyy'" disabled />
+      </app-campo>
+    }
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao
+      tipo="submit"
+      formulario="form-despesa"
+      icone="bi-check-lg"
+      [carregando]="salvando()"
+    >
+      {{ edicao() ? 'Salvar alterações' : 'Registrar despesa' }}
+    </app-botao>
+  </ng-container>
+</app-modal>
