@@ -1,0 +1,82 @@
+<div class="ca-barra">
+  <app-campo-busca
+    placeholder="Procure pela descrição da despesa…"
+    rotulo="Buscar despesas"
+    (buscar)="descricao.set($event)"
+  />
+  <app-filtro
+    rotulo="Categoria"
+    icone="bi-grid"
+    [opcoes]="opcoesCategoria()"
+    [(valor)]="categoriaId"
+  />
+  <app-filtro-periodo [(valor)]="periodo" />
+  <app-filtro
+    rotulo="Pagamento"
+    icone="bi-cash-coin"
+    [opcoes]="opcoesPagamento"
+    [(valor)]="statusPagamento"
+  />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Nova despesa</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="despesas"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="despesas" let-despesa>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone icone="bi-receipt" />
+        <div class="despesa">
+          <span class="ca-texto-principal descricao">{{ despesa.descricao }}</span>
+          <span class="categoria">{{ despesa.categoriaNome }}</span>
+        </div>
+      </div>
+    </td>
+    <td class="text-end">
+      <span class="ca-valor">{{ despesa.valor | currency }}</span>
+    </td>
+    <td class="text-center">{{ despesa.dataDespesa | date: 'dd/MM/yyyy' }}</td>
+    <td class="text-center">
+      {{ despesa.dataPagamento ? (despesa.dataPagamento | date: 'dd/MM/yyyy') : '—' }}
+    </td>
+    <td class="text-center">
+      @if (despesa.statusPagamento === 'PAGO') {
+        <app-badge tom="success">Pago</app-badge>
+      } @else {
+        <app-badge tom="warning">Pendente</app-badge>
+      }
+    </td>
+    <td>{{ despesa.usuarioNome }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(despesa)" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(despesa)" />
+        <app-botao-icone
+          icone="bi-trash3"
+          titulo="Excluir"
+          variante="perigo"
+          (click)="excluir(despesa)"
+        />
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as despesa) {
+  <app-despesa-detalhe [despesa]="despesa" (fechar)="detalhe.set(null)" (editar)="editar($event)" />
+}
+
+@if (formulario(); as aberto) {
+  <app-despesa-form
+    [despesa]="aberto.despesa"
+    [categorias]="categorias.value() ?? []"
+    (fechar)="formulario.set(null)"
+    (salvo)="aoSalvar()"
+  />
+}
