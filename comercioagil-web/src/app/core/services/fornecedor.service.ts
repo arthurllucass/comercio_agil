@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { CreateFornecedor, Fornecedor, FornecedorFiltro, UpdateFornecedor } from '../models/fornecedor.model';
@@ -15,6 +15,12 @@ export class FornecedorService {
     return this.http.get<Pagina<Fornecedor>>(this.url, {
       params: parametrosDeListagem(filtro, pagina, tamanho),
     });
+  }
+
+  listarTodos(filtro: FornecedorFiltro): Observable<Fornecedor[]> {
+    return this.http
+      .get<Pagina<Fornecedor>>(this.url, { params: parametrosDeListagem(filtro, 0, 100, 'razaoSocial') })
+      .pipe(map((pagina) => pagina.content));
   }
 
   criar(fornecedor: CreateFornecedor): Observable<Fornecedor> {

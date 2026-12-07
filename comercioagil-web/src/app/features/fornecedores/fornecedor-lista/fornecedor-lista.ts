@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmacaoService } from '../../../core/services/confirmacao.service';
 import { FornecedorService } from '../../../core/services/fornecedor.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { AbasNavegacao } from '../../../shared/components/abas-navegacao/abas-navegacao';
 import { Badge } from '../../../shared/components/badge/badge';
 import { BlocoIcone } from '../../../shared/components/bloco-icone/bloco-icone';
 import { Botao } from '../../../shared/components/botao/botao';
@@ -18,11 +19,13 @@ import { LinhaTabela } from '../../../shared/components/tabela/linha-tabela';
 import { ColunaTabela, Tabela } from '../../../shared/components/tabela/tabela';
 import { DocumentoPipe } from '../../../shared/pipes/documento.pipe';
 import { UFS } from '../../../shared/utils/uf';
+import { ABAS_ESTOQUE } from '../../estoque/abas-estoque';
 import { FornecedorDetalhe } from '../fornecedor-detalhe/fornecedor-detalhe';
 import { FornecedorForm } from '../fornecedor-form/fornecedor-form';
 
 @Component({
   imports: [
+    AbasNavegacao,
     Badge,
     BlocoIcone,
     Botao,
@@ -47,6 +50,7 @@ export class FornecedorLista {
   private readonly confirmacao = inject(ConfirmacaoService);
   private readonly toast = inject(ToastService);
 
+  protected readonly abasEstoque = ABAS_ESTOQUE;
   protected readonly ehAdmin = computed(() => this.authService.usuario()?.role === 'ADMIN');
   protected readonly colunas: ColunaTabela[] = [
     { rotulo: 'Razão social' },

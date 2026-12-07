@@ -13,6 +13,13 @@ export interface MovimentacaoEstoque {
   dataMovimentacao: string;
 }
 
+export interface CreateMovimentacaoEstoque {
+  produtoId: number;
+  fornecedorId: number | null;
+  tipo: MovementType;
+  quantidade: number;
+}
+
 export interface MovimentacaoEstoqueFiltro {
   produtoId?: number;
   tipo?: MovementType;

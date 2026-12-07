@@ -17,7 +17,7 @@
 
 @if (aberto()) {
   <div class="fundo" (click)="aberto.set(false)"></div>
-  <div class="menu" role="listbox" [attr.aria-label]="rotulo()">
+  <div class="menu" role="listbox" [class.esquerda]="alinhamento() === 'esquerda'" [attr.aria-label]="rotulo()">
     <button class="item" type="button" role="option" [attr.aria-selected]="!selecionada()" (click)="escolher(undefined)">
       {{ rotuloTodos() }}
       @if (!selecionada()) {
