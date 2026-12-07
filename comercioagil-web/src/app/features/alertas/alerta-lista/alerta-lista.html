@@ -1,0 +1,92 @@
+<section class="alertas">
+  <nav class="trilho" aria-label="Categorias de alertas">
+    @for (item of categorias; track item.rotulo) {
+      <button
+        class="categoria"
+        type="button"
+        [class.ativa]="item === categoria()"
+        [attr.aria-pressed]="item === categoria()"
+        (click)="categoria.set(item)"
+      >
+        <span class="circulo"><i [class]="'bi ' + item.icone" aria-hidden="true"></i></span>
+        <span class="textos">
+          <span class="titulo">{{ item.rotulo }}</span>
+          <span class="sub">{{ item.descricao }}</span>
+        </span>
+        @if (totalAtivos.value(); as total) {
+          <span class="contador">{{ total.page.totalElements }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  <div class="lista" [class.recarregando]="alertas.isLoading()">
+    <header class="lista-cabecalho">
+      <div>
+        <h2 class="lista-titulo">{{ categoria().rotulo }}</h2>
+        <p class="lista-sub">
+          {{ naoLidos() }} {{ naoLidos() === 1 ? 'não lido' : 'não lidos' }} · gerados
+          automaticamente a partir de vendas, estoque e despesas
+        </p>
+      </div>
+      <div class="lista-acoes">
+        <button
+          class="interruptor"
+          type="button"
+          role="switch"
+          [attr.aria-checked]="somenteNaoLidos()"
+          (click)="alternarSomenteNaoLidos()"
+        >
+          <span class="trilho-interruptor" [class.ligado]="somenteNaoLidos()">
+            <span class="botao-interruptor"></span>
+          </span>
+          Somente não lidos
+        </button>
+        <app-botao
+          variante="secundario"
+          icone="bi-check2-all"
+          [carregando]="marcandoTodos()"
+          [desabilitado]="naoLidos() === 0"
+          (click)="marcarTodosComoLidos()"
+        >
+          Marcar todos como lidos
+        </app-botao>
+      </div>
+    </header>
+
+    @if (alertas.error()) {
+      <p class="ca-aviso-erro">
+        Não foi possível carregar os alertas. Tente novamente em instantes.
+      </p>
+    } @else if (alertas.value(); as resultado) {
+      @for (alerta of resultado.content; track alerta.id) {
+        <app-alerta-card
+          [alerta]="alerta"
+          [icone]="tipoDoAlerta(alerta.tipo).icone"
+          [categoria]="tipoDoAlerta(alerta.tipo).rotulo"
+          [marcando]="marcandoId() === alerta.id || marcandoTodos()"
+          (marcarComoLido)="marcarComoLido($event)"
+        />
+      } @empty {
+        <div class="vazio">
+          <span class="vazio-icone"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+          <strong>Tudo em dia por aqui</strong>
+          <span>
+            {{
+              somenteNaoLidos()
+                ? 'Nenhum alerta não lido no momento.'
+                : 'Nenhum alerta ativo no momento.'
+            }}
+          </span>
+        </div>
+      }
+      <app-paginacao
+        [pagina]="resultado.page"
+        (mudarPagina)="pagina.set($event)"
+        (mudarTamanho)="tamanho.set($event)"
+      />
+    } @else {
+      <p class="carregando">Carregando…</p>
+    }
+  </div>
+</section>
