@@ -19,6 +19,7 @@ export class Filtro<T> {
   readonly opcoes = input.required<OpcaoFiltro<T>[]>();
   readonly icone = input('bi-funnel');
   readonly rotuloTodos = input('Todos');
+  readonly alinhamento = input<'direita' | 'esquerda'>('direita');
   readonly valor = model<T | undefined>(undefined);
 
   protected readonly aberto = signal(false);

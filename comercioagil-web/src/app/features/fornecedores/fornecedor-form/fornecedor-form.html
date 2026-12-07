@@ -1,0 +1,92 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar fornecedor' : 'Novo fornecedor'"
+  subtitulo="Dados cadastrais, contato e endereço."
+  [largura]="680"
+  (fechar)="fechar.emit()"
+>
+  <form id="form-fornecedor" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <h3 class="ca-secao-titulo titulo-grupo">Dados cadastrais</h3>
+
+    <app-campo rotulo="Razão social" [obrigatorio]="true" [largo]="true" [erro]="erro('razaoSocial')">
+      <input
+        class="ca-input"
+        formControlName="razaoSocial"
+        placeholder="Ex.: Distribuidora Tech Brasil Ltda."
+        maxlength="150"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    <app-campo rotulo="CNPJ" [obrigatorio]="true" [largo]="true" [erro]="erro('cnpj')" [dica]="dicaCnpj() ?? undefined">
+      <div class="campo-com-acao">
+        <input
+          class="ca-input"
+          formControlName="cnpj"
+          appMascara="cnpj"
+          placeholder="00.000.000/0000-00"
+          autocomplete="off"
+        />
+        <app-botao
+          variante="secundario"
+          icone="bi-search"
+          [carregando]="consultandoCnpj()"
+          [desabilitado]="!podeConsultarCnpj()"
+          (click)="consultarCnpj()"
+        >
+          Consultar CNPJ
+        </app-botao>
+      </div>
+    </app-campo>
+
+    <app-campo rotulo="E-mail" [erro]="erro('email')">
+      <input
+        class="ca-input"
+        type="email"
+        formControlName="email"
+        placeholder="contato@fornecedor.com.br"
+        maxlength="150"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    <app-campo rotulo="Telefone" [obrigatorio]="true" [erro]="erro('telefone')">
+      <input
+        class="ca-input"
+        formControlName="telefone"
+        appMascara="telefone"
+        placeholder="(00) 0000-0000"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    @if (fornecedor(); as fornecedor) {
+      <app-campo rotulo="Situação">
+        <select class="form-select ca-input" formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </app-campo>
+
+      <app-campo rotulo="Data de cadastro">
+        <input class="ca-input" [value]="fornecedor.dataCriacao | date: 'dd/MM/yyyy'" disabled />
+      </app-campo>
+    }
+
+    <app-campos-endereco [grupo]="form.controls.endereco" [enviado]="enviado()" [errosServidor]="errosServidor()" />
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-fornecedor" icone="bi-check-lg" [carregando]="salvando()">
+      {{ edicao() ? 'Salvar alterações' : 'Cadastrar' }}
+    </app-botao>
+  </ng-container>
+</app-modal>

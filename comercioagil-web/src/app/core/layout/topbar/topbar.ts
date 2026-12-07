@@ -2,6 +2,9 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { Avatar } from '../../../shared/components/avatar/avatar';
+import { Badge } from '../../../shared/components/badge/badge';
+import { NOMES_PERFIL } from '../../models/auth.model';
 import { AuthService } from '../../services/auth.service';
 
 interface DadosRota {
@@ -9,10 +12,8 @@ interface DadosRota {
   titulo?: string;
 }
 
-const NOMES_PERFIL = { ADMIN: 'Administrador', OPERADOR: 'Operador' };
-
 @Component({
-  imports: [],
+  imports: [Avatar, Badge],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',
@@ -31,11 +32,11 @@ export class Topbar {
   );
 
   protected readonly usuario = this.authService.usuario;
+  protected readonly nome = computed(() => this.authService.perfil()?.nome || this.usuario()?.sub || '');
   protected readonly perfil = computed(() => {
     const role = this.usuario()?.role;
     return role ? NOMES_PERFIL[role] : '';
   });
-  protected readonly inicial = computed(() => (this.usuario()?.sub ?? '?').charAt(0).toUpperCase());
 
   private dadosDaRotaAtual(): DadosRota {
     let rota: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;

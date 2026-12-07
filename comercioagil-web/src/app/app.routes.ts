@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { perfilGuard } from './core/guards/perfil.guard';
 import { Shell } from './core/layout/shell/shell';
 
 export const routes: Routes = [
@@ -24,6 +25,45 @@ export const routes: Routes = [
         data: { grupo: 'Administração', titulo: 'Categorias' },
         loadComponent: () =>
           import('./features/categorias/categoria-lista/categoria-lista').then((m) => m.CategoriaLista),
+      },
+      {
+        path: 'clientes',
+        data: { grupo: 'Comercial', titulo: 'Clientes' },
+        loadComponent: () => import('./features/clientes/cliente-lista/cliente-lista').then((m) => m.ClienteLista),
+      },
+      {
+        path: 'produtos',
+        data: { grupo: 'Comercial', titulo: 'Produtos' },
+        loadComponent: () => import('./features/produtos/produto-lista/produto-lista').then((m) => m.ProdutoLista),
+      },
+      {
+        path: 'servicos',
+        data: { grupo: 'Comercial', titulo: 'Serviços' },
+        loadComponent: () => import('./features/servicos/servico-lista/servico-lista').then((m) => m.ServicoLista),
+      },
+      {
+        path: 'estoque',
+        pathMatch: 'full',
+        data: { grupo: 'Estoque', titulo: 'Visão geral' },
+        loadComponent: () => import('./features/estoque/estoque-visao/estoque-visao').then((m) => m.EstoqueVisao),
+      },
+      {
+        path: 'estoque/movimentacoes',
+        data: { grupo: 'Estoque', titulo: 'Movimentações' },
+        loadComponent: () =>
+          import('./features/movimentacoes/movimentacao-lista/movimentacao-lista').then((m) => m.MovimentacaoLista),
+      },
+      {
+        path: 'estoque/fornecedores',
+        data: { grupo: 'Estoque', titulo: 'Fornecedores' },
+        loadComponent: () =>
+          import('./features/fornecedores/fornecedor-lista/fornecedor-lista').then((m) => m.FornecedorLista),
+      },
+      {
+        path: 'usuarios',
+        canMatch: [perfilGuard('ADMIN')],
+        data: { grupo: 'Administração', titulo: 'Usuários' },
+        loadComponent: () => import('./features/usuarios/usuario-lista/usuario-lista').then((m) => m.UsuarioLista),
       },
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
     ],

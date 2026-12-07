@@ -15,4 +15,6 @@ Os scripts **não são executados pelo Spring**. Eles são rodados direto no ban
 
 A numeração indica a ordem em que os scripts devem ser executados, porque um arquivo pode depender de objetos criados nos anteriores.
 
+Os relatórios de faturamento (`/api/relatorios/faturamento`) e de produtos mais vendidos (`/api/relatorios/produtos-mais-vendidos`) consultam as views de `05-views.sql`. Sem esse script executado, essas rotas falham.
+
 Backups gerados pelo `pg_dump` ficam em `database/backup/`, que é ignorada pelo Git.

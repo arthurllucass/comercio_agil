@@ -7,10 +7,12 @@
   </div>
 
   <div class="topbar-usuario">
-    <span class="topbar-avatar" aria-hidden="true">{{ inicial() }}</span>
-    <div>
-      <p class="topbar-email">{{ usuario()?.sub }}</p>
-      <p class="topbar-perfil">{{ perfil() }}</p>
-    </div>
+    @if (usuario(); as usuario) {
+      <app-avatar [nome]="nome()" [indice]="usuario.userId" [tamanho]="40" />
+      <div>
+        <p class="topbar-nome">{{ nome() }}</p>
+        <app-badge [tom]="usuario.role === 'ADMIN' ? 'dark' : 'neutral'">{{ perfil() }}</app-badge>
+      </div>
+    }
   </div>
 </header>

@@ -525,21 +525,48 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 
 | Design system | Angular | Uso |
 |---|---|---|
-| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"` e `formulario` (envia um formulário de fora dele) |
-| IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`) |
+| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"`, `formulario` (envia um formulário de fora dele) e `bloco` (largura total, dividindo o espaço com os vizinhos) |
+| IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`, `destaque` violeta para a ação rápida "Registrar entrada") |
 | Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
-| IconTile | `app-bloco-icone` | Bloco cinza de 38px com o `icone` |
+| IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
 | TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
-| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo |
+| TabBar de navegação | `app-abas-navegacao` | Mesmo visual do `app-abas`, mas cada aba é um link de rota (`rotulo`, `rota`, `icone`), marcada quando a rota é a atual. As abas de Estoque ficam em `features/estoque/abas-estoque.ts` |
+| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo. Listas longas rolam dentro do menu (até 320px de altura). `alinhamento="esquerda"` abre o menu a partir da borda esquerda, para filtros no começo da barra |
+| Filtro de período | `app-filtro-periodo` | Botão "Período" (`calendar`) com menu de 300px: campos De e Até, "Limpar" e "Aplicar". `[(valor)]` recebe `{ inicio, fim }` em `aaaa-mm-dd`. Com filtro, o botão mostra "Período: 01/11/2026 – 30/11/2026". Data final antes da inicial mostra o erro e desabilita "Aplicar" |
 | Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
-| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas`, o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`) |
+| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas` (com `largura`, `centralizada` ou `direita`), o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`). `carregando` mostra o estado de carregamento quando os dados vêm de outra fonte. Para paginar no navegador, `paginarLocal(itens, pagina, tamanho)` (`core/utils/paginacao.ts`) devolve a página no mesmo formato da API |
 | Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
 | Modal | `app-modal` | `titulo`, `subtitulo`, `largura` e `(fechar)`. Os botões do rodapé vão com `ngProjectAs="[rodape]"` |
-| Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas |
+| Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas. Campo `.ca-input` desabilitado fica com opacidade .5 e cursor `not-allowed` |
+| Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
+| Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
+| KpiCard | `app-kpi` | `rotulo`, `valor`, `icone`, `tom` (`info`, `blue`, `warning`, `danger`, `success`, `rose`) e `rodape`. Grade das telas: `repeat(auto-fit, minmax(210px, 1fr))`, gap 16 |
+| ProgressBar | `app-barra-progresso` | `valor` (0 a 100), `tom` (cor do ponto do tom) e `altura` (5 por padrão), trilho `--track` |
+| Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
+| Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName`. Trilho `--surface-segment`, opção ativa branca. Usado no tipo de pessoa do cliente |
+| Endereço | `app-campos-endereco` | Grupo "Endereço" pronto para formulários: CEP com preenchimento automático, Número, Logradouro, Complemento, Bairro, Cidade e UF. Recebe o `grupo` criado com `grupoEndereco(fb)` e entra direto na grade do formulário. `dadosEndereco(grupo)` devolve os valores prontos para a API. Usado em clientes e fornecedores |
+| Requisitos da senha (§13.11) | `app-requisitos-senha` | Lista ao vivo das regras da RN-20 (8 a 72 caracteres, maiúscula, minúscula, número e caractere especial) e, se `confirmacao` for informada, "Confirmação igual à senha". As regras ficam em `shared/validators/senha.validator.ts` |
+
+Máscaras e documentos (`src/app/shared/`):
+- `directives/mascara.directive.ts`: `<input appMascara="cpf">` (também `cnpj`, `cep` e `telefone`) mostra o valor formatado e entrega ao formulário só os caracteres, sem pontuação, como a API espera. O CNPJ aceita o formato alfanumérico.
+- `pipes/documento.pipe.ts`: `{{ cpf | documento: 'cpf' }}` formata na tela.
+- `validators/cpf.validator.ts`: confere os dígitos verificadores do CPF no próprio front ("CPF inválido."), sem chamar a API. A validação do backend continua valendo.
+- `validators/cnpj.validator.ts`: o mesmo para o CNPJ, numérico ou alfanumérico ("CNPJ inválido.").
+- `utils/uf.ts`: lista das 27 UFs, usada no select de UF dos formulários e no filtro de UF.
+- `utils/estoque.ts`: `situacaoEstoque(quantidade, minimo)` devolve o badge do estoque (Sem estoque `danger` quando 0, Estoque baixo `warning` quando ≤ mínimo, Normal `success`) e `identificadorCurto(uuid)` devolve os 8 primeiros caracteres do UUID em maiúsculas.
+
+Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaService` em `src/app/core/services/`; mensagens e preenchimento do endereço pelo CNPJ em `shared/utils/consulta-externa.ts`):
+- **CEP:** ao completar os 8 dígitos, o formulário consulta o endereço e preenche logradouro, bairro, cidade e UF. A dica do campo muda para "Consultando CEP…" e depois "Endereço preenchido pelo CEP. Confira e informe o número.".
+- **CNPJ:** o botão secundário "Consultar CNPJ" (`search`), ao lado do campo, só fica habilitado com um CNPJ válido e preenche os dados que a API retornar. A dica do campo passa a ser "Dados preenchidos pela consulta do CNPJ. Confira antes de salvar.".
+- Se a consulta não encontrar o documento ou o serviço estiver fora, a dica avisa ("… não encontrado na consulta. Preencha os dados manualmente." ou "Não foi possível consultar o … agora. Preencha os dados manualmente.") e o cadastro continua. Os campos preenchidos continuam editáveis.
+
+Telas só do ADMIN usam o `perfilGuard('ADMIN')` (`src/app/core/guards/perfil.guard.ts`) na rota: além de sumir do menu, a tela não abre pelo endereço para o OPERADOR.
 | ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
 | Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
 
-Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido) e `.ca-aviso` (aviso de erro).
+Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido), `.ca-aviso` (aviso de erro), `.ca-valor` (valor em negrito, sem quebra), e, no drawer, `.ca-secao`, `.ca-secao-titulo`, `.ca-secao-texto` e `.ca-info-lista` (pares chave e valor em `<dl>`).
+
+Valores e datas usam os pipes do Angular com o formato brasileiro configurado no `app.config.ts`: `{{ valor | currency }}` → "R$ 150,00" e `{{ data | date: 'dd/MM/yyyy' }}` → "06/12/2026".
 
 ### 10.1 core/
 
@@ -763,6 +790,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 - Props: `title`, `subtitle`, `badge`, `avatar` ou `icon`, `sections` `[{title, text, items}]`, `footer`, `onClose`.
 - 440px. Cabeçalho 24/24/18. Seções 18/0 com overline e divisória `#f3f3f6`.
 - Rodapé 16/24: "Fechar" + "Editar" (cada um com flex 1).
+- Abre pelo botão "Ver detalhes" (`eye`) da linha. "Editar" fecha o drawer e abre o modal de edição. Fecha com Esc ou clicando fora.
 
 **Toast**
 - Prop: `message`.
@@ -826,7 +854,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 - O sino leva a Alertas e mostra o ponto vermelho quando há não lidos. O chip do usuário leva ao Perfil.
 
 ### 12.3 Abas
-- **Estoque:** a TabBar (Visão geral · Movimentações · Fornecedores) navega entre telas.
+- **Estoque:** a TabBar de navegação (`app-abas-navegacao`: Visão geral `building` · Movimentações `arrow-left-right` · Fornecedores `truck`) fica no topo das três telas e navega entre elas.
 - **Clientes, Vendas, Categorias e Relatórios:** a TabBar filtra a própria lista.
 
 ---
@@ -868,19 +896,19 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 
 | Tela | Abas | Filtros | Botões | Colunas |
 |---|---|---|---|---|
-| **Produtos** | — | Categoria · Disponibilidade · Situação | Adicionar | Produto e identificador · Categoria · Preço · Estoque · Mínimo · Situação · Cadastro |
-| **Serviços** | — | Categoria (Manutenção, Montagem, Software, Redes) · Situação | Adicionar | Serviço · Descrição · Categoria · Preço · Situação · Cadastro |
-| **Clientes** | Todos · Pessoa física · Pessoa jurídica | Situação | Adicionar | Nome e contato · Tipo · CPF/CNPJ · Telefone · Cidade · Situação · Cadastro |
+| **Produtos** | — | Categoria (opções da API, inclusive as inativas, marcadas "(inativa)") · Situação; a busca procura pelo nome. "Disponibilidade" fica para quando a API filtrar por estoque | Adicionar | Produto (ícone `box-seam`, nome e identificador curto `#A1B2C3D4`) · Categoria · Preço (à direita, em negrito) · Estoque ("12 un." com o badge da situação do estoque abaixo) · Mínimo · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
+| **Serviços** | — | Categoria (opções vindas da API, inclusive as inativas, marcadas "(inativa)") · Situação | Adicionar | Serviço (ícone e nome) · Descrição (até 2 linhas, com "…") · Categoria · Preço (à direita, em negrito) · Situação · Cadastro. Ações: ver detalhes, editar e excluir |
+| **Clientes** | Todos · Pessoa física · Pessoa jurídica (com contador, que acompanha a busca e a situação) | Situação; a busca procura por nome, CPF ou CNPJ | Adicionar | Nome e contato (avatar, nome e e-mail ou "Sem e-mail") · CPF / CNPJ (formatado, com o tipo de pessoa abaixo) · Telefone · Cidade / UF · Situação · Cadastro. O tipo fica abaixo do documento, e não numa coluna própria, para sobrar espaço para o nome. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
-| **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
-| **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
-| **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
+| **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque (Normal, Estoque baixo, Sem estoque) · Categoria (só as que têm produto ativo); a busca procura por nome, identificador ou categoria, sem diferenciar acentos | Registrar saída (secundário) · Registrar entrada (primário), que abrem o modal de movimentação no tipo escolhido | Produto (nome e identificador curto) · Categoria · Quantidade atual ("12 un.", situação colorida e barra de 5px até 2× o mínimo) · Mínimo · Valor em estoque (preço de venda × quantidade). Só produtos ativos; KPIs, filtros, ordenação e paginação são calculados no navegador |
+| **Movimentações** | (abas de Estoque) | Produto · Tipo · Período · Responsável (só ADMIN, que pode listar usuários); sem busca | Registrar movimentação | Data e hora · Produto · Tipo (badge Entrada `success` / Saída `danger`) · Quantidade (+verde / −vermelho) · Fornecedor (ou "—") · Responsável. Sem coluna de ações nem drawer: movimentação não é editada nem excluída. "Origem/documento" fica de fora porque a API não guarda a origem |
+| **Fornecedores** | (abas de Estoque) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
 | **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
-| **Usuários** | — | Perfil · Situação | Novo usuário | Usuário · CPF · Perfil de acesso (badge dark/neutral) · Situação · Cadastro |
+| **Usuários** (só ADMIN) | — | Perfil · Situação; a busca procura por nome, CPF ou e-mail | Novo usuário | Usuário (avatar, nome e e-mail) · CPF (formatado) · Perfil de acesso (badge dark/neutral) · Situação · Cadastro. Ações: editar, redefinir senha (`key`) e excluir. Na linha do próprio usuário logado aparece "(você)" e só a ação de editar |
 
 KPIs por tela:
-- **Estoque:** Produtos ativos · Unidades em estoque · Estoque baixo · Sem estoque. A tabela é ordenada pela razão estoque/mínimo, com ação rápida `square-rounded-plus` violeta "Registrar entrada".
+- **Estoque:** Produtos ativos (`box-seam`, info, "Em N categorias de produto") · Unidades em estoque (`stack`, blue, "Valor de venda: R$ X") · Estoque baixo (`exclamation-triangle`, warning, "No mínimo definido ou abaixo dele") · Sem estoque (`slash-circle`, danger, "Reposição urgente"). A tabela é ordenada pela razão estoque/mínimo (sem estoque primeiro), com a ação rápida `plus-square` violeta "Registrar entrada" e "Ver detalhes" (drawer do produto sem o botão Editar). O valor em estoque usa o preço de venda, porque o produto não tem custo.
 - **Despesas:** Total no período · Despesas pagas · Despesas pendentes · Variação mensal.
 
 O clique na linha abre:
@@ -926,13 +954,10 @@ O clique na linha abre:
   - Lateral: card "Cliente" (avatar 44 + InfoList) e card "Informações da venda" (InfoList).
 
 ### 13.7 Formulário de produto
-- Três cards: "Informações do produto", "Preço e estoque" e "Descrição do produto".
-  - **Informações do produto:** Nome*, SKU*, Categoria, Situação cadastral.
-  - **Preço e estoque:** Preço de venda* com "R$" · Qtd. em estoque · Estoque mínimo* · Status do estoque (StaticField com tom) · Data de cadastro (StaticField) · Notice info no rodapé.
-  - **Descrição do produto:** Textarea de 220 com contador /400.
-- Rodapé da página à direita: "Cancelar" (secundário) + "Salvar produto" (primário com `check`, padding 24).
+O formulário do produto é um modal (§14.1), como nas outras telas, e não uma página separada.
 
 ### 13.8 Detalhe do produto
+O detalhe do produto é um drawer (§14.3). A página abaixo é a referência do protótipo, guardada para uma versão futura.
 - **Painel ink (320):**
   - Área de imagem de 170px `rgba(255,255,255,.06)` com ícone 72.
   - Nome 17/600 + descrição `#c9c8d8`.
@@ -944,10 +969,7 @@ O clique na linha abre:
   - Card "Movimentações recentes": Data · Tipo · Qtd. · Origem/fornecedor · Responsável.
 
 ### 13.9 Formulário de cliente
-- **"Dados cadastrais"** (`id`, info): Tipo de pessoa (segmentado block Física/Jurídica) · Nome / Razão social* · CPF / CNPJ* · Situação · Data de cadastro.
-- **"Contato"** (`address-book`, blue): E-mail · Telefone*.
-- **"Endereço"** (`map-pin`, success): CEP* · Logradouro · Bairro · Cidade · UF (2, maiúsculas).
-- Rodapé: "Cancelar" + "Salvar cliente".
+O formulário do cliente é um modal (§14.1), como o de fornecedores, e não uma página separada.
 
 ### 13.10 Alertas e recomendações
 - Container: borda, raio 14, flex-wrap.
@@ -980,14 +1002,18 @@ O clique na linha abre:
 | Modal | Subtítulo | Campos (* obrigatório, ⟷ ocupa 2 colunas) |
 |---|---|---|
 | Nova/Editar categoria | Classifique produtos, serviços e despesas. | Nome* · Tipo de categoria* (Produto/Serviço/Despesa) · Situação · Descrição ⟷ (textarea) |
-| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* · Preço (R$)* · Situação · Data de cadastro · Descrição ⟷ |
-| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* · Perfil de acesso* · E-mail* ⟷ · Senha* · Confirmar senha* · Situação |
+| Novo/Editar produto | Dados comerciais e controle de estoque do produto. | Nome do produto* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço de venda* · Estoque inicial (em branco = 0; na edição vira "Quantidade em estoque*") · Estoque mínimo* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador, RN-01). Se o produto já tem movimentações, a quantidade fica bloqueada com a nota (`lock`) "O produto já possui movimentações. Altere a quantidade em estoque por uma movimentação." (RN-21) |
+| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço (R$)* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador) |
+| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* (com máscara) · Perfil de acesso* · E-mail* ⟷ · Senha* e Confirmar senha* com a lista de requisitos (só no cadastro) · Situação e Data de cadastro (só na edição). Na própria conta, Perfil e Situação ficam bloqueados, com a nota "Você não pode alterar o próprio perfil de acesso nem a própria situação." |
+| Redefinir senha (RF-26) | Defina uma nova senha para {nome}. As sessões abertas dele serão encerradas. | Nova senha* · Confirmar senha* · lista de requisitos. Modal de 520px, botão "Redefinir senha" (`key`). Não aparece para o próprio usuário logado, que troca a senha em "Meu perfil" |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
-| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
+| Novo/Editar cliente | Dados cadastrais, contato e endereço. | Modal de 680px em três grupos. **Dados cadastrais:** Tipo de pessoa (`app-segmentado`: Pessoa física `person` / Pessoa jurídica `building`) ⟷ · Nome completo ou Razão social* ⟷ · CPF ou CNPJ* (máscara e validador conforme o tipo; na pessoa jurídica ocupa as duas colunas e tem o botão "Consultar CNPJ") · Situação e Data de cadastro (só na edição). Trocar o tipo limpa o documento. **Contato:** E-mail · Telefone*. **Endereço:** `app-campos-endereco`. Botão "Salvar cliente" |
+| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Modal de 680px em dois grupos com título em overline. **Dados cadastrais:** Razão social* ⟷ · CNPJ* ⟷ (com máscara e o botão "Consultar CNPJ") · E-mail · Telefone* · Situação e Data de cadastro (só na edição). **Endereço:** CEP* (preenchimento automático) · Número* · Logradouro* ⟷ · Complemento · Bairro* · Cidade* · UF* (select). Os campos ficam separados porque a API recebe cada um deles |
 
-Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar"). Na edição de usuário, a senha não é obrigatória ("Deixe em branco para manter").
+Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
 
 ### 14.2 Registrar movimentação (modal 880, raio 18)
+Implementado em `features/movimentacoes/movimentacao-form/` como abaixo, com estas diferenças: sem os campos Data e Observação (a API registra a data do momento e não guarda observação); Fornecedor opcional nos dois tipos, só com fornecedores ativos (a regra do sistema permite fornecedor em entrada e saída); Produto só com produtos ativos, com o saldo ao lado do nome. O modal abre no produto do filtro de Produto da lista, se houver, ou no primeiro produto ativo. As setas do painel percorrem os produtos de forma circular. Saída maior que o saldo mostra "Saldo insuficiente. Estoque atual: X un." na quantidade e não chama a API. Toast: "Movimentação registrada com sucesso.". A nota mostra o e-mail do responsável (o token não traz o nome).
 - **Painel ink (290):**
   - Navegação de produto (chevrons 30) e área de imagem de 150px com ícone 64.
   - Nome 15,5/600, InfoList (Identificador · Estoque atual · Estoque mínimo).
@@ -1001,11 +1027,12 @@ Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar")
 ### 14.3 Drawers de detalhe
 | Registro | Cabeçalho | Seções |
 |---|---|---|
-| Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
-| Fornecedor | Avatar · "Fornecedor" · situação | Dados cadastrais · Contato · Endereço · Entradas recentes |
-| Serviço | Ícone · SRV-0000 · situação | Informações (Controle de estoque: "Não se aplica") · Descrição (texto) |
+| Cliente | Ícone (`person` ou `building`) · tipo de pessoa · situação | Dados cadastrais (CPF ou CNPJ, Data de cadastro) · Contato · Endereço · Últimas compras (as 5 vendas mais recentes: data e hora, quantidade de itens, total e badge Pago `success` / Pendente `warning` / Cancelada `danger`, com o total riscado; "Nenhuma compra registrada." quando não há) |
+| Fornecedor | Ícone `truck` · "Fornecedor" · situação | Dados cadastrais (CNPJ, Data de cadastro) · Contato (Telefone, E-mail ou "Não informado") · Endereço (CEP, Logradouro com número, Complemento se houver, Bairro, Cidade / UF). "Entradas recentes" fica para quando a API filtrar movimentações por fornecedor |
+| Produto | Ícone `box-seam` · categoria · situação | Estoque (Quantidade atual, Estoque mínimo, Situação do estoque) · Informações (Categoria, Preço de venda, Data de cadastro, Identificador com o UUID completo) · Descrição · Movimentações recentes (as 5 mais recentes: data e hora, fornecedor ou "Sem fornecedor" · responsável, e a quantidade em verde "+10 un." na entrada ou vermelho "−3 un." na saída) |
+| Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
-| Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
+| Movimentação | (não implementado: a linha da tabela já mostra todos os dados da movimentação) | — |
 
 ### 14.4 Confirmação de exclusão
 Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído com sucesso.".

@@ -2,6 +2,15 @@
   display: inline-block;
 }
 
+:host(.bloco) {
+  display: block;
+  flex: 1;
+
+  .botao {
+    width: 100%;
+  }
+}
+
 .botao {
   display: inline-flex;
   align-items: center;

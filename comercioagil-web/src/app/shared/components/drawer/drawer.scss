@@ -1,0 +1,69 @@
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--overlay-soft);
+}
+
+.painel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: var(--drawer-w);
+  max-width: 100vw;
+  background: var(--white);
+  box-shadow: var(--shadow-drawer);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: var(--space-24) var(--space-24) 18px;
+  border-bottom: 1px solid var(--border-divider);
+}
+
+.identificacao {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.subtitulo {
+  color: var(--text-muted);
+  font-size: var(--fs-125);
+}
+
+.corpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-8) var(--space-24) var(--space-24);
+}
+
+.rodape {
+  display: flex;
+  gap: var(--toolbar-gap);
+  padding: var(--space-16) var(--space-24);
+  border-top: 1px solid var(--border-divider);
+}

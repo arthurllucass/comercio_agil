@@ -8,6 +8,7 @@ export interface ColunaTabela {
   rotulo: string;
   largura?: string;
   centralizada?: boolean;
+  direita?: boolean;
 }
 
 @Component({
@@ -21,6 +22,7 @@ export class Tabela<T> {
   readonly recurso = input.required<ResourceRef<Pagina<T> | undefined>>();
   readonly larguraMinima = input(820);
   readonly comAcoes = input(false);
+  readonly carregando = input(false);
   readonly mensagemErro = input('Não foi possível carregar os registros. Tente novamente em instantes.');
   readonly mudarPagina = output<number>();
   readonly mudarTamanho = output<number>();

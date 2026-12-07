@@ -1,0 +1,13 @@
+.titulo-grupo {
+  grid-column: 1 / -1;
+}
+
+.campo-com-acao {
+  display: flex;
+  gap: var(--space-8);
+
+  .ca-input {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,61 @@
+<app-abas rotulo="Filtrar por tipo de pessoa" [abas]="abas()" [(valor)]="tipo" />
+
+<div class="ca-barra">
+  <app-campo-busca placeholder="Procure por nome, CPF ou CNPJ…" rotulo="Buscar clientes" (buscar)="busca.set($event)" />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Adicionar</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="clientes"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="clientes" let-cliente>
+    <td>
+      <div class="ca-celula-principal">
+        <app-avatar [nome]="cliente.nome" [indice]="cliente.id" />
+        <div>
+          <span class="ca-texto-principal">{{ cliente.nome }}</span>
+          <span class="ca-texto-secundario">{{ cliente.email ?? 'Sem e-mail' }}</span>
+        </div>
+      </div>
+    </td>
+    <td>
+      <span class="d-block text-nowrap">
+        {{ cliente.documento | documento: (cliente.tipo === 'PESSOA_JURIDICA' ? 'cnpj' : 'cpf') }}
+      </span>
+      <span class="ca-texto-secundario">{{ tipos[cliente.tipo] }}</span>
+    </td>
+    <td class="text-nowrap">{{ cliente.telefone | documento: 'telefone' }}</td>
+    <td>{{ cliente.cidade }} / {{ cliente.uf }}</td>
+    <td class="text-center">
+      @if (cliente.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="text-center">{{ cliente.dataCriacao | date: 'dd/MM/yyyy' }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(cliente)" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(cliente)" />
+        @if (ehAdmin()) {
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(cliente)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as cliente) {
+  <app-cliente-detalhe [cliente]="cliente" (fechar)="detalhe.set(null)" (editar)="editar($event)" />
+}
+
+@if (formulario(); as aberto) {
+  <app-cliente-form [cliente]="aberto.cliente" (fechar)="formulario.set(null)" (salvo)="aoSalvar()" />
+}

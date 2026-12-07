@@ -1,0 +1,15 @@
+<div class="campo-moeda">
+  <span class="prefixo" aria-hidden="true">R$</span>
+  <input
+    #campo
+    class="ca-input"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    [placeholder]="placeholder()"
+    [value]="texto()"
+    [disabled]="desabilitado()"
+    (input)="digitar(campo)"
+    (blur)="aoTocar()"
+  />
+</div>

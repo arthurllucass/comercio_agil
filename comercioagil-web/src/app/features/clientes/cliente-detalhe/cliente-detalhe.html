@@ -1,0 +1,112 @@
+<app-drawer
+  [titulo]="cliente().nome"
+  [subtitulo]="tipos[cliente().tipo]"
+  [icone]="juridica() ? 'bi-building' : 'bi-person'"
+  (fechar)="fechar.emit()"
+>
+  <ng-container ngProjectAs="[selo]">
+    @if (cliente().status === 'ATIVO') {
+      <app-badge tom="success">Ativo</app-badge>
+    } @else {
+      <app-badge tom="neutral">Inativo</app-badge>
+    }
+  </ng-container>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Dados cadastrais</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>{{ juridica() ? 'CNPJ' : 'CPF' }}</dt>
+        <dd>{{ cliente().documento | documento: (juridica() ? 'cnpj' : 'cpf') }}</dd>
+      </div>
+      <div>
+        <dt>Data de cadastro</dt>
+        <dd>{{ cliente().dataCriacao | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Contato</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>Telefone</dt>
+        <dd>{{ cliente().telefone | documento: 'telefone' }}</dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd>{{ cliente().email ?? 'Não informado' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Endereço</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>CEP</dt>
+        <dd>{{ cliente().cep | documento: 'cep' }}</dd>
+      </div>
+      <div>
+        <dt>Logradouro</dt>
+        <dd>{{ cliente().logradouro }}, {{ cliente().numero }}</dd>
+      </div>
+      @if (cliente().complemento; as complemento) {
+        <div>
+          <dt>Complemento</dt>
+          <dd>{{ complemento }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Bairro</dt>
+        <dd>{{ cliente().bairro }}</dd>
+      </div>
+      <div>
+        <dt>Cidade / UF</dt>
+        <dd>{{ cliente().cidade }} / {{ cliente().uf }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Últimas compras</h3>
+    @if (compras.isLoading()) {
+      <p class="ca-secao-texto">Carregando compras…</p>
+    } @else if (compras.error()) {
+      <p class="ca-secao-texto">Não foi possível carregar as compras.</p>
+    } @else {
+      @let vendas = compras.value()?.content ?? [];
+      @if (vendas.length === 0) {
+        <p class="ca-secao-texto">Nenhuma compra registrada.</p>
+      } @else {
+        <ul class="compras">
+          @for (venda of vendas; track venda.id) {
+            <li [class.cancelada]="venda.status === 'CANCELADA'">
+              <div>
+                <span class="compra-data">{{ venda.dataVenda | date: "dd/MM/yyyy 'às' HH:mm" }}</span>
+                <span class="compra-itens">
+                  {{ venda.itens.length }} {{ venda.itens.length === 1 ? 'item' : 'itens' }}
+                </span>
+              </div>
+              <div class="compra-valores">
+                <span class="ca-valor">{{ venda.valorTotal | currency }}</span>
+                @if (venda.status === 'CANCELADA') {
+                  <app-badge tom="danger">Cancelada</app-badge>
+                } @else if (venda.statusPagamento === 'PAGO') {
+                  <app-badge tom="success">Pago</app-badge>
+                } @else {
+                  <app-badge tom="warning">Pendente</app-badge>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" [bloco]="true" (click)="fechar.emit()">Fechar</app-botao>
+    <app-botao icone="bi-pencil" [bloco]="true" (click)="editar.emit(cliente())">Editar</app-botao>
+  </ng-container>
+</app-drawer>

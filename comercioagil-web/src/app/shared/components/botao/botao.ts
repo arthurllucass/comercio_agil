@@ -7,6 +7,9 @@ export type VarianteBotao = 'primario' | 'secundario' | 'perigo';
   selector: 'app-botao',
   styleUrl: './botao.scss',
   templateUrl: './botao.html',
+  host: {
+    '[class.bloco]': 'bloco()',
+  },
 })
 export class Botao {
   readonly variante = input<VarianteBotao>('primario');
@@ -15,4 +18,5 @@ export class Botao {
   readonly formulario = input<string>();
   readonly carregando = input(false);
   readonly desabilitado = input(false);
+  readonly bloco = input(false);
 }

@@ -1,4 +1,4 @@
-<section class="ca-card" [class.ca-recarregando]="recurso().isLoading()">
+<section class="ca-card" [class.ca-recarregando]="recurso().isLoading() || carregando()">
   @if (recurso().error()) {
     <p class="ca-aviso-erro">{{ mensagemErro() }}</p>
   } @else {
@@ -7,7 +7,9 @@
         <thead>
           <tr>
             @for (coluna of colunas(); track coluna.rotulo) {
-              <th [style.width]="coluna.largura" [class.text-center]="coluna.centralizada">{{ coluna.rotulo }}</th>
+              <th [style.width]="coluna.largura" [class.text-center]="coluna.centralizada" [class.text-end]="coluna.direita">
+                {{ coluna.rotulo }}
+              </th>
             }
             @if (comAcoes()) {
               <th class="ca-coluna-acoes"><span class="visually-hidden">Ações</span></th>
@@ -22,7 +24,7 @@
           } @empty {
             <tr>
               <td class="ca-tabela-vazio" [attr.colspan]="totalColunas()">
-                @if (recurso().isLoading()) {
+                @if (recurso().isLoading() || carregando()) {
                   Carregando…
                 } @else {
                   <strong>Nenhum registro encontrado</strong>

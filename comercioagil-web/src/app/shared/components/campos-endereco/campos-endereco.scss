@@ -1,0 +1,8 @@
+:host {
+  display: contents;
+}
+
+.titulo-grupo {
+  grid-column: 1 / -1;
+  margin-top: var(--space-8);
+}

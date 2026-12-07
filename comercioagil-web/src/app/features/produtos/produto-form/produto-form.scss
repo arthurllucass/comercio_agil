@@ -1,0 +1,8 @@
+.nota {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-6);
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--fs-12);
+}
