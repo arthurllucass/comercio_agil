@@ -6,5 +6,5 @@ import java.util.List;
 public record PainelGerencialResponseDTO(
         BigDecimal faturamentoTotal,
         BigDecimal despesasTotais,
-        List<ProdutoMaisVendidoDTO> produtosMaisVendidos,
-        List<ProdutoEstoqueBaixoDTO> produtosEstoqueBaixo) {}
+        List<ProdutoMaisVendidoResponseDTO> produtosMaisVendidos,
+        List<ProdutoEstoqueBaixoResponseDTO> produtosEstoqueBaixo) {}
