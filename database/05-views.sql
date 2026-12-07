@@ -33,3 +33,10 @@ SELECT
 FROM produtos p
 WHERE p.status = 'ATIVO'
   AND p.quantidade_estoque <= p.estoque_minimo;
+
+CREATE OR REPLACE VIEW vw_despesas_periodo AS
+SELECT
+    d.id,
+    d.valor,
+    d.data_despesa
+FROM despesas d;

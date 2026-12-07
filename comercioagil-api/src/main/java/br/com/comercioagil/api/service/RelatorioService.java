@@ -1,5 +1,6 @@
 package br.com.comercioagil.api.service;
 
+import br.com.comercioagil.api.datastructure.ArvoreAvlCurvaAbc;
 import br.com.comercioagil.api.dto.venda.filter.CurvaAbcFilterDTO;
 import br.com.comercioagil.api.dto.venda.filter.RelatorioPeriodoFilterDTO;
 import br.com.comercioagil.api.dto.venda.response.CurvaAbcResponseDTO;
@@ -123,13 +124,14 @@ public class RelatorioService {
                 dataInicio.atStartOfDay(),
                 dataFim.plusDays(1).atStartOfDay());
 
-        BigDecimal valorTotal =
-                valores.stream().map(ValorVendidoProduto::valorVendido).reduce(BigDecimal.ZERO, BigDecimal::add);
+        ArvoreAvlCurvaAbc arvore = new ArvoreAvlCurvaAbc();
+        valores.forEach(arvore::inserir);
 
+        BigDecimal valorTotal = arvore.total();
         List<ItemCurvaAbcResponseDTO> produtos = new ArrayList<>();
-        BigDecimal valorAcumuladoAnterior = BigDecimal.ZERO;
 
-        for (ValorVendidoProduto valor : valores) {
+        for (ValorVendidoProduto valor : arvore.emOrdem()) {
+            BigDecimal valorAcumuladoAnterior = arvore.valorAcumuladoAntes(valor);
             BigDecimal valorAcumulado = valorAcumuladoAnterior.add(valor.valorVendido());
             BigDecimal participacao = percentualDe(valor.valorVendido(), valorTotal);
             BigDecimal acumuladaAnterior = percentualDe(valorAcumuladoAnterior, valorTotal);
@@ -146,8 +148,6 @@ public class RelatorioService {
                     percentual(acumulada),
                     classe,
                     justificar(acumuladaAnterior, classe)));
-
-            valorAcumuladoAnterior = valorAcumulado;
         }
 
         return new CurvaAbcResponseDTO(
