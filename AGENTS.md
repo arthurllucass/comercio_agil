@@ -378,13 +378,13 @@ Formato da listagem paginada:
 |---|---|---|---|
 | `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
 | `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
-| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual") | "Operação não permitida" |
+| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual", "Senha atual incorreta") | "Operação não permitida" |
 | `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
 | `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
-| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos", "Senha atual incorreta") | "Verifique o e-mail e a senha informados" |
+| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos") | "Verifique o e-mail e a senha informados" |
 | `InactiveUserException` | 401 | "Usuário inativo" | "Acesso negado" |
 | `InvalidTokenException` | 401 | "Sessão inválida" ou "Sessão expirada" | "Faça login novamente" |
 | `AuthenticationException` do Spring (sem token ou token inválido) | 401 | "Não autenticado" | "Faça login para acessar este recurso" |

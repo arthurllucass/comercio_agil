@@ -71,6 +71,10 @@ export class AuthService {
     return this.renovacaoEmAndamento;
   }
 
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.put<void>(`${this.url}/reset-password`, { senhaAtual, novaSenha });
+  }
+
   logout(): Observable<unknown> {
     const sessaoValida: Observable<unknown> = this.tokenExpirado() ? this.renovarSessao() : of(null);
     return sessaoValida.pipe(

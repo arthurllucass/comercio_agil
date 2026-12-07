@@ -4,7 +4,7 @@ import br.com.comercioagil.api.dto.usuario.filter.UsuarioFilterDTO;
 import br.com.comercioagil.api.dto.usuario.request.CreateUsuarioDTO;
 import br.com.comercioagil.api.dto.usuario.request.UpdateUsuarioDTO;
 import br.com.comercioagil.api.dto.usuario.response.UsuarioResponseDTO;
-import br.com.comercioagil.api.exceptions.InvalidCredentialsException;
+import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.exceptions.ResourceAlreadyExistsException;
 import br.com.comercioagil.api.exceptions.ResourceInUseException;
 import br.com.comercioagil.api.exceptions.ResourceNotFoundException;
@@ -88,7 +88,7 @@ public class UsuarioService {
         Usuario usuario = findEntityById(id);
 
         if (!passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
-            throw new InvalidCredentialsException("Senha atual incorreta");
+            throw new BusinessException("Senha atual incorreta");
         }
 
         usuario.setSenha(passwordEncoder.encode(novaSenha));
