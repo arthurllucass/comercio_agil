@@ -144,6 +144,11 @@
   &::placeholder {
     color: var(--text-placeholder);
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 textarea.ca-input {
