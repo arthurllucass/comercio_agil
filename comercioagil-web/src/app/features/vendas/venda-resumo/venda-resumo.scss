@@ -1,0 +1,242 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--space-24) 22px;
+  border-radius: var(--radius-card);
+  background: var(--ink-900);
+  color: var(--white);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: var(--fw-semibold);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rotulo {
+  color: var(--on-dark-2);
+  font-size: var(--fs-125);
+  font-weight: var(--fw-medium);
+}
+
+.asterisco {
+  color: #ff9a9e;
+}
+
+.seletor {
+  position: relative;
+}
+
+.seletor-gatilho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--space-12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  text-align: left;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  }
+
+  .seta {
+    margin-left: auto;
+    color: var(--on-dark-3);
+    font-size: 14px;
+  }
+}
+
+.seletor-icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 16px;
+}
+
+.seletor-nome {
+  overflow: hidden;
+  font-size: var(--fs-135);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seletor-placeholder {
+  color: var(--on-dark-2);
+  font-size: var(--fs-135);
+}
+
+.seletor-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.seletor-menu {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: 0 16px 40px rgba(8, 8, 30, 0.35);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    max-height: 260px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+    width: 100%;
+    padding: 6px var(--space-8);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: var(--fs-13);
+    text-align: left;
+
+    &:hover,
+    &.selecionado {
+      background: var(--gray-95);
+    }
+  }
+}
+
+.seletor-vazio {
+  padding: var(--space-12) var(--space-8);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: var(--fs-13);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+
+  dt {
+    color: var(--on-dark-3);
+    font-weight: var(--fw-regular);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--fw-semibold);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .total {
+    align-items: baseline;
+    margin-top: var(--space-4);
+
+    dt {
+      color: var(--white);
+      font-weight: var(--fw-medium);
+    }
+
+    dd {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 10px var(--space-12);
+  border-radius: var(--radius-md);
+  background: rgba(229, 72, 77, 0.15);
+  color: #ffb3b6;
+  font-size: var(--fs-125);
+}
+
+.acoes {
+  display: flex;
+  gap: var(--space-10);
+}
+
+.botao-contorno,
+.botao-claro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: var(--control-h-sm);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-135);
+}
+
+.botao-contorno {
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--white);
+  font-weight: var(--fw-medium);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.botao-claro {
+  flex: 1;
+  border: 0;
+  background: var(--white);
+  color: var(--ink-900);
+  font-weight: var(--fw-semibold);
+
+  &:hover:not(:disabled) {
+    background: var(--violet-100);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}

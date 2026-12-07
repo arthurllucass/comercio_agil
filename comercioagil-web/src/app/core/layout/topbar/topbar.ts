@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { Avatar } from '../../../shared/components/avatar/avatar';
 import { Badge } from '../../../shared/components/badge/badge';
@@ -10,10 +10,11 @@ import { AuthService } from '../../services/auth.service';
 interface DadosRota {
   grupo?: string;
   titulo?: string;
+  voltar?: string;
 }
 
 @Component({
-  imports: [Avatar, Badge],
+  imports: [Avatar, Badge, RouterLink],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',

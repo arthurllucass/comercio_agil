@@ -5,6 +5,7 @@ export interface OpcoesConfirmacao {
   titulo: string;
   descricao: string;
   rotuloConfirmar?: string;
+  icone?: string;
   acao: () => Observable<unknown>;
 }
 

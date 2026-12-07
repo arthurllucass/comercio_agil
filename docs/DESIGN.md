@@ -525,7 +525,7 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 
 | Design system | Angular | Uso |
 |---|---|---|
-| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`), `icone`, `carregando`, `tipo="submit"`, `formulario` (envia um formulário de fora dele) e `bloco` (largura total, dividindo o espaço com os vizinhos) |
+| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`, `perigo-contorno` para "Cancelar venda"), `icone`, `carregando`, `tipo="submit"`, `formulario` (envia um formulário de fora dele) e `bloco` (largura total, dividindo o espaço com os vizinhos) |
 | IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`, `destaque` violeta para a ação rápida "Registrar entrada") |
 | Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
 | IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
@@ -543,7 +543,8 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | KpiCard | `app-kpi` | `rotulo`, `valor`, `icone`, `tom` (`info`, `blue`, `warning`, `danger`, `success`, `rose`) e `rodape`. Grade das telas: `repeat(auto-fit, minmax(210px, 1fr))`, gap 16 |
 | ProgressBar | `app-barra-progresso` | `valor` (0 a 100), `tom` (cor do ponto do tom) e `altura` (5 por padrão), trilho `--track` |
 | Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
-| Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName`. Trilho `--surface-segment`, opção ativa branca. Usado no tipo de pessoa do cliente |
+| Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName` ou `[formControl]`. Trilho `--surface-segment`, opção ativa branca. `tema="escuro"` para painéis ink (trilho `rgba(255,255,255,.07)`, ativa `.12`). Usado no tipo de pessoa do cliente, em Entrada/Saída e na situação do pagamento da venda |
+| QuantityStepper | `app-quantidade` | − valor +, com `[(valor)]`, `minimo` (1) e `maximo` (o estoque do produto; sem limite para serviço). Os botões no limite ficam com opacidade .35 |
 | Endereço | `app-campos-endereco` | Grupo "Endereço" pronto para formulários: CEP com preenchimento automático, Número, Logradouro, Complemento, Bairro, Cidade e UF. Recebe o `grupo` criado com `grupoEndereco(fb)` e entra direto na grade do formulário. `dadosEndereco(grupo)` devolve os valores prontos para a API. Usado em clientes e fornecedores |
 | Requisitos da senha (§13.11) | `app-requisitos-senha` | Lista ao vivo das regras da RN-20 (8 a 72 caracteres, maiúscula, minúscula, número e caractere especial) e, se `confirmacao` for informada, "Confirmação igual à senha". As regras ficam em `shared/validators/senha.validator.ts` |
 
@@ -561,7 +562,7 @@ Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaSer
 - Se a consulta não encontrar o documento ou o serviço estiver fora, a dica avisa ("… não encontrado na consulta. Preencha os dados manualmente." ou "Não foi possível consultar o … agora. Preencha os dados manualmente.") e o cadastro continua. Os campos preenchidos continuam editáveis.
 
 Telas só do ADMIN usam o `perfilGuard('ADMIN')` (`src/app/core/guards/perfil.guard.ts`) na rota: além de sumir do menu, a tela não abre pelo endereço para o OPERADOR.
-| ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`. Já está no `App` |
+| ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`, com `rotuloConfirmar` ("Excluir" por padrão) e `icone` (`trash3` por padrão). Já está no `App` |
 | Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
 
 Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido), `.ca-aviso` (aviso de erro), `.ca-valor` (valor em negrito, sem quebra), e, no drawer, `.ca-secao`, `.ca-secao-titulo`, `.ca-secao-texto` e `.ca-info-lista` (pares chave e valor em `<dl>`).
@@ -850,7 +851,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 
 ### 12.2 Topbar e breadcrumb
 - O breadcrumb é o nome do grupo; em subtelas, "Grupo · Tela" (ex.: "Comercial · Vendas").
-- Subtelas mostram o botão voltar: nova venda, detalhe da venda, formulário e detalhe do produto, formulário do cliente.
+- Subtelas mostram o botão voltar (38px, contornado, `arrow-left`), definido pelo `voltar` nos `data` da rota: hoje, Nova venda e Detalhe da venda, com o breadcrumb "Comercial · Vendas". Formulário e detalhe de produto e cliente viraram modal e drawer.
 - O sino leva a Alertas e mostra o ponto vermelho quando há não lidos. O chip do usuário leva ao Perfil.
 
 ### 12.3 Abas
@@ -899,7 +900,7 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 | **Produtos** | — | Categoria (opções da API, inclusive as inativas, marcadas "(inativa)") · Situação; a busca procura pelo nome. "Disponibilidade" fica para quando a API filtrar por estoque | Adicionar | Produto (ícone `box-seam`, nome e identificador curto `#A1B2C3D4`) · Categoria · Preço (à direita, em negrito) · Estoque ("12 un." com o badge da situação do estoque abaixo) · Mínimo · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Serviços** | — | Categoria (opções vindas da API, inclusive as inativas, marcadas "(inativa)") · Situação | Adicionar | Serviço (ícone e nome) · Descrição (até 2 linhas, com "…") · Categoria · Preço (à direita, em negrito) · Situação · Cadastro. Ações: ver detalhes, editar e excluir |
 | **Clientes** | Todos · Pessoa física · Pessoa jurídica (com contador, que acompanha a busca e a situação) | Situação; a busca procura por nome, CPF ou CNPJ | Adicionar | Nome e contato (avatar, nome e e-mail ou "Sem e-mail") · CPF / CNPJ (formatado, com o tipo de pessoa abaixo) · Telefone · Cidade / UF · Situação · Cadastro. O tipo fica abaixo do documento, e não numa coluna própria, para sobrar espaço para o nome. Ações: ver detalhes, editar e excluir (só ADMIN) |
-| **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
+| **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente (só as concluídas), com contador que acompanha os filtros | Cliente (no lugar da busca, que a API não tem) · Período · Responsável (só ADMIN) | Nova venda | Data e hora · Cliente (avatar e nome) · Itens · Responsável · Total (riscado na cancelada) · Pagamento (Pago `success` / Pendente `warning`) · Situação (Concluída `success` / Cancelada `danger`). A venda não tem código: é identificada pela data e pelo cliente. Ação: ver detalhes (abre `/vendas/:id`) |
 | **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque (Normal, Estoque baixo, Sem estoque) · Categoria (só as que têm produto ativo); a busca procura por nome, identificador ou categoria, sem diferenciar acentos | Registrar saída (secundário) · Registrar entrada (primário), que abrem o modal de movimentação no tipo escolhido | Produto (nome e identificador curto) · Categoria · Quantidade atual ("12 un.", situação colorida e barra de 5px até 2× o mínimo) · Mínimo · Valor em estoque (preço de venda × quantidade). Só produtos ativos; KPIs, filtros, ordenação e paginação são calculados no navegador |
 | **Movimentações** | (abas de Estoque) | Produto · Tipo · Período · Responsável (só ADMIN, que pode listar usuários); sem busca | Registrar movimentação | Data e hora · Produto · Tipo (badge Entrada `success` / Saída `danger`) · Quantidade (+verde / −vermelho) · Fornecedor (ou "—") · Responsável. Sem coluna de ações nem drawer: movimentação não é editada nem excluída. "Origem/documento" fica de fora porque a API não guarda a origem |
 | **Fornecedores** | (abas de Estoque) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
@@ -931,27 +932,28 @@ O clique na linha abre:
 | Mais vendidos | Unidades por produto | Produto · Unidades · Faturamento · Participação · Curva ABC (A = dark, B = info, C = neutral) |
 | Comparativo | Faturamento semanal, out × nov | Indicador · Outubro · Novembro · Variação (badge verde/vermelho) |
 
-### 13.5 Nova venda
-- **Coluna esquerda:**
-  - Card de catálogo: busca contornada + segmentado (Todos · Produtos · Serviços) + "Mais vendidos" / "Resultados da pesquisa".
-  - Grade de cards de item: bloco 40, nome, "n em estoque" / "Serviço" / "Sem estoque" em vermelho, preço 600, botão + ink de 36.
-  - Card flush "Itens da venda": Item · Preço unit. · Quantidade (stepper, máx. = estoque) · Subtotal · lixeira. Vazio → EmptyState compacto.
-- **Painel ink sticky "Resumo da venda":**
-  - Seletor de cliente obrigatório: botão de 52px; dropdown branco com avatares.
-  - Responsável e Data.
-  - Produtos / Serviços / Total (26/600).
-  - Situação do pagamento (segmentado escuro Pago · Pendente).
-  - Notice danger-on-dark.
-  - "Cancelar" (inverse-outline) + "Confirmar venda" (inverse, flex 1).
+### 13.5 Nova venda (`/vendas/nova`)
+- **Coluna esquerda** (`1 1 560px`):
+  - Card de catálogo: busca + segmentado (Todos · Produtos · Serviços) + título overline "Catálogo" / "Resultados da pesquisa". Mostra todos os produtos e serviços ativos em ordem alfabética (sem "Mais vendidos": o ranking da API é relatório só do ADMIN). A busca ignora acentos e maiúsculas.
+  - Grade de cards de item (`minmax(220px, 1fr)`, rolagem até 420px): bloco 40, nome, "n em estoque" / "Serviço" / "Sem estoque" em vermelho, preço 600, botão + ink de 36. O + fica desabilitado sem estoque ou quando a quantidade na venda chega ao estoque.
+  - Card "Itens da venda": Item (com Produto/Serviço abaixo) · Preço unit. · Quantidade (`app-quantidade`, máx. = estoque) · Subtotal · lixeira. Vazio: ícone `cart`, "Nenhum item adicionado".
+- **Painel ink "Resumo da venda"** (`app-venda-resumo`, `0 1 360px`, mín. 300, sticky):
+  - Seletor de cliente obrigatório: botão de 52px com avatar; menu branco com busca por nome, CPF ou CNPJ e só clientes ativos.
+  - Responsável (nome do usuário logado) e Data (hoje).
+  - Produtos / Serviços / Total (26/600), calculados só para exibição: o backend recalcula.
+  - Situação do pagamento: segmentado escuro Pago · Pendente (Pago por padrão).
+  - Notice danger-on-dark: "Selecione o cliente da venda.", "Adicione ao menos um item à venda." ou o erro da API.
+  - "Cancelar" (volta para `/vendas`) + "Confirmar venda" (`check`). Sucesso: toast "Venda registrada com sucesso." e abre o detalhe da venda.
 
-### 13.6 Detalhe da venda
+### 13.6 Detalhe da venda (`/vendas/:id`)
 - **Card de cabeçalho:**
-  - Bloco de ícone 46 ink com `receipt`, código 19/600 + badges de situação e de pagamento, "Registrada em … por …".
-  - Ações: "Marcar como pago" (secundário sm, `cash`) e "Cancelar venda" (danger-outline sm, `circle-x`).
-  - Stepper: Venda registrada → Venda concluída → Pagamento recebido. Cancelada = passo de erro em vermelho.
+  - Bloco de ícone 46 ink com `receipt`, "Venda para {cliente}" 19/600 + badges de situação e de pagamento, "Registrada em dd/mm/aaaa às hh:mm por {responsável}".
+  - Ações: "Marcar como pago" (secundário, `cash`, só em venda concluída e pendente, os dois perfis; toast "Pagamento registrado com sucesso.") e "Cancelar venda" (`perigo-contorno`, `x-circle`, só ADMIN e venda concluída). O cancelamento pede confirmação ("A venda será marcada como cancelada e continuará no histórico. Os itens não voltam para o estoque e o pagamento não é estornado.") e mostra o toast "Venda cancelada.".
+  - Etapas: Venda registrada → Venda concluída → Pagamento recebido (check verde quando feita, número cinza quando pendente). Cancelada = segunda etapa "Venda cancelada" em vermelho.
 - **Corpo:**
-  - Card "Itens comercializados" (Item · Tipo · Preço unit. · Qtd. · Subtotal) com totais à direita (Total da venda 20/600).
-  - Lateral: card "Cliente" (avatar 44 + InfoList) e card "Informações da venda" (InfoList).
+  - Card "Itens comercializados" (Item · Tipo · Preço unit. · Qtd. · Subtotal), com "n itens · n unidades" no cabeçalho e Produtos / Serviços / Total da venda (20/600, riscado se cancelada) à direita.
+  - Lateral (340px): card "Cliente" (avatar 44, nome, tipo de pessoa e InfoList com CPF/CNPJ, Telefone, E-mail, Cidade / UF) e card "Informações da venda" (Data, Responsável, Situação, Pagamento).
+- Venda inexistente: card "Venda não encontrada" com "Voltar para vendas".
 
 ### 13.7 Formulário de produto
 O formulário do produto é um modal (§14.1), como nas outras telas, e não uma página separada.

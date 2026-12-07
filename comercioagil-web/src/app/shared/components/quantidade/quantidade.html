@@ -1,0 +1,15 @@
+<div class="quantidade" role="group" [attr.aria-label]="rotulo()">
+  <button type="button" title="Diminuir" aria-label="Diminuir" [disabled]="valor() <= minimo()" (click)="diminuir()">
+    <i class="bi bi-dash" aria-hidden="true"></i>
+  </button>
+  <span class="valor" aria-live="polite">{{ valor() }}</span>
+  <button
+    type="button"
+    title="Aumentar"
+    aria-label="Aumentar"
+    [disabled]="maximo() !== null && valor() >= maximo()!"
+    (click)="aumentar()"
+  >
+    <i class="bi bi-plus" aria-hidden="true"></i>
+  </button>
+</div>

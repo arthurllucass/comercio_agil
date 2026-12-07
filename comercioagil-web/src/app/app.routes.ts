@@ -27,6 +27,21 @@ export const routes: Routes = [
           import('./features/categorias/categoria-lista/categoria-lista').then((m) => m.CategoriaLista),
       },
       {
+        path: 'vendas',
+        data: { grupo: 'Comercial', titulo: 'Vendas' },
+        loadComponent: () => import('./features/vendas/venda-lista/venda-lista').then((m) => m.VendaLista),
+      },
+      {
+        path: 'vendas/nova',
+        data: { grupo: 'Comercial · Vendas', titulo: 'Nova venda', voltar: '/vendas' },
+        loadComponent: () => import('./features/vendas/venda-nova/venda-nova').then((m) => m.VendaNova),
+      },
+      {
+        path: 'vendas/:id',
+        data: { grupo: 'Comercial · Vendas', titulo: 'Detalhe da venda', voltar: '/vendas' },
+        loadComponent: () => import('./features/vendas/venda-detalhe/venda-detalhe').then((m) => m.VendaDetalhe),
+      },
+      {
         path: 'clientes',
         data: { grupo: 'Comercial', titulo: 'Clientes' },
         loadComponent: () => import('./features/clientes/cliente-lista/cliente-lista').then((m) => m.ClienteLista),

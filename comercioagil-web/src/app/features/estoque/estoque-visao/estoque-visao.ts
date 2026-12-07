@@ -19,6 +19,7 @@ import { Kpi } from '../../../shared/components/kpi/kpi';
 import { LinhaTabela } from '../../../shared/components/tabela/linha-tabela';
 import { ColunaTabela, Tabela } from '../../../shared/components/tabela/tabela';
 import { SituacaoEstoque, identificadorCurto, situacaoEstoque } from '../../../shared/utils/estoque';
+import { normalizarTexto } from '../../../shared/utils/texto';
 import { MovimentacaoForm } from '../../movimentacoes/movimentacao-form/movimentacao-form';
 import { ProdutoDetalhe } from '../../produtos/produto-detalhe/produto-detalhe';
 import { ABAS_ESTOQUE } from '../abas-estoque';
@@ -45,10 +46,6 @@ function razao(produto: Produto): number {
     return 0;
   }
   return produto.estoqueMinimo === 0 ? Number.POSITIVE_INFINITY : produto.quantidadeEstoque / produto.estoqueMinimo;
-}
-
-function normalizar(texto: string): string {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 @Component({
@@ -145,15 +142,15 @@ export class EstoqueVisao {
   protected readonly tamanho = signal(10);
 
   private readonly filtradas = computed(() => {
-    const termo = normalizar(this.busca().trim());
+    const termo = normalizarTexto(this.busca().trim());
     return this.linhas().filter(
       (linha) =>
         (!this.situacao() || linha.chave === this.situacao()) &&
         (!this.categoriaId() || linha.produto.categoriaId === this.categoriaId()) &&
         (!termo ||
-          normalizar(`${linha.produto.nome} ${identificadorCurto(linha.produto.uuid)} ${linha.categoria}`).includes(
-            termo,
-          )),
+          normalizarTexto(
+            `${linha.produto.nome} ${identificadorCurto(linha.produto.uuid)} ${linha.categoria}`,
+          ).includes(termo)),
     );
   });
 

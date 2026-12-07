@@ -1,4 +1,4 @@
-<div class="segmentado" role="radiogroup" [attr.aria-label]="rotulo()">
+<div class="segmentado" role="radiogroup" [class.escuro]="tema() === 'escuro'" [attr.aria-label]="rotulo()">
   @for (opcao of opcoes(); track opcao.rotulo) {
     <button
       class="opcao"
