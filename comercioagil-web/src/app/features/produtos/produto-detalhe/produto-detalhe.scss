@@ -1,0 +1,57 @@
+.identificador {
+  font-size: var(--fs-12);
+}
+
+.movimentacoes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-row);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+  }
+}
+
+.mov-data {
+  color: var(--text-primary);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+
+.mov-origem {
+  color: var(--text-subtle);
+  font-size: var(--fs-12);
+  overflow-wrap: anywhere;
+}
+
+.mov-quantidade {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+
+  &.entrada {
+    color: var(--success-fg);
+  }
+
+  &.saida {
+    color: var(--danger-fg);
+  }
+}
