@@ -16,6 +16,11 @@
         >
           <i [class]="'bi ' + item.icone"></i>
           <span>{{ item.rotulo }}</span>
+          @if (contador(item); as quantidade) {
+            <span class="sidebar-contador" [attr.aria-label]="quantidade + ' não lidos'">{{
+              quantidade
+            }}</span>
+          }
           @if (link.isActive) {
             <i class="bi bi-chevron-right sidebar-chevron"></i>
           }

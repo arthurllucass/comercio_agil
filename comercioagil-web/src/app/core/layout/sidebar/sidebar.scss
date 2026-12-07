@@ -74,3 +74,20 @@
   margin-left: auto;
   font-size: 14px !important;
 }
+
+.sidebar-contador {
+  flex-shrink: 0;
+  min-width: 22px;
+  margin-left: auto;
+  padding: 1px var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--violet-500);
+  color: var(--white);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+
+  + .sidebar-chevron {
+    margin-left: 0;
+  }
+}
