@@ -1,0 +1,126 @@
+<div class="layout">
+  <div class="principal">
+    <section class="ca-card catalogo">
+      <div class="catalogo-filtros">
+        <app-campo-busca
+          placeholder="Procure por produto ou serviço…"
+          rotulo="Buscar no catálogo"
+          (buscar)="busca.set($event)"
+        />
+        <app-segmentado rotulo="Tipo de item" [formControl]="tipoCatalogoControle" [opcoes]="opcoesCatalogo" />
+      </div>
+
+      <h3 class="secao-titulo">{{ busca().trim() ? 'Resultados da pesquisa' : 'Catálogo' }}</h3>
+
+      @if (falhaCatalogo()) {
+        <p class="aviso-vazio">Não foi possível carregar o catálogo. Recarregue a página.</p>
+      } @else if (carregandoCatalogo()) {
+        <p class="aviso-vazio">Carregando catálogo…</p>
+      } @else {
+        <div class="grade">
+          @for (item of itensCatalogo(); track item.chave) {
+            <article class="item-catalogo">
+              <span class="item-icone" aria-hidden="true">
+                <i [class]="item.tipo === 'PRODUTO' ? 'bi bi-box-seam' : 'bi bi-tools'"></i>
+              </span>
+              <div class="item-info">
+                <span class="item-nome">{{ item.nome }}</span>
+                @if (item.estoque === null) {
+                  <span class="item-sub">Serviço</span>
+                } @else if (item.estoque === 0) {
+                  <span class="item-sub sem-estoque">Sem estoque</span>
+                } @else {
+                  <span class="item-sub">{{ item.estoque }} em estoque</span>
+                }
+                <span class="item-preco">{{ item.preco | currency }}</span>
+              </div>
+              <button
+                class="item-adicionar"
+                type="button"
+                [title]="'Adicionar ' + item.nome"
+                [attr.aria-label]="'Adicionar ' + item.nome"
+                [disabled]="!podeAdicionar(item)"
+                (click)="adicionar(item)"
+              >
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              </button>
+            </article>
+          } @empty {
+            <p class="aviso-vazio">Nenhum item encontrado. Ajuste a pesquisa ou o tipo de item.</p>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="ca-card itens-venda">
+      <header class="card-cabecalho">
+        <h3>Itens da venda</h3>
+        <span class="card-sub">{{ itens().length }} {{ itens().length === 1 ? 'item' : 'itens' }}</span>
+      </header>
+      @if (itens().length === 0) {
+        <div class="vazio">
+          <span class="vazio-icone" aria-hidden="true"><i class="bi bi-cart"></i></span>
+          <strong>Nenhum item adicionado</strong>
+          <span>Use o catálogo acima para adicionar produtos e serviços à venda.</span>
+        </div>
+      } @else {
+        <div class="rolagem">
+          <table class="ca-tabela">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="text-end col-preco">Preço unit.</th>
+                <th class="text-center col-quantidade">Quantidade</th>
+                <th class="text-end col-preco">Subtotal</th>
+                <th class="col-remover"><span class="visually-hidden">Remover</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of itens(); track item.chave) {
+                <tr>
+                  <td>
+                    <span class="ca-texto-principal">{{ item.nome }}</span>
+                    <span class="ca-texto-secundario">{{ item.tipo === 'PRODUTO' ? 'Produto' : 'Serviço' }}</span>
+                  </td>
+                  <td class="text-end">{{ item.preco | currency }}</td>
+                  <td class="text-center">
+                    <app-quantidade
+                      [rotulo]="'Quantidade de ' + item.nome"
+                      [valor]="item.quantidade"
+                      [maximo]="item.estoque"
+                      (valorChange)="alterarQuantidade(item.chave, $event)"
+                    />
+                  </td>
+                  <td class="text-end">
+                    <span class="ca-valor">{{ item.preco * item.quantidade | currency }}</span>
+                  </td>
+                  <td class="text-end">
+                    <app-botao-icone
+                      icone="bi-trash3"
+                      titulo="Remover item"
+                      variante="perigo"
+                      (click)="remover(item.chave)"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+
+  <app-venda-resumo
+    [clientes]="clientes.value() ?? []"
+    [totais]="totais()"
+    [responsavel]="responsavel()"
+    [pagamento]="pagamentoControle"
+    [erro]="erro()"
+    [enviando]="enviando()"
+    [(clienteId)]="clienteId"
+    (clienteIdChange)="aoEscolherCliente()"
+    (cancelar)="cancelar()"
+    (confirmar)="confirmar()"
+  />
+</div>

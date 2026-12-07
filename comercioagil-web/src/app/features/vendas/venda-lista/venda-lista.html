@@ -1,0 +1,57 @@
+<app-abas rotulo="Filtrar vendas" [abas]="abas()" [(valor)]="aba" />
+
+<div class="ca-barra">
+  <app-filtro
+    rotulo="Cliente"
+    icone="bi-people"
+    alinhamento="esquerda"
+    [opcoes]="opcoesCliente()"
+    [(valor)]="clienteId"
+  />
+  <app-filtro-periodo [(valor)]="periodo" />
+  @if (ehAdmin()) {
+    <app-filtro rotulo="Responsável" icone="bi-person" [opcoes]="opcoesUsuario()" [(valor)]="usuarioId" />
+  }
+  <span class="espaco"></span>
+  <app-botao icone="bi-plus-lg" (click)="nova()">Nova venda</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="vendas"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="vendas" let-venda>
+    <td>
+      <span class="d-block">{{ venda.dataVenda | date: 'dd/MM/yyyy' }}</span>
+      <span class="ca-texto-secundario">{{ venda.dataVenda | date: 'HH:mm' }}</span>
+    </td>
+    <td>
+      <div class="ca-celula-principal">
+        <app-avatar [nome]="venda.clienteNome" [indice]="venda.clienteId" />
+        <span class="ca-texto-principal">{{ venda.clienteNome }}</span>
+      </div>
+    </td>
+    <td class="text-center">{{ venda.itens.length }}</td>
+    <td>{{ venda.usuarioNome }}</td>
+    <td class="text-end">
+      <span class="ca-valor" [class.riscado]="venda.status === 'CANCELADA'">{{ venda.valorTotal | currency }}</span>
+    </td>
+    <td class="text-center">
+      <app-badge [tom]="pagamentos[venda.statusPagamento].tom">{{
+        pagamentos[venda.statusPagamento].rotulo
+      }}</app-badge>
+    </td>
+    <td class="text-center">
+      <app-badge [tom]="situacoes[venda.status].tom">{{ situacoes[venda.status].rotulo }}</app-badge>
+    </td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="abrir(venda.id)" />
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>

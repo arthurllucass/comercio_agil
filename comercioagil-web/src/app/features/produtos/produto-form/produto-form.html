@@ -1,0 +1,109 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar produto' : 'Novo produto'"
+  subtitulo="Dados comerciais e controle de estoque do produto."
+  (fechar)="fechar.emit()"
+>
+  <form id="form-produto" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo rotulo="Nome do produto" [obrigatorio]="true" [largo]="true" [erro]="erro('nome')">
+      <input
+        class="ca-input"
+        formControlName="nome"
+        placeholder="Ex.: Mouse Logitech MX Master 3S"
+        maxlength="150"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    <app-campo rotulo="Categoria" [obrigatorio]="true" [erro]="erro('categoriaId')">
+      <select class="form-select ca-input" formControlName="categoriaId">
+        <option [ngValue]="null" disabled>Selecione a categoria</option>
+        @for (opcao of opcoesCategoria(); track opcao.id) {
+          <option [ngValue]="opcao.id">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </app-campo>
+
+    <app-campo rotulo="Preço de venda" [obrigatorio]="true" [erro]="erro('preco')">
+      <app-campo-moeda formControlName="preco" />
+    </app-campo>
+
+    <app-campo
+      [rotulo]="edicao() ? 'Quantidade em estoque' : 'Estoque inicial'"
+      [obrigatorio]="edicao()"
+      [erro]="erro('quantidadeEstoque')"
+      [dica]="edicao() ? undefined : 'Deixe em branco para começar com 0.'"
+    >
+      <input
+        class="ca-input"
+        type="number"
+        formControlName="quantidadeEstoque"
+        min="0"
+        step="1"
+        placeholder="0"
+        inputmode="numeric"
+      />
+    </app-campo>
+
+    <app-campo rotulo="Estoque mínimo" [obrigatorio]="true" [erro]="erro('estoqueMinimo')">
+      <input
+        class="ca-input"
+        type="number"
+        formControlName="estoqueMinimo"
+        min="0"
+        step="1"
+        placeholder="0"
+        inputmode="numeric"
+      />
+    </app-campo>
+
+    @if (estoqueBloqueado()) {
+      <p class="nota">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        O produto já possui movimentações. Altere a quantidade em estoque por uma movimentação.
+      </p>
+    }
+
+    @if (produto(); as produto) {
+      <app-campo rotulo="Situação">
+        <select class="form-select ca-input" formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </app-campo>
+
+      <app-campo rotulo="Data de cadastro">
+        <input class="ca-input" [value]="produto.dataCriacao | date: 'dd/MM/yyyy'" disabled />
+      </app-campo>
+    }
+
+    <app-campo
+      rotulo="Descrição"
+      [obrigatorio]="true"
+      [largo]="true"
+      [erro]="erro('descricao')"
+      [dica]="form.controls.descricao.value.length + '/1000'"
+    >
+      <textarea
+        class="ca-input"
+        formControlName="descricao"
+        rows="4"
+        maxlength="1000"
+        placeholder="Descreva as principais características do produto"
+      ></textarea>
+    </app-campo>
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-produto" icone="bi-check-lg" [carregando]="salvando()">
+      {{ edicao() ? 'Salvar alterações' : 'Cadastrar' }}
+    </app-botao>
+  </ng-container>
+</app-modal>

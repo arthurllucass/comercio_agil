@@ -1,0 +1,78 @@
+<div class="ca-barra">
+  <app-campo-busca placeholder="Procure pelo nome do produto…" rotulo="Buscar produtos" (buscar)="nome.set($event)" />
+  <app-filtro
+    rotulo="Categoria"
+    icone="bi-tags"
+    rotuloTodos="Todas"
+    [opcoes]="opcoesCategoria()"
+    [(valor)]="categoriaId"
+  />
+  <app-filtro-situacao [(valor)]="status" />
+  <app-botao icone="bi-plus-lg" (click)="novo()">Adicionar</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="produtos"
+  [larguraMinima]="1040"
+  [comAcoes]="true"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="produtos" let-produto>
+    <td>
+      <div class="ca-celula-principal">
+        <app-bloco-icone icone="bi-box-seam" />
+        <div>
+          <span class="ca-texto-principal">{{ produto.nome }}</span>
+          <span class="ca-texto-secundario">#{{ identificadorCurto(produto.uuid) }}</span>
+        </div>
+      </div>
+    </td>
+    <td>{{ nomeCategoria(produto.categoriaId) }}</td>
+    <td class="text-end">
+      <span class="ca-valor">{{ produto.preco | currency }}</span>
+    </td>
+    <td>
+      @let estoque = situacaoEstoque(produto.quantidadeEstoque, produto.estoqueMinimo);
+      <span class="d-block">{{ produto.quantidadeEstoque }} un.</span>
+      <app-badge [tom]="estoque.tom">{{ estoque.rotulo }}</app-badge>
+    </td>
+    <td class="text-center">{{ produto.estoqueMinimo }} un.</td>
+    <td class="text-center">
+      @if (produto.status === 'ATIVO') {
+        <app-badge tom="success">Ativo</app-badge>
+      } @else {
+        <app-badge tom="neutral">Inativo</app-badge>
+      }
+    </td>
+    <td class="text-center">{{ produto.dataCriacao | date: 'dd/MM/yyyy' }}</td>
+    <td class="ca-acoes">
+      <div>
+        <app-botao-icone icone="bi-eye" titulo="Ver detalhes" (click)="detalhe.set(produto)" />
+        <app-botao-icone icone="bi-pencil" titulo="Editar" (click)="editar(produto)" />
+        @if (ehAdmin()) {
+          <app-botao-icone icone="bi-trash3" titulo="Excluir" variante="perigo" (click)="excluir(produto)" />
+        }
+      </div>
+    </td>
+  </ng-template>
+</app-tabela>
+
+@if (detalhe(); as produto) {
+  <app-produto-detalhe
+    [produto]="produto"
+    [categoria]="nomeCategoria(produto.categoriaId)"
+    (fechar)="detalhe.set(null)"
+    (editar)="editar($event)"
+  />
+}
+
+@if (formulario(); as aberto) {
+  <app-produto-form
+    [produto]="aberto.produto"
+    [categorias]="categorias.value() ?? []"
+    (fechar)="formulario.set(null)"
+    (salvo)="aoSalvar()"
+  />
+}

@@ -152,7 +152,7 @@ br.com.comercioagil.api/
 
 | Pacote | O que contém | Exemplo |
 |---|---|---|
-| `config/` | Configurações gerais da aplicação (beans, CORS, paginação). | `CorsConfig` |
+| `config/` | Configurações gerais da aplicação (beans, CORS, paginação) e a carga de dados fictícios de desenvolvimento, que só roda com o perfil `dev`. | `CorsConfig`, `DevDataSeeder` |
 | `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token, o record com os dados extraídos dele e o `UserDetailsService` usado no login. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData`, `UsuarioDetailsService` |
 | `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
 | `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
@@ -258,6 +258,7 @@ features/<modulo>/            telas de cada módulo (produtos, clientes, vendas,
 - **CHECKs, DEFAULTs, views, stored procedures, functions, triggers, usuários e permissões do PostgreSQL** são escritos à mão em scripts SQL e executados direto no banco. Não tente criar esses objetos por anotações JPA.
 - Esses scripts ficam versionados na pasta `database/`, um arquivo por tipo de objeto, numerados na ordem de execução: `01-constraints.sql`, `02-functions.sql`, `03-procedures.sql`, `04-triggers.sql`, `05-views.sql` e `06-usuarios-permissoes.sql`. O Spring não executa esses arquivos.
 - Escreva os scripts para poderem rodar mais de uma vez (`CREATE OR REPLACE`, `DROP ... IF EXISTS` antes de recriar triggers e constraints) e nunca use `DROP TABLE` ou `DROP DATABASE`.
+- Dados fictícios de desenvolvimento são inseridos pelo `config/DevDataSeeder`, só com o perfil `dev` ativo. Ele passa pelos services (mesmas regras de negócio da API) e não roda se o usuário `admin@comercioagil.test` já existir. As senhas dos usuários de teste vêm de `SEED_ADMIN_PASSWORD` e `SEED_OPERADOR_PASSWORD`, sem valor padrão.
 - Backups do `pg_dump` ficam em `database/backup/`, ignorada pelo Git. Não commite dumps.
 - Não existe ferramenta de migração. Não adicione Flyway nem Liquibase.
 - Configuração local (`application.yaml`): banco `comercioagil`, usuário `postgres`, senha `postgres`, porta 5432, sobrescrevíveis por `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
@@ -377,13 +378,13 @@ Formato da listagem paginada:
 |---|---|---|---|
 | `ResourceNotFoundException` | 404 | mensagem da exceção (ex.: "Usuário não encontrado") | "Não encontrado" |
 | `ResourceAlreadyExistsException` | 409 | mensagem da exceção (ex.: "E-mail já cadastrado") | "Já existe um registro com esse dado" |
-| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual") | "Operação não permitida" |
+| `BusinessException` | 400 | mensagem da exceção (ex.: "Para alterar a sua própria senha, use a troca de senha informando a senha atual", "Senha atual incorreta") | "Operação não permitida" |
 | `ResourceInUseException` | 409 | mensagem da exceção (ex.: "Usuário possui registros vinculados e não pode ser excluído. Inative o usuário") | "Registro vinculado a outras operações" |
 | `MethodArgumentNotValidException` (Bean Validation) | 400 | "Dados inválidos" | "Verifique os campos informados" + lista `errors` |
 | `HttpMessageNotReadableException` (JSON mal formado, enum inválido) | 400 | "Corpo da requisição inválido" | "Verifique o formato dos dados enviados" |
 | `MethodArgumentTypeMismatchException` (parâmetro da URL com tipo errado, ex.: `/api/usuarios/abc`) | 400 | "Parâmetro inválido" | "Verifique os dados informados no endereço da requisição" |
 
-| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos", "Senha atual incorreta") | "Verifique o e-mail e a senha informados" |
+| `InvalidCredentialsException` | 401 | mensagem da exceção (ex.: "E-mail ou senha inválidos") | "Verifique o e-mail e a senha informados" |
 | `InactiveUserException` | 401 | "Usuário inativo" | "Acesso negado" |
 | `InvalidTokenException` | 401 | "Sessão inválida" ou "Sessão expirada" | "Faça login novamente" |
 | `AuthenticationException` do Spring (sem token ou token inválido) | 401 | "Não autenticado" | "Faça login para acessar este recurso" |
@@ -431,6 +432,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 - Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
 - O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
 - O login usa o `AuthenticationManager`, que busca o usuário pelo `UsuarioDetailsService` (`config/security/`). Ele fica fora do `AuthService` para não criar dependência circular.
+- Os dados do próprio usuário são consultados em `GET /api/auth/me`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`) e a resposta é o `UsuarioResponseDTO`, lido do banco. O front usa essa rota para mostrar o nome do usuário logado; o nome não fica no token.
 - A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
 - A redefinição da senha de outro usuário é `PUT /api/auth/users/{id}/reset-password`, somente para ADMIN, sem a senha atual. O ADMIN não pode usá-la na própria conta (`BusinessException`, 400).
 - Troca de senha, redefinição pelo ADMIN e exclusão de usuário apagam todos os refresh tokens dele (`RefreshTokenService.deleteAllByUsuario`), encerrando as sessões abertas.
@@ -497,6 +499,7 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 | Ação | Comando |
 |---|---|
 | Rodar a API | `cd comercioagil-api && ./mvnw spring-boot:run` |
+| Rodar a API e popular o banco com dados fictícios | `cd comercioagil-api && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` (com `SEED_ADMIN_PASSWORD` e `SEED_OPERADOR_PASSWORD` definidas) |
 | Testes da API | `cd comercioagil-api && ./mvnw test` |
 | Formatar o código Java | `cd comercioagil-api && ./mvnw spotless:apply` |
 | Verificar a formatação | `cd comercioagil-api && ./mvnw spotless:check` |

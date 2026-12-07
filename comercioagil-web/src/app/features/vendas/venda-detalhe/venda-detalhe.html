@@ -1,0 +1,190 @@
+@if (venda.isLoading() && !venda.value()) {
+  <section class="ca-card estado">Carregando venda…</section>
+} @else if (naoEncontrada()) {
+  <section class="ca-card estado">
+    <strong>Venda não encontrada</strong>
+    <span>Ela pode ter sido digitada errado no endereço. Volte para a lista e escolha a venda de novo.</span>
+    <app-botao variante="secundario" icone="bi-arrow-left" (click)="voltar()">Voltar para vendas</app-botao>
+  </section>
+} @else if (venda.value(); as venda) {
+  <section class="ca-card cabecalho">
+    <div class="identificacao">
+      <span class="icone-venda" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+      <div>
+        <div class="titulo-linha">
+          <h2 class="titulo">Venda para {{ venda.clienteNome }}</h2>
+          <app-badge [tom]="situacoes[venda.status].tom">{{ situacoes[venda.status].rotulo }}</app-badge>
+          <app-badge [tom]="pagamentos[venda.statusPagamento].tom">
+            {{ pagamentos[venda.statusPagamento].rotulo }}
+          </app-badge>
+        </div>
+        <p class="registro">
+          Registrada em {{ venda.dataVenda | date: "dd/MM/yyyy 'às' HH:mm" }} por {{ venda.usuarioNome }}
+        </p>
+      </div>
+      <div class="acoes">
+        @if (podePagar()) {
+          <app-botao
+            variante="secundario"
+            icone="bi-cash"
+            [carregando]="registrandoPagamento()"
+            (click)="marcarComoPago()"
+          >
+            Marcar como pago
+          </app-botao>
+        }
+        @if (podeCancelar()) {
+          <app-botao variante="perigo-contorno" icone="bi-x-circle" (click)="cancelar()">Cancelar venda</app-botao>
+        }
+      </div>
+    </div>
+
+    <ol class="etapas">
+      @for (etapa of etapas(); track etapa.rotulo; let i = $index) {
+        <li [class]="'etapa ' + etapa.estado">
+          <span class="marcador" aria-hidden="true">
+            @switch (etapa.estado) {
+              @case ('feita') {
+                <i class="bi bi-check-lg"></i>
+              }
+              @case ('erro') {
+                <i class="bi bi-x-lg"></i>
+              }
+              @default {
+                {{ i + 1 }}
+              }
+            }
+          </span>
+          <div>
+            <span class="etapa-rotulo">{{ etapa.rotulo }}</span>
+            <span class="etapa-descricao">{{ etapa.descricao }}</span>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <div class="corpo">
+    <section class="ca-card itens">
+      <header class="card-cabecalho">
+        <h3>Itens comercializados</h3>
+        <span class="card-sub">
+          {{ venda.itens.length }} {{ venda.itens.length === 1 ? 'item' : 'itens' }} · {{ totais().unidades }}
+          {{ totais().unidades === 1 ? 'unidade' : 'unidades' }}
+        </span>
+      </header>
+      <div class="rolagem">
+        <table class="ca-tabela">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th style="width: 110px">Tipo</th>
+              <th class="text-end" style="width: 130px">Preço unit.</th>
+              <th class="text-center" style="width: 70px">Qtd.</th>
+              <th class="text-end" style="width: 130px">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of venda.itens; track item.id) {
+              <tr>
+                <td>
+                  <div class="ca-celula-principal">
+                    <span class="icone-item" aria-hidden="true">
+                      <i [class]="item.produtoId !== null ? 'bi bi-box-seam' : 'bi bi-tools'"></i>
+                    </span>
+                    <span class="ca-texto-principal">{{ item.produtoNome ?? item.servicoNome }}</span>
+                  </div>
+                </td>
+                <td>{{ item.produtoId !== null ? 'Produto' : 'Serviço' }}</td>
+                <td class="text-end">{{ item.precoUnitario | currency }}</td>
+                <td class="text-center">{{ item.quantidade }}</td>
+                <td class="text-end">
+                  <span class="ca-valor">{{ item.subtotal | currency }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <dl class="totais">
+        <div>
+          <dt>Produtos</dt>
+          <dd>{{ totais().produtos | currency }}</dd>
+        </div>
+        <div>
+          <dt>Serviços</dt>
+          <dd>{{ totais().servicos | currency }}</dd>
+        </div>
+        <div class="total">
+          <dt>Total da venda</dt>
+          <dd [class.riscado]="venda.status === 'CANCELADA'">{{ venda.valorTotal | currency }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <aside class="lateral">
+      <section class="ca-card bloco">
+        <h3>Cliente</h3>
+        <div class="cliente">
+          <app-avatar [nome]="venda.clienteNome" [indice]="venda.clienteId" [tamanho]="44" />
+          <div>
+            <span class="cliente-nome">{{ venda.clienteNome }}</span>
+            @if (cliente.value(); as cliente) {
+              <span class="cliente-tipo">{{ tiposCliente[cliente.tipo] }}</span>
+            }
+          </div>
+        </div>
+        @if (cliente.value(); as cliente) {
+          <dl class="ca-info-lista">
+            <div>
+              <dt>{{ cliente.tipo === 'PESSOA_JURIDICA' ? 'CNPJ' : 'CPF' }}</dt>
+              <dd>{{ cliente.documento | documento: (cliente.tipo === 'PESSOA_JURIDICA' ? 'cnpj' : 'cpf') }}</dd>
+            </div>
+            <div>
+              <dt>Telefone</dt>
+              <dd>{{ cliente.telefone | documento: 'telefone' }}</dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{{ cliente.email ?? 'Não informado' }}</dd>
+            </div>
+            <div>
+              <dt>Cidade / UF</dt>
+              <dd>{{ cliente.cidade }} / {{ cliente.uf }}</dd>
+            </div>
+          </dl>
+        } @else if (cliente.isLoading()) {
+          <p class="ca-secao-texto">Carregando dados do cliente…</p>
+        }
+      </section>
+
+      <section class="ca-card bloco">
+        <h3>Informações da venda</h3>
+        <dl class="ca-info-lista">
+          <div>
+            <dt>Data</dt>
+            <dd>{{ venda.dataVenda | date: "dd/MM/yyyy 'às' HH:mm" }}</dd>
+          </div>
+          <div>
+            <dt>Responsável</dt>
+            <dd>{{ venda.usuarioNome }}</dd>
+          </div>
+          <div>
+            <dt>Situação</dt>
+            <dd>
+              <app-badge [tom]="situacoes[venda.status].tom">{{ situacoes[venda.status].rotulo }}</app-badge>
+            </dd>
+          </div>
+          <div>
+            <dt>Pagamento</dt>
+            <dd>
+              <app-badge [tom]="pagamentos[venda.statusPagamento].tom">
+                {{ pagamentos[venda.statusPagamento].rotulo }}
+              </app-badge>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+}

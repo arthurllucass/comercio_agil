@@ -1,0 +1,130 @@
+<div class="fundo" (click)="fechar.emit()"></div>
+
+<div class="janela" role="dialog" aria-modal="true" aria-label="Registrar movimentação">
+  <aside class="painel">
+    <div class="vitrine">
+      <button class="seta" type="button" title="Produto anterior" aria-label="Produto anterior" (click)="navegar(-1)">
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <div class="imagem">
+        <i class="bi bi-box-seam" aria-hidden="true"></i>
+      </div>
+      <button class="seta" type="button" title="Próximo produto" aria-label="Próximo produto" (click)="navegar(1)">
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    @if (produto(); as produto) {
+      <div class="apresentacao">
+        <span class="nome">{{ produto.nome }}</span>
+        <span class="descricao">{{ produto.descricao }}</span>
+      </div>
+      <dl class="info">
+        <div>
+          <dt>Identificador</dt>
+          <dd>#{{ identificadorCurto(produto.uuid) }}</dd>
+        </div>
+        <div>
+          <dt>Estoque atual</dt>
+          <dd>{{ produto.quantidadeEstoque }} un.</dd>
+        </div>
+        <div>
+          <dt>Estoque mínimo</dt>
+          <dd>{{ produto.estoqueMinimo }} un.</dd>
+        </div>
+      </dl>
+    } @else {
+      <div class="apresentacao">
+        <span class="nome">Nenhum produto selecionado</span>
+        <span class="descricao">Escolha o produto no formulário ou use as setas para navegar.</span>
+      </div>
+    }
+
+    <div class="acoes">
+      <button class="botao-contorno" type="button" (click)="fechar.emit()">Cancelar</button>
+      <button class="botao-claro" type="submit" form="form-movimentacao" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        }
+        Salvar
+      </button>
+    </div>
+  </aside>
+
+  <section class="conteudo">
+    <header class="cabecalho">
+      <h2 class="titulo">Registrar movimentação</h2>
+      <app-botao-icone icone="bi-x-lg" titulo="Fechar" (click)="fechar.emit()" />
+    </header>
+
+    <form id="form-movimentacao" class="formulario" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <app-segmentado rotulo="Tipo da movimentação" formControlName="tipo" [opcoes]="opcoesTipo" />
+
+      <div class="cartao ca-form-grid">
+        <app-campo rotulo="Produto" [obrigatorio]="true" [largo]="true" [erro]="erro('produtoId')">
+          <select class="form-select ca-input" formControlName="produtoId">
+            <option [ngValue]="null" disabled>Selecione o produto</option>
+            @for (produto of produtos(); track produto.id) {
+              <option [ngValue]="produto.id">{{ produto.nome }} ({{ produto.quantidadeEstoque }} un.)</option>
+            }
+          </select>
+        </app-campo>
+
+        <app-campo rotulo="Quantidade" [obrigatorio]="true" [erro]="erro('quantidade')">
+          <input
+            class="ca-input"
+            type="number"
+            formControlName="quantidade"
+            min="1"
+            step="1"
+            placeholder="Insira um valor"
+            inputmode="numeric"
+          />
+        </app-campo>
+
+        <app-campo rotulo="Fornecedor" [erro]="erro('fornecedorId')">
+          <select class="form-select ca-input" formControlName="fornecedorId">
+            <option [ngValue]="null">Sem fornecedor</option>
+            @for (fornecedor of fornecedores(); track fornecedor.id) {
+              <option [ngValue]="fornecedor.id">{{ fornecedor.razaoSocial }}</option>
+            }
+          </select>
+        </app-campo>
+
+        <div class="estatico-campo">
+          <span class="rotulo">Estoque após</span>
+          <span class="estatico">
+            @if (produto(); as produto) {
+              {{ produto.quantidadeEstoque }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              {{ estoqueApos() }} un.
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="estatico-campo">
+          <span class="rotulo">Status do estoque</span>
+          @if (situacaoApos(); as situacao) {
+            <span [class]="'estatico tom-' + situacao.tom">
+              <span class="ponto" aria-hidden="true"></span>
+              {{ situacao.rotulo }}
+            </span>
+          } @else {
+            <span class="estatico">—</span>
+          }
+        </div>
+      </div>
+
+      @if (erroGeral(); as mensagem) {
+        <div class="ca-aviso" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ mensagem }}</span>
+        </div>
+      }
+
+      <span class="nota">Responsável pelo registro: {{ responsavel() }}</span>
+    </form>
+  </section>
+</div>

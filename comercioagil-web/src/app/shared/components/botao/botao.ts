@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type VarianteBotao = 'primario' | 'secundario' | 'perigo';
+export type VarianteBotao = 'primario' | 'secundario' | 'perigo' | 'perigo-contorno';
 
 @Component({
   imports: [],

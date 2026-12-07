@@ -67,3 +67,13 @@
     background: var(--danger-solid-hover);
   }
 }
+
+.perigo-contorno {
+  border-color: var(--danger-border);
+  background: var(--white);
+  color: var(--danger-fg);
+
+  &:hover:not(:disabled) {
+    background: var(--danger-bg);
+  }
+}
