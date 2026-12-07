@@ -2,7 +2,10 @@ package br.com.comercioagil.api.repository;
 
 import br.com.comercioagil.api.model.entity.Venda;
 import br.com.comercioagil.api.model.enums.SaleStatus;
+import br.com.comercioagil.api.model.record.FaturamentoDiario;
+import br.com.comercioagil.api.model.record.ProdutoVendido;
 import br.com.comercioagil.api.model.record.ValorVendidoProduto;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -40,4 +43,22 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
             """)
     List<ValorVendidoProduto> somarValorVendidoPorProduto(
             @Param("status") SaleStatus status, @Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
+
+    @Query(value = """
+            select data, quantidade_vendas, valor_faturado, ticket_medio
+            from vw_faturamento_diario
+            where data between :inicio and :fim
+            order by data
+            """, nativeQuery = true)
+    List<FaturamentoDiario> buscarFaturamentoDiario(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    @Query(value = """
+            select produto_id, nome, cast(sum(quantidade_vendida) as bigint), sum(valor_vendido),
+                cast(sum(numero_vendas) as bigint)
+            from vw_produtos_vendidos_diario
+            where data between :inicio and :fim
+            group by produto_id, nome
+            order by sum(quantidade_vendida) desc, sum(valor_vendido) desc, nome asc, produto_id asc
+            """, nativeQuery = true)
+    List<ProdutoVendido> buscarProdutosVendidos(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }
