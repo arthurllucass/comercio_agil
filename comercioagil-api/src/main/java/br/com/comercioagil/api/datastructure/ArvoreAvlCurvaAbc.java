@@ -1,4 +1,4 @@
-package br.com.comercioagil.api.estrutura;
+package br.com.comercioagil.api.datastructure;
 
 import br.com.comercioagil.api.model.record.ValorVendidoProduto;
 import java.math.BigDecimal;

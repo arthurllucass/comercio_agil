@@ -1,5 +1,6 @@
 package br.com.comercioagil.api.service;
 
+import br.com.comercioagil.api.datastructure.ArvoreAvlCurvaAbc;
 import br.com.comercioagil.api.dto.venda.filter.CurvaAbcFilterDTO;
 import br.com.comercioagil.api.dto.venda.filter.RelatorioPeriodoFilterDTO;
 import br.com.comercioagil.api.dto.venda.response.CurvaAbcResponseDTO;
@@ -8,7 +9,6 @@ import br.com.comercioagil.api.dto.venda.response.FaturamentoResponseDTO;
 import br.com.comercioagil.api.dto.venda.response.ItemCurvaAbcResponseDTO;
 import br.com.comercioagil.api.dto.venda.response.ProdutoMaisVendidoResponseDTO;
 import br.com.comercioagil.api.dto.venda.response.ProdutosMaisVendidosResponseDTO;
-import br.com.comercioagil.api.estrutura.ArvoreAvlCurvaAbc;
 import br.com.comercioagil.api.exceptions.BusinessException;
 import br.com.comercioagil.api.model.enums.SaleStatus;
 import br.com.comercioagil.api.model.record.FaturamentoDiario;

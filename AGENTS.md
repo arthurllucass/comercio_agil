@@ -133,6 +133,7 @@ br.com.comercioagil.api/
 │   └── security/
 ├── controller/
 │   └── exceptions/
+├── datastructure/
 ├── dto/
 │   └── <modulo>/
 │       ├── request/
@@ -156,6 +157,7 @@ br.com.comercioagil.api/
 | `config/security/` | Configuração do Spring Security, filtro que valida o JWT a cada requisição, geração/validação do token, o record com os dados extraídos dele e o `UserDetailsService` usado no login. | `SecurityConfig`, `SecurityFilter`, `TokenConfig`, `JWTUserData`, `UsuarioDetailsService` |
 | `controller/` | Um controller REST por recurso. Recebe a requisição, valida com `@Valid`, chama o service e devolve `ResponseEntity`. Sem regra de negócio. | `ProdutoController` |
 | `controller/exceptions/` | Tratamento global de erros (`@RestControllerAdvice`) e o corpo padrão de erro. | `ControllerExceptionHandler`, `StandardError` |
+| `datastructure/` | Estruturas de dados próprias usadas pelos services, sem dependência do Spring. | `ArvoreAvlCurvaAbc` |
 | `dto/<modulo>/request/` | Records de **entrada** (corpo de POST/PUT), com Bean Validation. | `CreateProdutoDTO`, `UpdateProdutoDTO`, `LoginRequestDTO` |
 | `dto/<modulo>/response/` | Records de **saída**, o que a API devolve. Nunca contêm senha ou hash. | `ProdutoResponseDTO`, `LoginResponseDTO` |
 | `dto/<modulo>/filter/` | Records com os **filtros de listagem** recebidos por query params. | `ProdutoFilterDTO` |
@@ -171,7 +173,7 @@ br.com.comercioagil.api/
 
 O `<modulo>` é o nome da entidade em minúsculas e no singular: `auth`, `usuario`, `categoria`, `produto`, `servico`, `cliente`, `fornecedor`, `venda`, `despesa`, `movimentacaoestoque`, `alerta`. Os DTOs de `ItemVenda` ficam em `dto/venda/`. Crie só as subpastas que o módulo usar (por exemplo, `auth` não tem `filter/`).
 
-Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `model/record`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
+Já existem: `config`, `config/security`, `controller`, `controller/exceptions`, `datastructure`, `dto`, `exceptions`, `mapper`, `model/entity`, `model/enums`, `model/record`, `repository`, `service` e `specification`. Os demais (`integration` e as pastas de cada módulo em `dto`) são criados pela tarefa que precisar deles.
 
 ### Pastas do frontend (`src/app/`)
 
@@ -517,5 +519,4 @@ Não decida estes pontos sozinho. Implemente o que for pedido e pergunte quando 
 - Tela inicial do operador.
 - O controle de concorrência entre vendas e movimentações sobre o mesmo saldo (adiado: hoje sem lock).
 - Parâmetros dos algoritmos: faixas da curva ABC, janela da média móvel, limiar de despesas atípicas, tipos e deduplicação de alertas.
-- Tipo de árvore usada em Estrutura de Dados II (qualquer tipo, recebendo dados do banco antes da manipulação pelo sistema).
 - Tempo de expiração do access token e do refresh token.
