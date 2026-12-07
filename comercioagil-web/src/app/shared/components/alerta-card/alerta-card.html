@@ -1,0 +1,45 @@
+<article class="alerta">
+  <div class="cabecalho">
+    <app-bloco-icone [icone]="icone()" [tamanho]="40" />
+    <div class="textos">
+      <h3 class="titulo">{{ alerta().titulo }}</h3>
+      @if (alerta().produtoQuantidadeEstoque !== null && alerta().produtoEstoqueMinimo !== null) {
+        <p class="descricao">
+          Estoque atual: {{ alerta().produtoQuantidadeEstoque }} un. · Estoque mínimo:
+          {{ alerta().produtoEstoqueMinimo }} un.
+        </p>
+      }
+    </div>
+    @if (!alerta().visualizado) {
+      <span class="ponto" aria-hidden="true"></span>
+    }
+  </div>
+
+  <div class="justificativa">
+    <span class="rotulo">Justificativa</span>
+    <p>{{ alerta().descricao }}</p>
+  </div>
+
+  <footer class="rodape">
+    <span class="categoria">{{ categoria() }}</span>
+    <span class="data">{{ alerta().dataGeracao | date: 'dd/MM/yyyy HH:mm' }}</span>
+    <span class="situacao" [class.pendente]="!alerta().visualizado">
+      {{ alerta().visualizado ? 'Visualizado' : 'Não visualizado' }}
+    </span>
+    @if (!alerta().visualizado) {
+      <button
+        class="marcar"
+        type="button"
+        [disabled]="marcando()"
+        (click)="marcarComoLido.emit(alerta())"
+      >
+        @if (marcando()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        } @else {
+          <i class="bi bi-check2" aria-hidden="true"></i>
+        }
+        Marcar como lido
+      </button>
+    }
+  </footer>
+</article>
