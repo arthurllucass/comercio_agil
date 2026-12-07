@@ -12,6 +12,7 @@ import br.com.comercioagil.api.model.entity.Produto;
 import br.com.comercioagil.api.model.entity.Usuario;
 import br.com.comercioagil.api.model.enums.MovementType;
 import br.com.comercioagil.api.model.enums.Status;
+import br.com.comercioagil.api.repository.AlertaRepository;
 import br.com.comercioagil.api.repository.FornecedorRepository;
 import br.com.comercioagil.api.repository.MovimentacaoEstoqueRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
@@ -28,16 +29,19 @@ public class MovimentacaoEstoqueService {
     private final ProdutoRepository produtoRepository;
     private final FornecedorRepository fornecedorRepository;
     private final MovimentacaoEstoqueMapper movimentacaoEstoqueMapper;
+    private final AlertaRepository alertaRepository;
 
     public MovimentacaoEstoqueService(
             MovimentacaoEstoqueRepository movimentacaoEstoqueRepository,
             ProdutoRepository produtoRepository,
             FornecedorRepository fornecedorRepository,
-            MovimentacaoEstoqueMapper movimentacaoEstoqueMapper) {
+            MovimentacaoEstoqueMapper movimentacaoEstoqueMapper,
+            AlertaRepository alertaRepository) {
         this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
         this.produtoRepository = produtoRepository;
         this.fornecedorRepository = fornecedorRepository;
         this.movimentacaoEstoqueMapper = movimentacaoEstoqueMapper;
+        this.alertaRepository = alertaRepository;
     }
 
     @Transactional
@@ -51,7 +55,9 @@ public class MovimentacaoEstoqueService {
         MovimentacaoEstoque movimentacao =
                 new MovimentacaoEstoque(produto, fornecedor, usuario, dto.tipo(), dto.quantidade());
 
-        MovimentacaoEstoque movimentacaoSalva = movimentacaoEstoqueRepository.save(movimentacao);
+        MovimentacaoEstoque movimentacaoSalva = movimentacaoEstoqueRepository.saveAndFlush(movimentacao);
+
+        alertaRepository.gerarAlertasReposicao(produto.getId());
 
         return movimentacaoEstoqueMapper.toResponseDTO(movimentacaoSalva);
     }

@@ -330,9 +330,51 @@ cd $HOME\Documents\comercioagil\comercioagil-api
 - Quando aparecer `Started ComercioagilApiApplication`, a API está no ar em http://localhost:8080.
 - **Deixe esse terminal aberto.** Para parar a API: `Ctrl + C`.
 
+
+### Executar os scripts SQL do banco
+
+Na primeira vez que a API sobe, o Hibernate cria as tabelas. Os outros objetos do banco (índices, functions, procedures, triggers e views) ficam nos scripts da pasta `database/` e **não são criados pela API**: é preciso executá-los à mão, na ordem numérica descrita em [database/README.md](database/README.md) (`01-constraints.sql` até `06-usuarios-permissoes.sql`).
+
+Sem esses scripts, operações como cadastrar produtos e registrar movimentações de estoque falham, porque chamam a procedure de alertas de reposição.
+
+Primeiro, suba a API normalmente pelo Terminal 1, conforme as instruções acima. Depois que aparecer `Started ComercioagilApiApplication`, pare a API com `Ctrl + C`. Em seguida, com as tabelas já criadas, rode os scripts em outro terminal, na pasta `comercioagil`:
+
+**Linux:**
+
+```bash
+cd ~/Documentos/comercioagil
+for arquivo in database/0*.sql; do
+  psql -h localhost -U postgres -d comercioagil -v ON_ERROR_STOP=1 -f "$arquivo" || break
+done
+```
+
+**Windows (PowerShell):**
+
+```powershell
+cd $HOME\Documents\comercioagil
+$env:PGCLIENTENCODING = 'UTF8'
+Get-ChildItem database\0*.sql | Sort-Object Name | ForEach-Object {
+  & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d comercioagil -v ON_ERROR_STOP=1 -f $_.FullName
+  if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+- O `psql` pede a senha do usuário `postgres` a cada arquivo.
+- O `ON_ERROR_STOP=1` interrompe o script no primeiro erro, e o laço para nos arquivos seguintes, para que nada fique pela metade sem aviso.
+- No Windows, o `PGCLIENTENCODING` evita que os acentos dos scripts sejam gravados errados.
+
+**Alternativa pelo pgAdmin (Windows):**
+
+1. No painel da esquerda, abra **Servers** → **PostgreSQL** → **Databases** e clique no banco `comercioagil`.
+2. Abra o **Query Tool** (menu **Tools** → **Query Tool**).
+3. Clique em **Open File**, escolha `database/01-constraints.sql` e execute com **F5**.
+4. Repita o passo 3 para os demais arquivos, na ordem numérica.
+
+Os scripts podem ser executados mais de uma vez. Execute-os de novo sempre que algum arquivo da pasta `database/` mudar, por exemplo depois de um `git pull`.
+
 ### Popular o banco com dados de teste (opcional)
 
-Com o banco vazio, não há usuário para entrar no sistema. Para criar usuários de teste e um histórico fictício de 12 meses (categorias, produtos, serviços, clientes, fornecedores, vendas, movimentações de estoque e despesas), suba a API **uma vez** com o perfil `dev`, informando as senhas dos dois usuários de teste.
+Com as tabelas e os scripts SQL já preparados, e com o banco vazio, não há usuário para entrar no sistema. Para criar usuários de teste e um histórico fictício de 12 meses (categorias, produtos, serviços, clientes, fornecedores, vendas, movimentações de estoque e despesas), suba a API **uma vez** com o perfil `dev`, informando as senhas dos dois usuários de teste.
 
 As senhas seguem a regra do sistema: de 8 a 72 caracteres, com letra maiúscula, letra minúscula, número e caractere especial. Elas não ficam salvas em nenhum arquivo do projeto.
 
@@ -362,6 +404,7 @@ Quando aparecer `Seed de desenvolvimento aplicado`, entre no sistema com:
 - Se o usuário `admin@comercioagil.test` já existir, o seed não faz nada. Rodar de novo não duplica dados.
 - Sem o perfil `dev` (o `./mvnw spring-boot:run` de sempre), o seed não roda e as variáveis `SEED_*` não são necessárias.
 - Para gerar os dados de novo do zero, é preciso recriar o banco `comercioagil` (apagando tudo o que existe nele) e subir a API com o perfil `dev` outra vez.
+
 
 ### Terminal 2: Front-end (Angular)
 

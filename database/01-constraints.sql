@@ -1,3 +1,8 @@
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_alerta_reposicao_ativo
+ON alertas (produto_id)
+WHERE tipo = 'REPOSICAO' AND status = 'ATIVO';
+
 ALTER TABLE itens_venda DROP CONSTRAINT IF EXISTS ck_itens_venda_produto_ou_servico;
 ALTER TABLE itens_venda ADD CONSTRAINT ck_itens_venda_produto_ou_servico
     CHECK ((produto_id IS NULL) <> (servico_id IS NULL));
@@ -83,5 +88,4 @@ ALTER TABLE alertas ALTER COLUMN data_geracao SET DEFAULT CURRENT_TIMESTAMP;
 
 ALTER TABLE produtos ALTER COLUMN quantidade_estoque SET DEFAULT 0;
 ALTER TABLE produtos ALTER COLUMN estoque_minimo SET DEFAULT 0;
-
 ALTER TABLE alertas ALTER COLUMN visualizado SET DEFAULT false;
