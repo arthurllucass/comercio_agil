@@ -14,7 +14,7 @@
     }
     <div class="botoes">
       <app-botao variante="secundario" [desabilitado]="executando()" (click)="voltar()">Voltar</app-botao>
-      <app-botao variante="perigo" icone="bi-trash3" [carregando]="executando()" (click)="confirmar()">
+      <app-botao variante="perigo" [icone]="pedido.icone ?? 'bi-trash3'" [carregando]="executando()" (click)="confirmar()">
         {{ pedido.rotuloConfirmar ?? 'Excluir' }}
       </app-botao>
     </div>

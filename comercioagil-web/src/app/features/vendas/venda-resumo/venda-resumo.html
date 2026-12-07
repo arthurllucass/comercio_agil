@@ -1,0 +1,104 @@
+<h2 class="titulo">Resumo da venda</h2>
+
+<div class="campo">
+  <span class="rotulo">Cliente <span class="asterisco">*</span></span>
+  <div class="seletor">
+    <button
+      class="seletor-gatilho"
+      type="button"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="seletorAberto()"
+      (click)="alternarSeletor()"
+    >
+      @if (cliente(); as cliente) {
+        <app-avatar [nome]="cliente.nome" [indice]="cliente.id" [tamanho]="34" />
+        <span class="seletor-nome">{{ cliente.nome }}</span>
+      } @else {
+        <span class="seletor-icone" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+        <span class="seletor-placeholder">Selecione o cliente</span>
+      }
+      <i class="bi bi-chevron-down seta" aria-hidden="true"></i>
+    </button>
+    @if (seletorAberto()) {
+      <div class="seletor-fundo" (click)="seletorAberto.set(false)"></div>
+      <div class="seletor-menu">
+        <input
+          class="ca-input"
+          type="search"
+          placeholder="Procure por nome, CPF ou CNPJ…"
+          aria-label="Buscar cliente"
+          [value]="buscaCliente()"
+          (input)="buscaCliente.set($any($event.target).value)"
+        />
+        <ul role="listbox" aria-label="Clientes">
+          @for (opcao of clientesFiltrados(); track opcao.id) {
+            <li>
+              <button
+                type="button"
+                role="option"
+                [attr.aria-selected]="opcao.id === clienteId()"
+                [class.selecionado]="opcao.id === clienteId()"
+                (click)="escolher(opcao)"
+              >
+                <app-avatar [nome]="opcao.nome" [indice]="opcao.id" [tamanho]="32" />
+                <span>{{ opcao.nome }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="seletor-vazio">Nenhum cliente ativo encontrado.</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</div>
+
+<dl class="info">
+  <div>
+    <dt>Responsável</dt>
+    <dd>{{ responsavel() }}</dd>
+  </div>
+  <div>
+    <dt>Data</dt>
+    <dd>{{ hoje | date: 'dd/MM/yyyy' }}</dd>
+  </div>
+</dl>
+
+<dl class="info">
+  <div>
+    <dt>Produtos</dt>
+    <dd>{{ totais().produtos | currency }}</dd>
+  </div>
+  <div>
+    <dt>Serviços</dt>
+    <dd>{{ totais().servicos | currency }}</dd>
+  </div>
+  <div class="total">
+    <dt>Total</dt>
+    <dd>{{ totais().total | currency }}</dd>
+  </div>
+</dl>
+
+<div class="campo">
+  <span class="rotulo">Situação do pagamento</span>
+  <app-segmentado rotulo="Situação do pagamento" tema="escuro" [formControl]="pagamento()" [opcoes]="opcoesPagamento" />
+</div>
+
+@if (erro(); as mensagem) {
+  <div class="aviso" role="alert">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+    <span>{{ mensagem }}</span>
+  </div>
+}
+
+<div class="acoes">
+  <button class="botao-contorno" type="button" (click)="cancelar.emit()">Cancelar</button>
+  <button class="botao-claro" type="button" [disabled]="enviando()" (click)="confirmar.emit()">
+    @if (enviando()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    } @else {
+      <i class="bi bi-check-lg" aria-hidden="true"></i>
+    }
+    Confirmar venda
+  </button>
+</div>

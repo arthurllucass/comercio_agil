@@ -25,6 +25,18 @@ export interface Venda {
   itens: ItemVenda[];
 }
 
+export interface CreateItemVenda {
+  produtoId: number | null;
+  servicoId: number | null;
+  quantidade: number;
+}
+
+export interface CreateVenda {
+  clienteId: number;
+  statusPagamento: PaymentStatus;
+  itens: CreateItemVenda[];
+}
+
 export interface VendaFiltro {
   dataInicio?: string;
   dataFim?: string;

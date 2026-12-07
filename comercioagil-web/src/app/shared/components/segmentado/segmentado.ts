@@ -17,6 +17,7 @@ export interface OpcaoSegmentado<T> {
 export class Segmentado<T> implements ControlValueAccessor {
   readonly opcoes = input.required<OpcaoSegmentado<T>[]>();
   readonly rotulo = input.required<string>();
+  readonly tema = input<'claro' | 'escuro'>('claro');
 
   protected readonly valor = signal<T | null>(null);
   protected readonly desabilitado = signal(false);

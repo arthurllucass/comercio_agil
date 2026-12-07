@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../models/api.model';
 import { Cliente, ClienteFiltro, CreateCliente, UpdateCliente } from '../models/cliente.model';
@@ -13,6 +13,16 @@ export class ClienteService {
 
   listar(filtro: ClienteFiltro, pagina = 0, tamanho = 10): Observable<Pagina<Cliente>> {
     return this.http.get<Pagina<Cliente>>(this.url, { params: parametrosDeListagem(filtro, pagina, tamanho) });
+  }
+
+  listarTodos(filtro: ClienteFiltro): Observable<Cliente[]> {
+    return this.http
+      .get<Pagina<Cliente>>(this.url, { params: parametrosDeListagem(filtro, 0, 100, 'nome') })
+      .pipe(map((pagina) => pagina.content));
+  }
+
+  buscar(id: number): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.url}/${id}`);
   }
 
   criar(cliente: CreateCliente): Observable<Cliente> {
