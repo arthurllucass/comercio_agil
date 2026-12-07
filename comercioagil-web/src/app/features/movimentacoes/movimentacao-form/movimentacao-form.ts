@@ -38,6 +38,7 @@ export class MovimentacaoForm implements OnInit {
   readonly produtos = input.required<Produto[]>();
   readonly fornecedores = input.required<Fornecedor[]>();
   readonly produtoInicial = input<number | null>(null);
+  readonly tipoInicial = input<MovementType>('ENTRADA');
   readonly salvo = output<MovimentacaoEstoque>();
   readonly fechar = output<void>();
 
@@ -119,6 +120,7 @@ export class MovimentacaoForm implements OnInit {
       this.errosServidor.set({});
       this.erroGeral.set(null);
     });
+    this.form.controls.tipo.setValue(this.tipoInicial());
   }
 
   protected erro(campo: CampoMovimentacao): string | null {

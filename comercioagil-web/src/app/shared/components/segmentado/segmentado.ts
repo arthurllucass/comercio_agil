@@ -49,4 +49,3 @@ export class Segmentado<T> implements ControlValueAccessor {
     this.aoTocar();
   }
 }
-roda 

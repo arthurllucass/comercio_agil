@@ -1,0 +1,8 @@
+<div class="topo">
+  <span class="rotulo">{{ rotulo() }}</span>
+  <span [class]="'icone tom-' + tom()" aria-hidden="true"><i [class]="'bi ' + icone()"></i></span>
+</div>
+<span class="valor">{{ valor() }}</span>
+@if (rodape()) {
+  <span class="rodape">{{ rodape() }}</span>
+}
