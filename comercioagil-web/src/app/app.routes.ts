@@ -65,6 +65,11 @@ export const routes: Routes = [
         data: { grupo: 'Administração', titulo: 'Usuários' },
         loadComponent: () => import('./features/usuarios/usuario-lista/usuario-lista').then((m) => m.UsuarioLista),
       },
+      {
+        path: 'perfil',
+        data: { grupo: 'Conta', titulo: 'Meu perfil' },
+        loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
     ],
   },
