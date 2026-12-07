@@ -32,6 +32,7 @@ export class Topbar {
   );
 
   protected readonly usuario = this.authService.usuario;
+  protected readonly nome = computed(() => this.authService.perfil()?.nome || this.usuario()?.sub || '');
   protected readonly perfil = computed(() => {
     const role = this.usuario()?.role;
     return role ? NOMES_PERFIL[role] : '';

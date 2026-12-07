@@ -426,11 +426,12 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 
 ### Autenticação e autorização
 
-- JWT stateless com `java-jwt` (HMAC256). Claims: `userId`, `nome` e `role`. Subject: e-mail.
+- JWT stateless com `java-jwt` (HMAC256). Claims: `userId` e `role`. Subject: e-mail.
 - Refresh token salvo em **hash** na tabela `refresh_tokens`, **rotacionado** a cada uso e invalidado no logout.
 - Senhas com `BCryptPasswordEncoder`. A codificação fica no `UsuarioService`, nunca no controller.
 - O cadastro de usuários é `POST /api/auth/register`, no `AuthController`, somente para ADMIN. O `AuthService` chama o `UsuarioService.create`, que faz as verificações de duplicidade e grava a senha em hash. O `UsuarioController` não tem POST.
 - O login usa o `AuthenticationManager`, que busca o usuário pelo `UsuarioDetailsService` (`config/security/`). Ele fica fora do `AuthService` para não criar dependência circular.
+- Os dados do próprio usuário são consultados em `GET /api/auth/me`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`) e a resposta é o `UsuarioResponseDTO`, lido do banco. O front usa essa rota para mostrar o nome do usuário logado; o nome não fica no token.
 - A troca da própria senha é `PUT /api/auth/reset-password`, no `AuthController`, disponível para os dois perfis. O usuário vem do token (`@AuthenticationPrincipal`), nunca de um id na URL. A senha atual é conferida com `passwordEncoder.matches` e a nova segue a RN-20. A edição de usuário (`PUT /api/usuarios/{id}`) não altera senha.
 - A redefinição da senha de outro usuário é `PUT /api/auth/users/{id}/reset-password`, somente para ADMIN, sem a senha atual. O ADMIN não pode usá-la na própria conta (`BusinessException`, 400).
 - Troca de senha, redefinição pelo ADMIN e exclusão de usuário apagam todos os refresh tokens dele (`RefreshTokenService.deleteAllByUsuario`), encerrando as sessões abertas.

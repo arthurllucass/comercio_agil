@@ -25,7 +25,6 @@ public class TokenConfig {
 
         return JWT.create()
                 .withClaim("userId", usuario.getId())
-                .withClaim("nome", usuario.getNome())
                 .withClaim("role", usuario.getRole().name())
                 .withSubject(usuario.getEmail())
                 .withIssuedAt(agora)

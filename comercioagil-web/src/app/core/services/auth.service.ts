@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { JwtPayload, LoginRequest, LoginResponse } from '../models/auth.model';
+import { Usuario } from '../models/usuario.model';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +14,8 @@ export class AuthService {
 
   private readonly accessToken = signal<string | null>(null);
   private renovacaoEmAndamento: Observable<string> | null = null;
+
+  readonly perfil = signal<Usuario | null>(null);
 
   readonly usuario = computed(() => {
     const token = this.accessToken();
@@ -31,6 +34,14 @@ export class AuthService {
         this.accessToken.set(resposta.accessToken);
         this.tokenStorage.salvarRefreshToken(resposta.refreshToken, lembrar);
       }),
+      switchMap((resposta) => this.carregarPerfil().pipe(map(() => resposta))),
+    );
+  }
+
+  carregarPerfil(): Observable<Usuario | null> {
+    return this.http.get<Usuario>(`${this.url}/me`).pipe(
+      tap((usuario) => this.perfil.set(usuario)),
+      catchError(() => of(null)),
     );
   }
 
@@ -39,6 +50,7 @@ export class AuthService {
       return of(null);
     }
     return this.renovarSessao().pipe(
+      switchMap(() => this.carregarPerfil()),
       catchError(() => {
         this.encerrarSessaoLocal();
         return of(null);
@@ -73,6 +85,7 @@ export class AuthService {
 
   encerrarSessaoLocal(): void {
     this.accessToken.set(null);
+    this.perfil.set(null);
     this.tokenStorage.limpar();
   }
 

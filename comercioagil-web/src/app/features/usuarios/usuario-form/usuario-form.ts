@@ -130,7 +130,7 @@ export class UsuarioForm implements OnInit {
       next: (salvo) => {
         this.toast.mostrar(usuario ? 'Usuário atualizado com sucesso.' : 'Usuário cadastrado com sucesso.');
         if (usuario && salvo.id === this.authService.usuario()?.userId) {
-          this.authService.renovarSessao().subscribe({ error: () => undefined });
+          this.authService.carregarPerfil().subscribe();
         }
         this.salvo.emit(salvo);
       },
