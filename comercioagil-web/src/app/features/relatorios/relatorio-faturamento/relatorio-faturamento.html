@@ -1,0 +1,62 @@
+@if (relatorio.error()) {
+  <section class="ca-card ca-estado erro">Não foi possível carregar o relatório. Tente novamente em instantes.</section>
+} @else if (relatorio.value(); as dados) {
+  <div class="ca-indicadores" [class.ca-recarregando]="relatorio.isLoading()">
+    <app-kpi rotulo="Faturamento" icone="bi-cash-coin" tom="info" [valor]="(dados.valorFaturado | currency) ?? ''" />
+    <app-kpi rotulo="Vendas concluídas" icone="bi-cart" tom="blue" [valor]="dados.quantidadeVendas" />
+    <app-kpi rotulo="Ticket médio" icone="bi-receipt" tom="success" [valor]="(dados.ticketMedio | currency) ?? ''" />
+    <app-kpi
+      [rotulo]="porMes() ? 'Melhor mês' : 'Melhor dia'"
+      icone="bi-trophy"
+      tom="warning"
+      [valor]="melhor()?.rotuloCompleto ?? '—'"
+      [rodape]="melhor() ? ((melhor()!.valor | currency) ?? '') : 'Sem vendas no período'"
+    />
+  </div>
+
+  @if (dados.mensagem) {
+    <section class="ca-card ca-estado">{{ dados.mensagem }}</section>
+  } @else {
+    <section class="ca-card" [class.ca-recarregando]="relatorio.isLoading()">
+      <header class="ca-card-cabecalho">
+        <h3>Faturamento {{ porMes() ? 'por mês' : 'por dia' }}</h3>
+        <span>Vendas concluídas no período</span>
+      </header>
+      <div class="area-grafico">
+        <app-grafico
+          [configuracao]="grafico()"
+          [descricao]="'Gráfico de barras do faturamento ' + (porMes() ? 'por mês' : 'por dia')"
+        />
+      </div>
+    </section>
+
+    <section class="ca-card" [class.ca-recarregando]="relatorio.isLoading()">
+      <div class="rolagem">
+        <table class="ca-tabela">
+          <thead>
+            <tr>
+              <th>{{ porMes() ? 'Mês' : 'Dia' }}</th>
+              <th class="text-center col-vendas">Vendas</th>
+              <th class="text-end col-valor">Ticket médio</th>
+              <th class="text-end col-valor">Faturamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (grupo of grupos(); track grupo.chave) {
+              <tr>
+                <td class="primeira-maiuscula">{{ grupo.rotuloCompleto }}</td>
+                <td class="text-center">{{ grupo.vendas }}</td>
+                <td class="text-end">{{ grupo.ticket | currency }}</td>
+                <td class="text-end">
+                  <span class="ca-valor">{{ grupo.valor | currency }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+} @else {
+  <section class="ca-card ca-estado">Carregando relatório…</section>
+}

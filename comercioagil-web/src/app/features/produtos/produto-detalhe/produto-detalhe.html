@@ -1,0 +1,95 @@
+<app-drawer [titulo]="produto().nome" [subtitulo]="categoria()" icone="bi-box-seam" (fechar)="fechar.emit()">
+  <ng-container ngProjectAs="[selo]">
+    @if (produto().status === 'ATIVO') {
+      <app-badge tom="success">Ativo</app-badge>
+    } @else {
+      <app-badge tom="neutral">Inativo</app-badge>
+    }
+  </ng-container>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Estoque</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>Quantidade atual</dt>
+        <dd>{{ produto().quantidadeEstoque }} un.</dd>
+      </div>
+      <div>
+        <dt>Estoque mínimo</dt>
+        <dd>{{ produto().estoqueMinimo }} un.</dd>
+      </div>
+      <div>
+        <dt>Situação do estoque</dt>
+        <dd>
+          <app-badge [tom]="estoque().tom">{{ estoque().rotulo }}</app-badge>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Informações</h3>
+    <dl class="ca-info-lista">
+      <div>
+        <dt>Categoria</dt>
+        <dd>{{ categoria() }}</dd>
+      </div>
+      <div>
+        <dt>Preço de venda</dt>
+        <dd>{{ produto().preco | currency }}</dd>
+      </div>
+      <div>
+        <dt>Data de cadastro</dt>
+        <dd>{{ produto().dataCriacao | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>Identificador</dt>
+        <dd class="identificador">{{ produto().uuid }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Descrição</h3>
+    <p class="ca-secao-texto">{{ produto().descricao }}</p>
+  </section>
+
+  <section class="ca-secao">
+    <h3 class="ca-secao-titulo">Movimentações recentes</h3>
+    @if (movimentacoes.isLoading()) {
+      <p class="ca-secao-texto">Carregando movimentações…</p>
+    } @else if (movimentacoes.error()) {
+      <p class="ca-secao-texto">Não foi possível carregar as movimentações.</p>
+    } @else {
+      @let lista = movimentacoes.value()?.content ?? [];
+      @if (lista.length === 0) {
+        <p class="ca-secao-texto">Nenhuma movimentação registrada.</p>
+      } @else {
+        <ul class="movimentacoes">
+          @for (movimentacao of lista; track movimentacao.id) {
+            <li>
+              <div>
+                <span class="mov-data">{{ movimentacao.dataMovimentacao | date: "dd/MM/yyyy 'às' HH:mm" }}</span>
+                <span class="mov-origem">
+                  {{ movimentacao.fornecedorNome ?? 'Sem fornecedor' }} · {{ movimentacao.usuarioNome }}
+                </span>
+              </div>
+              @if (movimentacao.tipo === 'ENTRADA') {
+                <span class="mov-quantidade entrada">+{{ movimentacao.quantidade }} un.</span>
+              } @else {
+                <span class="mov-quantidade saida">−{{ movimentacao.quantidade }} un.</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" [bloco]="true" (click)="fechar.emit()">Fechar</app-botao>
+    @if (comEditar()) {
+      <app-botao icone="bi-pencil" [bloco]="true" (click)="editar.emit(produto())">Editar</app-botao>
+    }
+  </ng-container>
+</app-drawer>

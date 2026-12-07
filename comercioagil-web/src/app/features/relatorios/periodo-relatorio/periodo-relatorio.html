@@ -1,0 +1,65 @@
+<button class="gatilho" type="button" aria-haspopup="dialog" [attr.aria-expanded]="aberto()" (click)="alternar()">
+  <i class="bi bi-calendar" aria-hidden="true"></i>
+  Período: {{ rotulos[valor().atalho] }}
+  <i class="bi bi-chevron-down seta" aria-hidden="true"></i>
+</button>
+<span class="intervalo">{{ inicioData() | date: 'dd/MM/yyyy' }} a {{ fimData() | date: 'dd/MM/yyyy' }}</span>
+
+@if (aberto()) {
+  <div class="fundo" (click)="aberto.set(false)"></div>
+  <div class="menu" role="dialog" aria-label="Escolher o período">
+    @for (atalho of atalhos; track atalho) {
+      <button
+        class="item"
+        type="button"
+        [attr.aria-pressed]="valor().atalho === atalho"
+        (click)="escolher($any(atalho))"
+      >
+        {{ rotulos[atalho] }}
+        @if (valor().atalho === atalho) {
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+        }
+      </button>
+    }
+    <button
+      class="item"
+      type="button"
+      [attr.aria-pressed]="valor().atalho === 'PERSONALIZADO'"
+      (click)="personalizando.set(!personalizando())"
+    >
+      Personalizado
+      <i [class]="personalizando() ? 'bi bi-chevron-up' : 'bi bi-chevron-down'" aria-hidden="true"></i>
+    </button>
+    @if (personalizando()) {
+      <div class="personalizado">
+        <div class="datas">
+          <label>
+            <span>De</span>
+            <input
+              class="ca-input"
+              type="date"
+              [value]="inicio()"
+              [max]="fim() || hoje"
+              (input)="inicio.set($any($event.target).value)"
+            />
+          </label>
+          <label>
+            <span>Até</span>
+            <input
+              class="ca-input"
+              type="date"
+              [value]="fim()"
+              [min]="inicio() || null"
+              [max]="hoje"
+              (input)="fim.set($any($event.target).value)"
+            />
+          </label>
+        </div>
+        @if (inicio() && fim() && fim() < inicio()) {
+          <span class="erro">A data final deve ser igual ou posterior à inicial.</span>
+        }
+        <app-botao [bloco]="true" [desabilitado]="invalido()" (click)="aplicar()">Aplicar</app-botao>
+      </div>
+    }
+  </div>
+}

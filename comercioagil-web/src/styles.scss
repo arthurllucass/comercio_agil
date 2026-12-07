@@ -1,1 +1,4 @@
-@import "bootstrap/scss/bootstrap";
+@use 'styles/tokens';
+@use 'styles/bootstrap';
+@use 'bootstrap-icons/font/bootstrap-icons';
+@use 'styles/componentes';

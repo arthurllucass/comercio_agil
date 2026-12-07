@@ -1,0 +1,154 @@
+@if (usuario(); as usuario) {
+  <div class="perfil">
+    <aside class="painel">
+      <div class="painel-identidade">
+        <app-avatar [nome]="usuario.nome" [indice]="usuario.id" [tamanho]="96" />
+        <h2 class="painel-nome">{{ usuario.nome }}</h2>
+        <p class="painel-email">{{ usuario.email }}</p>
+        <span class="painel-chip">
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          {{ nomePerfil() }}
+        </span>
+      </div>
+
+      <dl class="painel-info">
+        <div>
+          <dt>CPF</dt>
+          <dd>{{ usuario.cpf | documento: 'cpf' }}</dd>
+        </div>
+        <div>
+          <dt>Membro desde</dt>
+          <dd>{{ usuario.dataCriacao | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div>
+          <dt>Situação</dt>
+          <dd [class.ativo]="usuario.status === 'ATIVO'">
+            {{ usuario.status === 'ATIVO' ? 'Ativo' : 'Inativo' }}
+          </dd>
+        </div>
+      </dl>
+
+      <button class="painel-sair" type="button" [disabled]="saindo()" (click)="sair()">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        Sair do sistema
+      </button>
+    </aside>
+
+    <div class="conteudo">
+      <section class="ca-card cartao">
+        <header>
+          <h2 class="cartao-titulo">Informações pessoais</h2>
+          <p class="cartao-subtitulo">Dados de acesso da sua conta.</p>
+        </header>
+
+        <dl class="ca-info-lista">
+          <div>
+            <dt>Nome</dt>
+            <dd>{{ usuario.nome }}</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{{ usuario.email }}</dd>
+          </div>
+          <div>
+            <dt>CPF</dt>
+            <dd>{{ usuario.cpf | documento: 'cpf' }}</dd>
+          </div>
+          <div>
+            <dt>Perfil de acesso</dt>
+            <dd>{{ nomePerfil() }}</dd>
+          </div>
+        </dl>
+
+        <p class="nota">
+          <i class="bi bi-lock" aria-hidden="true"></i>
+          Seus dados de cadastro só podem ser alterados por um administrador.
+        </p>
+      </section>
+
+      <section class="ca-card cartao">
+        <header class="cartao-cabecalho">
+          <div>
+            <h2 class="cartao-titulo">Alterar senha</h2>
+            <p class="cartao-subtitulo">Ao alterar a senha, você precisará entrar novamente.</p>
+          </div>
+          <button
+            class="mostrar-senhas"
+            type="button"
+            (click)="mostrarSenhas.set(!mostrarSenhas())"
+          >
+            <i
+              class="bi"
+              [class.bi-eye]="!mostrarSenhas()"
+              [class.bi-eye-slash]="mostrarSenhas()"
+              aria-hidden="true"
+            ></i>
+            {{ mostrarSenhas() ? 'Ocultar senhas' : 'Mostrar senhas' }}
+          </button>
+        </header>
+
+        <form class="ca-form-grid" [formGroup]="form" (ngSubmit)="alterarSenha()" novalidate>
+          <app-campo
+            rotulo="Senha atual"
+            [obrigatorio]="true"
+            [largo]="true"
+            [erro]="erro('senhaAtual')"
+          >
+            <input
+              class="ca-input"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="senhaAtual"
+              autocomplete="current-password"
+            />
+          </app-campo>
+
+          <app-campo rotulo="Nova senha" [obrigatorio]="true" [erro]="erro('novaSenha')">
+            <input
+              class="ca-input"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="novaSenha"
+              autocomplete="new-password"
+            />
+          </app-campo>
+
+          <app-campo
+            rotulo="Confirmar nova senha"
+            [obrigatorio]="true"
+            [erro]="erro('confirmacao')"
+          >
+            <input
+              class="ca-input"
+              [type]="mostrarSenhas() ? 'text' : 'password'"
+              formControlName="confirmacao"
+              autocomplete="new-password"
+            />
+          </app-campo>
+
+          <div class="requisitos">
+            <app-requisitos-senha
+              [senha]="form.controls.novaSenha.value"
+              [confirmacao]="form.controls.confirmacao.value"
+            />
+          </div>
+
+          @if (erroGeral(); as mensagem) {
+            <div class="ca-aviso" role="alert">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              <span>{{ mensagem }}</span>
+            </div>
+          }
+
+          <div class="acoes">
+            <app-botao tipo="submit" icone="bi-key" [carregando]="salvando()"
+              >Atualizar senha</app-botao
+            >
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+} @else if (carregando()) {
+  <p class="text-secondary">Carregando perfil…</p>
+} @else {
+  <p class="ca-aviso-erro">Não foi possível carregar os dados do seu perfil.</p>
+}

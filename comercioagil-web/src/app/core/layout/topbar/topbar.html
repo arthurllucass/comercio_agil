@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-titulo-area">
+    @if (rota().voltar; as voltar) {
+      <a class="topbar-voltar" [routerLink]="voltar" title="Voltar" aria-label="Voltar">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      </a>
+    }
+    <div>
+      @if (rota().grupo; as grupo) {
+        <p class="topbar-grupo">{{ grupo }}</p>
+      }
+      <h1 class="topbar-titulo">{{ rota().titulo }}</h1>
+    </div>
+  </div>
+
+  <div class="topbar-usuario">
+    @if (usuario(); as usuario) {
+      <app-avatar [nome]="nome()" [indice]="usuario.userId" [tamanho]="40" />
+      <div>
+        <p class="topbar-nome">{{ nome() }}</p>
+        <app-badge [tom]="usuario.role === 'ADMIN' ? 'dark' : 'neutral'">{{ perfil() }}</app-badge>
+      </div>
+    }
+  </div>
+</header>

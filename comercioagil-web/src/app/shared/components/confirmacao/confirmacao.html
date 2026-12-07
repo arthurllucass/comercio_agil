@@ -1,0 +1,22 @@
+@if (pedido(); as pedido) {
+  <div class="fundo" (click)="voltar()"></div>
+  <div class="dialogo" role="alertdialog" aria-modal="true" [attr.aria-label]="pedido.titulo">
+    <span class="icone" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+    <div>
+      <h2 class="titulo">{{ pedido.titulo }}</h2>
+      <p class="descricao">{{ pedido.descricao }}</p>
+    </div>
+    @if (erro(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+    <div class="botoes">
+      <app-botao variante="secundario" [desabilitado]="executando()" (click)="voltar()">Voltar</app-botao>
+      <app-botao variante="perigo" [icone]="pedido.icone ?? 'bi-trash3'" [carregando]="executando()" (click)="confirmar()">
+        {{ pedido.rotuloConfirmar ?? 'Excluir' }}
+      </app-botao>
+    </div>
+  </div>
+}

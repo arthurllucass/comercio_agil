@@ -1,0 +1,90 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar usuário' : 'Novo usuário'"
+  subtitulo="Defina os dados de acesso e o perfil do usuário."
+  (fechar)="fechar.emit()"
+>
+  <form id="form-usuario" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo rotulo="Nome completo" [obrigatorio]="true" [largo]="true" [erro]="erro('nome')">
+      <input class="ca-input" formControlName="nome" placeholder="Nome do usuário" maxlength="150" autocomplete="off" />
+    </app-campo>
+
+    <app-campo rotulo="CPF" [obrigatorio]="true" [erro]="erro('cpf')">
+      <input
+        class="ca-input"
+        formControlName="cpf"
+        appMascara="cpf"
+        placeholder="000.000.000-00"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    <app-campo rotulo="Perfil de acesso" [obrigatorio]="true" [erro]="erro('role')">
+      <select class="form-select ca-input" formControlName="role">
+        <option [ngValue]="null" disabled>Selecione o perfil</option>
+        @for (perfil of perfis; track perfil[0]) {
+          <option [ngValue]="perfil[0]">{{ perfil[1] }}</option>
+        }
+      </select>
+    </app-campo>
+
+    <app-campo rotulo="E-mail" [obrigatorio]="true" [largo]="true" [erro]="erro('email')">
+      <input
+        class="ca-input"
+        type="email"
+        formControlName="email"
+        placeholder="nome@comercioagil.com.br"
+        maxlength="150"
+        autocomplete="off"
+      />
+    </app-campo>
+
+    @if (!edicao()) {
+      <app-campo rotulo="Senha" [obrigatorio]="true" [erro]="erro('senha')">
+        <input class="ca-input" type="password" formControlName="senha" autocomplete="new-password" />
+      </app-campo>
+
+      <app-campo rotulo="Confirmar senha" [obrigatorio]="true" [erro]="erro('confirmacao')">
+        <input class="ca-input" type="password" formControlName="confirmacao" autocomplete="new-password" />
+      </app-campo>
+
+      <div class="requisitos">
+        <app-requisitos-senha
+          [senha]="form.controls.senha.value"
+          [confirmacao]="form.controls.confirmacao.value"
+        />
+      </div>
+    }
+
+    @if (usuario(); as usuario) {
+      <app-campo rotulo="Situação">
+        <select class="form-select ca-input" formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </app-campo>
+
+      <app-campo rotulo="Data de cadastro">
+        <input class="ca-input" [value]="usuario.dataCriacao | date: 'dd/MM/yyyy'" disabled />
+      </app-campo>
+
+      @if (proprio()) {
+        <p class="nota">Você não pode alterar o próprio perfil de acesso nem a própria situação.</p>
+      }
+    }
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-usuario" icone="bi-check-lg" [carregando]="salvando()">
+      {{ edicao() ? 'Salvar alterações' : 'Cadastrar' }}
+    </app-botao>
+  </ng-container>
+</app-modal>

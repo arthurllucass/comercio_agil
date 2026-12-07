@@ -1,0 +1,19 @@
+<nav class="abas" [attr.aria-label]="rotulo()">
+  @for (aba of abas(); track aba.rotulo) {
+    <button
+      class="aba"
+      type="button"
+      [class.ativa]="aba.valor === valor()"
+      [attr.aria-pressed]="aba.valor === valor()"
+      (click)="valor.set(aba.valor)"
+    >
+      @if (aba.icone) {
+        <i [class]="'bi ' + aba.icone" aria-hidden="true"></i>
+      }
+      {{ aba.rotulo }}
+      @if (aba.contagem !== undefined) {
+        <span class="contagem">{{ aba.contagem }}</span>
+      }
+    </button>
+  }
+</nav>

@@ -1,0 +1,48 @@
+<section class="ca-card" [class.ca-recarregando]="recurso().isLoading() || carregando()">
+  @if (recurso().error()) {
+    <p class="ca-aviso-erro">{{ mensagemErro() }}</p>
+  } @else {
+    <div class="rolagem">
+      <table class="ca-tabela" [style.min-width.px]="larguraMinima()">
+        <thead>
+          <tr>
+            @for (coluna of colunas(); track coluna.rotulo) {
+              <th [style.width]="coluna.largura" [class.text-center]="coluna.centralizada" [class.text-end]="coluna.direita">
+                {{ coluna.rotulo }}
+              </th>
+            }
+            @if (comAcoes()) {
+              <th class="ca-coluna-acoes"><span class="visually-hidden">Ações</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of itens(); track $index) {
+            <tr>
+              <ng-container [ngTemplateOutlet]="linha()" [ngTemplateOutletContext]="{ $implicit: item }" />
+            </tr>
+          } @empty {
+            <tr>
+              <td class="ca-tabela-vazio" [attr.colspan]="totalColunas()">
+                @if (recurso().isLoading() || carregando()) {
+                  Carregando…
+                } @else {
+                  <strong>Nenhum registro encontrado</strong>
+                  <span>Ajuste os termos da pesquisa ou remova os filtros aplicados para ver mais resultados.</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (recurso().value(); as resultado) {
+      <app-paginacao
+        [pagina]="resultado.page"
+        (mudarPagina)="mudarPagina.emit($event)"
+        (mudarTamanho)="mudarTamanho.emit($event)"
+      />
+    }
+  }
+</section>

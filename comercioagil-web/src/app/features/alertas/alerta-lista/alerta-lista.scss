@@ -1,0 +1,218 @@
+.alertas {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-panel);
+  background: var(--surface-card);
+}
+
+.trilho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 290px;
+  padding: var(--space-16) 0;
+  border-right: 1px solid var(--border-card);
+}
+
+.categoria {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-10) var(--space-18);
+  border: 0;
+  border-right: 3px solid transparent;
+  background: transparent;
+  text-align: left;
+  transition: background var(--dur-fast);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-focus);
+  }
+
+  &.ativa {
+    border-right-color: var(--ink-900);
+    background: #f5f5f8;
+
+    .circulo {
+      background: var(--ink-900);
+      color: var(--white);
+    }
+  }
+}
+
+.circulo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--surface-tile);
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titulo {
+  font-size: var(--fs-135);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.sub {
+  font-size: var(--fs-115);
+  color: var(--text-subtle);
+}
+
+.contador {
+  min-width: 24px;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--violet-50);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  color: var(--violet-700);
+}
+
+.lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 320px;
+  padding: var(--space-20) var(--space-22);
+  background: var(--surface-panel);
+  transition: opacity var(--dur-fast);
+
+  &.recarregando {
+    opacity: 0.6;
+  }
+}
+
+.lista-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-bottom: var(--space-4);
+}
+
+.lista-titulo {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semibold);
+}
+
+.lista-sub {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-125);
+  color: var(--text-muted);
+}
+
+.lista-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-125);
+  color: var(--text-secondary);
+
+  &:focus-visible {
+    outline: none;
+
+    .trilho-interruptor {
+      box-shadow: var(--ring-focus);
+    }
+  }
+}
+
+.trilho-interruptor {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: #d6d5de;
+  transition: background var(--dur-base);
+
+  &.ligado {
+    background: var(--violet-500);
+
+    .botao-interruptor {
+      transform: translateX(14px);
+    }
+  }
+}
+
+.botao-interruptor {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform var(--dur-base);
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-40) var(--space-20);
+  font-size: var(--fs-125);
+  text-align: center;
+  color: var(--text-muted);
+
+  strong {
+    font-size: var(--fs-14);
+    color: var(--text-primary);
+  }
+}
+
+.vazio-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--success-bg);
+  font-size: 22px;
+  color: var(--success-fg);
+}
+
+.carregando {
+  margin: 0;
+  padding: var(--space-40) 0;
+  text-align: center;
+  color: var(--text-muted);
+}

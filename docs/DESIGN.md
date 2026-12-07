@@ -3,12 +3,12 @@
 Especificação completa de design do **Comércio Ágil**. É um ERP web interno, em pt-BR, de uma microempresa de varejo de informática e acessórios que também presta serviços técnicos. O sistema é administrativo e usado só por administradores e operadores. Não é e-commerce nem site institucional.
 
 > **Fonte de verdade:**
-> - Tokens: `tokens/*.css`, carregados via `styles.css`.
-> - Componentes: `components/`.
-> - Kit de telas: `ui_kits/erp/`.
-> - Mockup original: `uploads/Comércio Ágil UI Mockups/Comercio Agil.dc.html`.
+> - Tokens: `comercioagil-web/src/styles/tokens/`, carregados por `src/styles.scss`.
+> - Bootstrap personalizado: `comercioagil-web/src/styles/_bootstrap.scss`.
+> - Fontes: `comercioagil-web/src/styles/fonts/`. Logos e favicons: `comercioagil-web/public/brand/`.
+> - Ícones: Bootstrap Icons (§8).
 >
-> Este documento descreve esses arquivos. Se houver divergência, valem os arquivos de código.
+> As medidas e regras visuais vieram do protótipo gerado no claude.design (pacote "Comércio Ágil - Design System", com componentes em React). O pacote não faz parte do repositório: ele é a referência de visual, não de código, pastas ou dependências. Se houver divergência entre este documento e o código do projeto, vale o código.
 
 **Sumário**
 1. Princípios
@@ -38,7 +38,7 @@ Especificação completa de design do **Comércio Ágil**. É um ERP web interno
 2. **Estrutura por bordas, não por sombras.** Linhas finas `#ebebf0` organizam a tela; sombra só em camadas flutuantes.
 3. **Uma cor de marca, um acento.** Ink `#17162a` para a marca, violeta `#7a5ce0` para destaque. O resto é branco e cinza frio.
 4. **Dados que se justificam.** Todo alerta traz o fato, o número, a justificativa e uma ação.
-5. **Sem ornamento.** Nada de fotos, ilustrações, emoji ou texturas. Produtos aparecem como ícones Tabler em blocos cinza.
+5. **Sem ornamento.** Nada de fotos, ilustrações, emoji ou texturas. Produtos aparecem como ícones do Bootstrap Icons em blocos cinza.
 6. **Copiar valores exatos.** Os meios-pixels e os valores fora da grade de 4 (7, 11,5, 13,5, 22…) vêm do mockup e não devem ser arredondados.
 
 ---
@@ -58,20 +58,20 @@ Especificação completa de design do **Comércio Ágil**. É um ERP web interno
 | `mono-escuro` | `#17162a` | — | — | `#17162a` | Impressão em uma cor |
 | `mono-branco` | `#fff` | — | — | `#fff` | Impressão em uma cor, fundo escuro |
 
-**Formatos.** Em `assets/logo/svg/` há quatro formatos, cada um nas quatro versões. O texto está em curvas.
+**Formatos.** Em `public/brand/svg/` há quatro formatos, cada um nas quatro versões. O texto está em curvas.
 - `simbolo/`: só o selo.
 - `horizontal/`: selo e nome em linha.
 - `vertical/`: selo acima do nome.
 - `nome/`: só o nome.
 
-Os PNG transparentes ficam em `assets/logo/png/`.
-
-**Favicon e ícones** (`assets/logo/favicon/`): `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. Para usar:
+**Favicon e ícones** (`public/brand/`): `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`. Já estão no `src/index.html`:
 ```html
-<link rel="icon" href="assets/logo/favicon/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/logo/favicon/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="assets/logo/favicon/apple-touch-icon.png">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 ```
+
+Nas telas, o logo é usado como imagem: `<img src="brand/svg/horizontal/comercio-agil-horizontal-padrao.svg" alt="Comércio Ágil">`.
 
 **Regras de uso**
 - **Área de proteção:** no mínimo metade da largura do selo.
@@ -165,7 +165,7 @@ Outros valores violeta do mockup:
 | `--border-row` (`--gray-125`) | `#f3f3f6` | Divisória de linha das tabelas simples, seções do drawer |
 | `--track` (`--gray-175`) | `#f0eff4` | Trilho de barras de progresso |
 
-Avulsos do mockup: `#ebeaf0` (trilho do stepper), `#c9c8d3` (borda do checkbox e do passo pendente), `#d6d5de` (switch desligado), `#ececf2` (grade tracejada do gráfico de linha).
+Avulsos do mockup: `#ebeaf0` (trilho do stepper), `#c9c8d3` (borda do passo pendente), `#d6d5de` (switch desligado), `#ececf2` (grade tracejada do gráfico de linha). A borda do checkbox usa `--gray-600` `#6b6a7c` (§10.2).
 
 ### 3.6 Tons semânticos
 Cada tom tem três cores: fundo claro (bg), texto escuro (fg) e ponto saturado (dot).
@@ -229,7 +229,7 @@ A cor segue o índice do registro (`i % 5`). As iniciais são a primeira letra d
 
 ## 4. Tipografia
 
-**Família:** Poppins (`--font-sans: 'Poppins', system-ui, sans-serif`). Auto-hospedada em `assets/fonts/Poppins-{300,400,500,600,700}.woff2`, subconjunto latino, `font-display: swap`. Nenhuma outra família.
+**Família:** Poppins (`--font-sans: 'Poppins', system-ui, sans-serif`). Auto-hospedada em `src/styles/fonts/Poppins-{300,400,500,600,700}.woff2`, subconjunto latino, `font-display: swap`. Nenhuma outra família.
 
 ### 4.1 Tokens
 - **Pesos:** `--fw-light 300` · `--fw-regular 400` · `--fw-medium 500` · `--fw-semibold 600` · `--fw-bold 700`
@@ -422,7 +422,7 @@ Sombras pontuais:
 | Campo preenchido | `#f4f4f6`, borda transparente | — | — | fundo branco + borda `#17162a` |
 | Campo contornado | branco, borda `#e1e0e8` | — | — | borda ink + `ring-focus` |
 | Campo com erro | + `ring-error` | — | — | — |
-| Checkbox | borda `#c9c8d3` | — | ink + check branco 12px | — |
+| Checkbox | borda 2px `#6b6a7c` | — | ink + check branco 12px | borda ink + `ring-focus` |
 | Switch | `#d6d5de` | — | `#7a5ce0`, botão em x=16 | — |
 | Card de alerta | borda `#ebebf0` | — | não lido: borda `#ddd5f7` + brilho violeta + ponto 8px | — |
 | Categoria de alerta | transparente | — | `#f5f5f8`, borda direita 3px ink, círculo ink | — |
@@ -436,8 +436,10 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 
 ## 8. Iconografia
 
-- **Sistema:** Tabler Icons webfont **v3.19.0** via jsDelivr (`tokens/icons.css`). Uso: `<i class="ti ti-package"></i>`. Só estilo outline.
+- **Sistema:** Bootstrap Icons **1.13** (pacote npm `bootstrap-icons`, importado em `src/styles.scss`). Uso: `<i class="bi bi-box-seam"></i>`. O ícone é um caractere de fonte: herda `color` e `font-size` do elemento pai.
+- **Só a versão de contorno:** nunca usar as variantes `-fill`, para manter o traço fino do design system.
 - **Proibido:** emoji, ícones PNG, SVGs desenhados à mão, outra biblioteca.
+- O protótipo do claude.design usava Tabler Icons. Os nomes abaixo já estão traduzidos para o Bootstrap Icons. Para ícones novos, pesquisar em `icons.getbootstrap.com`.
 
 | Tamanho | Uso |
 |---|---|
@@ -451,13 +453,16 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 | 64–72 | Área de "imagem" do produto nos painéis ink |
 
 ### Vocabulário fixo
-- **Módulos:** dashboard `layout-dashboard` · vendas `shopping-cart` · clientes `users` · produtos `package` · serviços `tool` · estoque `building-warehouse` · movimentações `arrows-exchange` · fornecedores `truck` · despesas `receipt-2` · relatórios `chart-bar` · alertas `sparkles` · categorias `tags` · usuários `user-shield` · perfil `user-circle` · sair `logout`
-- **Produtos:** `device-laptop`, `mouse`, `keyboard`, `device-desktop`, `device-sd-card`, `camera`, `router`, `cpu`, `headset`, `cable`, `device-desktop-cog` (formatação)
-- **Ações:** `plus`, `pencil`, `trash`, `eye`, `check`, `checks`, `x`, `arrow-left/right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `file-export`, `cash` (marcar como pago), `circle-x` (cancelar venda), `key`, `square-rounded-plus` (entrada rápida)
-- **Filtros:** `filter`, `category`, `tags`, `stack-2`, `toggle-left/right`, `map-pin`, `calendar`, `user`, `shield`
-- **KPIs:** `currency-real`, `receipt-2`, `shopping-cart`, `clock-dollar`, `stack-2`, `alert-triangle`, `package-off`, `trophy`, `chart-pie`, `arrows-diff`, `calendar-stats`
-- **Alertas:** `package-off` (estoque), `truck-loading` (reposição), `trending-up` (despesas), `calendar-due` (vencida), `chart-arrows-vertical` (tendências), `chart-pie` (ABC), `bulb` (oportunidade)
-- **Formulários:** `id`, `address-book`, `map-pin`, `lock` (campo bloqueado), `calendar`, `info-circle`, `alert-circle`, `eye` / `eye-off`, `shield-check`
+Os nomes são das classes do Bootstrap Icons, sem o prefixo `bi-` (ex.: `cart` = `<i class="bi bi-cart"></i>`).
+
+- **Módulos:** dashboard `grid-1x2` · vendas `cart` · clientes `people` · produtos `box-seam` · serviços `tools` · estoque `building` · movimentações `arrow-left-right` · fornecedores `truck` · despesas `receipt` · relatórios `bar-chart` · alertas `stars` · categorias `tags` · usuários `person-gear` · perfil `person-circle` · sair `box-arrow-right`
+- **Produtos:** `laptop`, `mouse`, `keyboard`, `pc-display`, `sd-card`, `camera`, `router`, `cpu`, `headset`, `usb-plug`, `gear-wide-connected` (formatação)
+- **Ações:** `plus-lg`, `pencil`, `trash3`, `eye`, `check-lg`, `check-all`, `x-lg`, `arrow-left` / `arrow-right`, `arrow-down-left` (entrada), `arrow-up-right` (saída), `box-arrow-up` (exportar), `cash` (marcar como pago), `x-circle` (cancelar venda), `key`, `plus-square` (entrada rápida)
+- **Navegação e busca:** `search`, `bell` (sino da topbar), `chevron-left` / `chevron-right`
+- **Filtros:** `funnel`, `grid` (categoria), `tags`, `stack`, `toggle-off` / `toggle-on`, `geo-alt`, `calendar`, `person`, `shield`
+- **KPIs:** `cash-coin` (faturamento), `receipt`, `cart`, `clock-history` (a receber), `stack`, `exclamation-triangle`, `slash-circle` (sem estoque), `trophy`, `pie-chart`, `arrow-down-up`, `calendar3`, `graph-up-arrow` / `graph-down-arrow` (delta)
+- **Alertas:** `slash-circle` (estoque), `box-arrow-in-down` (reposição), `graph-up-arrow` (despesas), `calendar-x` (vencida), `bar-chart-line` (tendências), `pie-chart` (ABC), `lightbulb` (oportunidade)
+- **Formulários:** `person-vcard` (dados cadastrais), `telephone` (contato), `geo-alt` (endereço), `lock` (campo bloqueado), `calendar`, `info-circle`, `exclamation-circle`, `eye` / `eye-slash`, `shield-check`
 
 ---
 
@@ -497,7 +502,7 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 |---|---|
 | Erro de campo | "Campo obrigatório.", "Informe um e-mail válido.", "Informe um CEP válido.", "As senhas não coincidem." |
 | Erro de formulário | "Adicione ao menos um item à venda.", "Selecione o cliente da venda.", "E-mail ou senha incorretos. Verifique os dados e tente novamente." |
-| Toast (passado) | "Venda VD-1053 registrada com sucesso.", "Produto salvo com sucesso.", "Registro excluído.", "Todos os alertas foram marcados como lidos." |
+| Toast (passado) | "Venda VD-1053 registrada com sucesso.", "Produto salvo com sucesso.", "Registro excluído com sucesso.", "Todos os alertas foram marcados como lidos." |
 | Confirmação | Título: "Excluir registro?". Texto: "“{nome}” será removido permanentemente. Esta ação não poderá ser desfeita." |
 | Vazio | "Nenhum registro encontrado" + "Ajuste os termos da pesquisa ou remova os filtros aplicados para ver mais resultados." · "Nenhum item adicionado" · "Tudo em dia por aqui" · "Nenhuma movimentação registrada nos últimos 30 dias." · "Nenhum registro." |
 | Regra do sistema | "Quando o estoque ficar abaixo do mínimo, o sistema gera um alerta de reposição automaticamente." · "CPF e perfil de acesso só podem ser alterados por outro administrador." |
@@ -510,15 +515,61 @@ Carregamento: spinner branco 16px no lugar do ícone e rótulo no gerúndio ("En
 
 ## 10. Referência de componentes
 
-Namespace do bundle: `window.ComRcioGilDesignSystem_50ae98`.
+Esta seção é a **especificação visual** dos componentes: medidas, variações e comportamento. Os nomes de props vieram do protótipo em React e servem como referência para os componentes Angular, criados em `src/app/shared/components/` à medida que as telas precisam deles.
 
-```html
-<link rel="stylesheet" href="styles.css">
-<script src="_ds_bundle.js"></script>
-<script type="text/babel">const { Button, Card } = window.ComRcioGilDesignSystem_50ae98;</script>
-```
+Campos de formulário, checkbox e spinner usam as classes do Bootstrap, com o visual ajustado em `src/styles/_bootstrap.scss` e nas classes globais de `src/styles/_componentes.scss`.
 
-Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta tem um card `*.card.html`.
+### Componentes Angular já implementados
+
+Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app/shared/components/<pasta>/`, exceto os services, que ficam em `src/app/core/services/`.
+
+| Design system | Angular | Uso |
+|---|---|---|
+| Button | `app-botao` | Botão de texto: `variante` (`primario`, `secundario`, `perigo`, `perigo-contorno` para "Cancelar venda"), `icone`, `carregando`, `tipo="submit"`, `formulario` (envia um formulário de fora dele) e `bloco` (largura total, dividindo o espaço com os vizinhos) |
+| IconButton | `app-botao-icone` | Botão só com ícone: `icone`, `titulo` (vira dica e `aria-label`), `variante` (`neutro`, `perigo`, `contorno`, `destaque` violeta para a ação rápida "Registrar entrada") |
+| Badge | `app-badge` | Pílula com `tom` e `ponto`. O texto vai dentro da tag |
+| IconTile | `app-bloco-icone` | Bloco cinza com o `icone`; `tamanho` em px (38 nas tabelas, 48 no drawer), com raio e ícone proporcionais |
+| TabBar | `app-abas` | Abas com `rotulo`, `valor`, `icone` e `contagem`; `[(valor)]` liga a aba selecionada |
+| TabBar de navegação | `app-abas-navegacao` | Mesmo visual do `app-abas`, mas cada aba é um link de rota (`rotulo`, `rota`, `icone`), marcada quando a rota é a atual. As abas de Estoque ficam em `features/estoque/abas-estoque.ts` |
+| FilterMenu | `app-filtro` / `app-filtro-situacao` | Menu de filtro com `rotulo`, `icone`, `opcoes` e `[(valor)]`. O de situação já vem com as opções Ativo/Inativo. Listas longas rolam dentro do menu (até 320px de altura). `alinhamento="esquerda"` abre o menu a partir da borda esquerda, para filtros no começo da barra |
+| Filtro de período | `app-filtro-periodo` | Botão "Período" (`calendar`) com menu de 300px: campos De e Até, "Limpar" e "Aplicar". `[(valor)]` recebe `{ inicio, fim }` em `aaaa-mm-dd`. Com filtro, o botão mostra "Período: 01/11/2026 – 30/11/2026". Data final antes da inicial mostra o erro e desabilita "Aplicar" |
+| Busca da barra de ferramentas | `app-campo-busca` | Campo com lupa; o evento `(buscar)` sai 300 ms depois da última tecla |
+| DataTable | `app-tabela` + diretiva `appLinha` | Card, cabeçalho, carregando, vazio, erro, ações e paginação. A tela entrega `colunas` (com `largura`, `centralizada` ou `direita`), o `recurso` (`rxResource`) e o molde da linha (`<ng-template [appLinha]="recurso" let-item>`). `carregando` mostra o estado de carregamento quando os dados vêm de outra fonte. Para paginar no navegador, `paginarLocal(itens, pagina, tamanho)` (`core/utils/paginacao.ts`) devolve a página no mesmo formato da API |
+| Pagination | `app-paginacao` | Usado dentro da `app-tabela`; eventos `(mudarPagina)` e `(mudarTamanho)` |
+| Modal | `app-modal` | `titulo`, `subtitulo`, `largura` e `(fechar)`. Os botões do rodapé vão com `ngProjectAs="[rodape]"` |
+| Field | `app-campo` | Rótulo, asterisco (`obrigatorio`), `erro` e `dica` em volta de qualquer campo; `largo` ocupa as duas colunas. Campo `.ca-input` desabilitado fica com opacidade .5 e cursor `not-allowed` |
+| Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
+| Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
+| KpiCard | `app-kpi` | `rotulo`, `valor`, `icone`, `tom` (`info`, `blue`, `warning`, `danger`, `success`, `rose`) e `rodape`. Grade das telas: `repeat(auto-fit, minmax(210px, 1fr))`, gap 16 |
+| Gráfico | `app-grafico` | Envolve o Chart.js: recebe a `configuracao` (barras, ou barras com linha), uma `descricao` para leitores de tela e a `altura` (280 por padrão). As cores e fontes vêm dos tokens por `shared/utils/grafico.ts` (`graficoDeBarras`, `eixoValores`, `dicaDoGrafico`, `corDoTema`): barras `--chart-1`/`--chart-2`, linha `--chart-line`, grade `--border-row`, dica ink |
+| Classes de página | `.ca-indicadores`, `.ca-estado`, `.ca-card-cabecalho` | Grade de KPIs (`minmax(210px, 1fr)`), card de carregando/vazio/erro centralizado e cabeçalho de card (título 15/600 e texto auxiliar à direita) |
+| ProgressBar | `app-barra-progresso` | `valor` (0 a 100), `tom` (cor do ponto do tom) e `altura` (5 por padrão), trilho `--track` |
+| Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
+| Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName` ou `[formControl]`. Trilho `--surface-segment`, opção ativa branca. `tema="escuro"` para painéis ink (trilho `rgba(255,255,255,.07)`, ativa `.12`). Usado no tipo de pessoa do cliente, em Entrada/Saída e na situação do pagamento da venda |
+| QuantityStepper | `app-quantidade` | − valor +, com `[(valor)]`, `minimo` (1) e `maximo` (o estoque do produto; sem limite para serviço). Os botões no limite ficam com opacidade .35 |
+| Endereço | `app-campos-endereco` | Grupo "Endereço" pronto para formulários: CEP com preenchimento automático, Número, Logradouro, Complemento, Bairro, Cidade e UF. Recebe o `grupo` criado com `grupoEndereco(fb)` e entra direto na grade do formulário. `dadosEndereco(grupo)` devolve os valores prontos para a API. Usado em clientes e fornecedores |
+| Requisitos da senha (§13.11) | `app-requisitos-senha` | Lista ao vivo das regras da RN-20 (8 a 72 caracteres, maiúscula, minúscula, número e caractere especial) e, se `confirmacao` for informada, "Confirmação igual à senha". As regras ficam em `shared/validators/senha.validator.ts` |
+
+Máscaras e documentos (`src/app/shared/`):
+- `directives/mascara.directive.ts`: `<input appMascara="cpf">` (também `cnpj`, `cep` e `telefone`) mostra o valor formatado e entrega ao formulário só os caracteres, sem pontuação, como a API espera. O CNPJ aceita o formato alfanumérico.
+- `pipes/documento.pipe.ts`: `{{ cpf | documento: 'cpf' }}` formata na tela.
+- `validators/cpf.validator.ts`: confere os dígitos verificadores do CPF no próprio front ("CPF inválido."), sem chamar a API. A validação do backend continua valendo.
+- `validators/cnpj.validator.ts`: o mesmo para o CNPJ, numérico ou alfanumérico ("CNPJ inválido.").
+- `utils/uf.ts`: lista das 27 UFs, usada no select de UF dos formulários e no filtro de UF.
+- `utils/estoque.ts`: `situacaoEstoque(quantidade, minimo)` devolve o badge do estoque (Sem estoque `danger` quando 0, Estoque baixo `warning` quando ≤ mínimo, Normal `success`) e `identificadorCurto(uuid)` devolve os 8 primeiros caracteres do UUID em maiúsculas.
+
+Consultas externas (RN-24), sempre pelo backend (`EnderecoService` e `EmpresaService` em `src/app/core/services/`; mensagens e preenchimento do endereço pelo CNPJ em `shared/utils/consulta-externa.ts`):
+- **CEP:** ao completar os 8 dígitos, o formulário consulta o endereço e preenche logradouro, bairro, cidade e UF. A dica do campo muda para "Consultando CEP…" e depois "Endereço preenchido pelo CEP. Confira e informe o número.".
+- **CNPJ:** o botão secundário "Consultar CNPJ" (`search`), ao lado do campo, só fica habilitado com um CNPJ válido e preenche os dados que a API retornar. A dica do campo passa a ser "Dados preenchidos pela consulta do CNPJ. Confira antes de salvar.".
+- Se a consulta não encontrar o documento ou o serviço estiver fora, a dica avisa ("… não encontrado na consulta. Preencha os dados manualmente." ou "Não foi possível consultar o … agora. Preencha os dados manualmente.") e o cadastro continua. Os campos preenchidos continuam editáveis.
+
+Telas só do ADMIN usam o `perfilGuard('ADMIN')` (`src/app/core/guards/perfil.guard.ts`) na rota: além de sumir do menu, a tela não abre pelo endereço para o OPERADOR.
+| ConfirmDialog | `ConfirmacaoService` + `app-confirmacao` | `await confirmacao.confirmar({ titulo, descricao, acao })`, com `rotuloConfirmar` ("Excluir" por padrão) e `icone` (`trash3` por padrão). Já está no `App` |
+| Toast | `ToastService` + `app-toast` | `toast.mostrar('…')`. Já está no `App` |
+
+Classes globais (`src/styles/_componentes.scss`): `.ca-barra` (barra de ferramentas), `.ca-card`, `.ca-tabela`, `.ca-celula-principal`, `.ca-texto-principal`, `.ca-texto-secundario`, `.ca-acoes`, `.ca-form-grid` (formulário em duas colunas, uma em telas estreitas), `.ca-input` (campo cinza preenchido), `.ca-aviso` (aviso de erro), `.ca-valor` (valor em negrito, sem quebra), e, no drawer, `.ca-secao`, `.ca-secao-titulo`, `.ca-secao-texto` e `.ca-info-lista` (pares chave e valor em `<dl>`).
+
+Valores e datas usam os pipes do Angular com o formato brasileiro configurado no `app.config.ts`: `{{ valor | currency }}` → "R$ 150,00" e `{{ data | date: 'dd/MM/yyyy' }}` → "06/12/2026".
 
 ### 10.1 core/
 
@@ -527,7 +578,7 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 |---|---|---|
 | `variant` | `primary`, `secondary`, `ghost`, `link`, `danger`, `danger-outline`, `inverse`, `inverse-outline` | `primary` |
 | `size` | `lg` 46/20px pad/9r/14px · `md` 42/18/8r/13,5 · `sm` 40/16/13 · `xs` 36/14/12,5 · `xxs` 34/12/12,5 | `md` |
-| `icon` / `iconRight` | classe Tabler | — |
+| `icon` / `iconRight` | classe do Bootstrap Icons (`bi-...`) | — |
 | `loading` | bool (spinner) | false |
 | `block` | bool (100%) | false |
 
@@ -537,7 +588,7 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 **IconButton**
 | Prop | Valores | Padrão |
 |---|---|---|
-| `icon` | classe Tabler | obrigatório |
+| `icon` | classe do Bootstrap Icons (`bi-...`) | obrigatório |
 | `title` | texto pt-BR (vira tooltip e aria-label) | obrigatório |
 | `size` | `sm` 32 / 7r / ícone 17 · `md` 34 / 8r / 19 · `lg` 38 / 9r / 21 | `sm` |
 | `variant` | `ghost`, `outline`, `danger`, `on-dark` | `ghost` |
@@ -600,10 +651,10 @@ Cada componente tem `.jsx` + `.d.ts` (props) + `.prompt.md` (uso), e cada pasta 
 
 **StaticField**
 - Valor somente leitura, 40px `#f4f4f6`, texto `#6b6a7c`.
-- `icon`: `ti-calendar` para datas, `ti-lock` para bloqueado.
+- `icon`: `bi-calendar` para datas, `bi-lock` para bloqueado.
 - `tone`: status calculado (fundo do tom, ponto 7px, 12,5/500, centralizado).
 
-**Checkbox**: 17px, raio 4, borda 1,5 `#c9c8d3`. Marcado = ink com check 12. Label 12,5 `#3b3a4a`.
+**Checkbox**: `form-check-input` do Bootstrap, no tamanho padrão dele. Raio 4 (`--radius-xs`), borda 2px `#6b6a7c` (`--gray-600`), mais forte que a do protótipo para dar contraste sobre o fundo branco. Marcado = fundo e borda ink com check branco. Foco = borda ink + `ring-focus`. Label 12,5 `#3b3a4a`. É o padrão de todos os checkboxes do sistema.
 
 **Switch**: 34×20, raio 10, botão 16. Ligado = `#7a5ce0`. Transição .2s.
 
@@ -643,7 +694,7 @@ Padrão: borda `#ebebf0`, raio 12, `shadow-card`, padding 20/22, gap 16.
 | `badge` | `{label, tone, dot?}` |
 | `stock` | `{value, label, pct, tone}`: valor 600, rótulo do tom e barra de 5px |
 | `strong` | texto 13/600 |
-| `text` | string (até 2 linhas) ou `{text, sub}` |
+| `text` | string (até 2 linhas) ou `{text, sub}`. Palavras longas sem espaço quebram dentro da célula; o texto secundário fica limitado a 2 linhas, com "…" |
 
 Outras props:
 - `rows`, `rowKey`, `onRowClick`, `minWidth` (rolagem horizontal; 820–1140 conforme a tela).
@@ -657,14 +708,15 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **Pagination**
 - Props: `page`, `pages`, `info` ("Exibindo 1–10 de 126"), `onChange`.
 - Layout: "Anterior" (secundário xs) · páginas 34×34 · "Próximo".
-- Elipse "…" acima de 6 páginas. Padding 14/16.
+- Elipse "…" acima de 7 páginas. Padding 14/16.
+- Ao lado do "Exibindo…", o seletor **"Itens por página"** (10 · 20 · 50, o `size` da API, máximo 100). Trocar o tamanho volta para a primeira página.
 
 **ProgressBar**
 - Props: `value` 0–100, `tone`, `color`, `height` (5 listas / 12 nível de estoque), `marker` (traço ink de 2px no % do mínimo).
 - Trilho `#f0eff4`.
 
 **EmptyState**
-- Props: `icon` (`ti-search-off`), `tone`, `title`, `description` (máx. 360px), `action`.
+- Props: `icon` (`bi-search`), `tone`, `title`, `description` (máx. 360px), `action`.
 - Padrão: padding 56/24, bloco 56 / 16r / ícone 26, título 15/600.
 - `compact`: padding 44/24, bloco 52 / 14r / ícone 24, título 14.
 
@@ -717,6 +769,7 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **FilterMenu**
 - Props: `label`, `icon`, `options`, `value` ('' = sem filtro), `onChange`, `allLabel` ("Todos" ou "Todas").
 - Botão de 42px. Menu na posição top 48, mín. 220, raio 10, padding 6, itens de 36.
+- O menu abre alinhado à **direita** do botão, porque o filtro costuma ficar perto da borda direita da tela. Fecha ao escolher, com Esc ou clicando fora.
 
 **Stepper**
 - Props: `steps` `[{label, sub, state: done|error|todo}]`, `progress` (0–100), `color`.
@@ -733,12 +786,14 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 **ConfirmDialog**
 - Props: `title`, `description`, `confirmLabel` ("Excluir"), `cancelLabel` ("Voltar"), `onConfirm`, `onCancel`.
 - 420px, padding 26, gap 14. Círculo de 48 `#fdecec` com `alert-triangle` 23 `#d1343a`.
-- Botões sm alinhados à direita.
+- Botões alinhados à direita: "Voltar" (secundário) e "Excluir" (perigo, com `trash3`).
+- O diálogo executa a exclusão: "Excluir" mostra o spinner enquanto espera a API. Se a API recusar (por exemplo, 409 de registro vinculado), o diálogo **continua aberto** e mostra a mensagem do backend num aviso de erro, acima dos botões. Só fecha quando a exclusão dá certo ou o usuário volta.
 
 **Drawer**
 - Props: `title`, `subtitle`, `badge`, `avatar` ou `icon`, `sections` `[{title, text, items}]`, `footer`, `onClose`.
 - 440px. Cabeçalho 24/24/18. Seções 18/0 com overline e divisória `#f3f3f6`.
 - Rodapé 16/24: "Fechar" + "Editar" (cada um com flex 1).
+- Abre pelo botão "Ver detalhes" (`eye`) da linha. "Editar" fecha o drawer e abre o modal de edição. Fecha com Esc ou clicando fora.
 
 **Toast**
 - Prop: `message`.
@@ -763,7 +818,9 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 
 ---
 
-## 11. Classes utilitárias (`components/components.css`)
+## 11. Classes utilitárias (`ca-*`)
+
+Classes do protótipo para estados de hover, foco e carregamento. **Ainda não existem no projeto:** serão criadas em `src/styles/` quando os componentes que as usam forem implementados, ou substituídas pelas classes equivalentes do Bootstrap.
 
 | Classe | Função |
 |---|---|
@@ -777,16 +834,15 @@ Medidas: cabeçalho 44px `#f8f8fa` 12,5/500 `#4b4a5c`; linhas com padding de cé
 | `.ca-skel` | Shimmer |
 | `.ca-spinner` | Spinner branco 16px |
 
-Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antialiasing, placeholder `#a3a2b3`, links violeta (hover ink + sublinhado).
+A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `#a3a2b3`, links violeta com hover ink e sublinhado) vem do reboot do Bootstrap, configurado pelas variáveis de `src/styles/_bootstrap.scss`.
 
 ---
 
 ## 12. Navegação
 
-### 12.1 Sidebar (7 grupos)
+### 12.1 Sidebar (6 grupos)
 | Grupo | Itens (ícone) |
 |---|---|
-| Visão geral | Dashboard (`layout-dashboard`) |
 | Comercial | Vendas (`shopping-cart`) · Clientes (`users`) · Produtos (`package`) · Serviços (`tool`) |
 | Estoque | Visão geral (`building-warehouse`) · Movimentações (`arrows-exchange`) · Fornecedores (`truck`) |
 | Financeiro | Despesas (`receipt-2`) · Relatórios (`chart-bar`) |
@@ -796,11 +852,11 @@ Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antial
 
 ### 12.2 Topbar e breadcrumb
 - O breadcrumb é o nome do grupo; em subtelas, "Grupo · Tela" (ex.: "Comercial · Vendas").
-- Subtelas mostram o botão voltar: nova venda, detalhe da venda, formulário e detalhe do produto, formulário do cliente.
+- Subtelas mostram o botão voltar (38px, contornado, `arrow-left`), definido pelo `voltar` nos `data` da rota: hoje, Nova venda e Detalhe da venda, com o breadcrumb "Comercial · Vendas". Formulário e detalhe de produto e cliente viraram modal e drawer.
 - O sino leva a Alertas e mostra o ponto vermelho quando há não lidos. O chip do usuário leva ao Perfil.
 
 ### 12.3 Abas
-- **Estoque:** a TabBar (Visão geral · Movimentações · Fornecedores) navega entre telas.
+- **Estoque:** a TabBar de navegação (`app-abas-navegacao`: Visão geral `building` · Movimentações `arrow-left-right` · Fornecedores `truck`) fica no topo das três telas e navega entre elas.
 - **Clientes, Vendas, Categorias e Relatórios:** a TabBar filtra a própria lista.
 
 ---
@@ -814,12 +870,15 @@ Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antial
   - Título "Entre em sua conta" (24/600).
   - Subtítulo "Seja bem-vindo(a). Informe seus dados de acesso." (13,5 muted).
   - E-mail e Senha (outline 44, senha com olho).
-  - Checkbox "Lembrar login" + link "Esqueceu a senha?" (12,5/600 ink).
-  - Botão lg block "Entrar" ("Entrando…" + spinner).
-- Erro de credencial: Notice danger.
+  - Checkbox "Lembrar login". Marcado, a sessão continua ao fechar e reabrir o navegador. Desmarcado (padrão), a sessão termina ao fechar o navegador.
+  - Botão lg block "Entrar" ("Entrando…" + spinner, botão desabilitado durante a requisição).
+- **Sem "Esqueceu a senha?":** não existe recuperação de senha pelo próprio usuário. Quem redefine a senha é o administrador (RF-26).
+- Erro da API: Notice danger acima do botão, com a mensagem devolvida pelo backend ("E-mail ou senha inválidos", "Usuário inativo"). Servidor indisponível: "Não foi possível conectar ao servidor. Tente novamente em instantes.".
 
 ### 13.2 Dashboard
-1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `ti-calendar` (40px, borda `#dedde6`).
+O Dashboard não entra agora: o item foi tirado do menu lateral em 07/12/2026 e volta quando a tela for feita (o backend do painel gerencial ainda não existe). A especificação abaixo continua valendo para essa tela.
+
+1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `bi-calendar` (40px, borda `#dedde6`).
 2. KPIs: Faturamento (info) · Despesas (rose, delta danger quando sobe) · Vendas realizadas (blue) · A receber (warning).
 3. "Evolução do faturamento" (LineChart, com "Total no período" 18/600 no slot do cabeçalho) + "Recebimentos" (Donut, legenda recebido/pendente, botão secundário "Ver vendas com pagamento pendente").
 4. "Receitas x despesas" (BarChart, 6 meses, linha "Resultado de novembro" em verde) + "Produtos mais vendidos" (RankList top 5, link "Ver relatório").
@@ -829,30 +888,31 @@ Em `tokens/base.css`: `box-sizing: border-box` global, Poppins no `body`, antial
 1. TabBar, opcional.
 2. KPIs, opcional (Estoque, Despesas, Relatórios).
 3. Barra de ferramentas, nesta ordem:
-   - Busca (`flex: 1 1 280px`, `ti-search`).
+   - Busca (`flex: 1 1 280px`, `bi-search`).
    - FilterMenus.
    - Botão secundário.
    - Primário à direita.
-4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N").
+4. `Card flush` + DataTable + Pagination ("Exibindo 1–10 de N" e "Itens por página").
+   - Ordem padrão: **cadastro mais recente primeiro** (`sort=id,desc`, já incluído em `parametrosDeListagem`, em `src/app/core/utils/paginacao.ts`).
 5. Ações de linha:
-   - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash` (`#d1343a`).
+   - Ver detalhes `eye`, Editar `pencil` (`#6b6a7c`), Excluir `trash3` (`#d1343a`).
    - Excluir abre o ConfirmDialog.
 
 | Tela | Abas | Filtros | Botões | Colunas |
 |---|---|---|---|---|
-| **Produtos** | — | Categoria · Disponibilidade · Situação | Adicionar | Produto e identificador · Categoria · Preço · Estoque · Mínimo · Situação · Cadastro |
-| **Serviços** | — | Categoria (Manutenção, Montagem, Software, Redes) · Situação | Adicionar | Serviço · Descrição · Categoria · Preço · Situação · Cadastro |
-| **Clientes** | Todos · Pessoa física · Pessoa jurídica | Situação | Adicionar | Nome e contato · Tipo · CPF/CNPJ · Telefone · Cidade · Situação · Cadastro |
-| **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente | Responsável | Nova venda | Venda · Cliente · Data · Responsável · Total · Pagamento · Situação |
-| **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque · Categoria | Registrar saída · Registrar entrada | Produto · Categoria · Quantidade atual · Mínimo · Valor em estoque · Situação |
-| **Movimentações** | (abas de Estoque) | Tipo · Responsável | Registrar movimentação | Data e hora · Produto · Tipo · Quantidade (+verde / −vermelho) · Fornecedor · Responsável · Origem/documento |
-| **Fornecedores** | (abas de Estoque) | UF · Situação | Adicionar | Razão social · CNPJ · Telefone · Cidade/UF · Situação · Cadastro |
+| **Produtos** | — | Categoria (opções da API, inclusive as inativas, marcadas "(inativa)") · Situação; a busca procura pelo nome. "Disponibilidade" fica para quando a API filtrar por estoque | Adicionar | Produto (ícone `box-seam`, nome e identificador curto `#A1B2C3D4`) · Categoria · Preço (à direita, em negrito) · Estoque ("12 un." com o badge da situação do estoque abaixo) · Mínimo · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
+| **Serviços** | — | Categoria (opções vindas da API, inclusive as inativas, marcadas "(inativa)") · Situação | Adicionar | Serviço (ícone e nome) · Descrição (até 2 linhas, com "…") · Categoria · Preço (à direita, em negrito) · Situação · Cadastro. Ações: ver detalhes, editar e excluir |
+| **Clientes** | Todos · Pessoa física · Pessoa jurídica (com contador, que acompanha a busca e a situação) | Situação; a busca procura por nome, CPF ou CNPJ | Adicionar | Nome e contato (avatar, nome e e-mail ou "Sem e-mail") · CPF / CNPJ (formatado, com o tipo de pessoa abaixo) · Telefone · Cidade / UF · Situação · Cadastro. O tipo fica abaixo do documento, e não numa coluna própria, para sobrar espaço para o nome. Ações: ver detalhes, editar e excluir (só ADMIN) |
+| **Vendas** | Todas · Concluídas · Canceladas · Pagamento pendente (só as concluídas), com contador que acompanha os filtros | Cliente (no lugar da busca, que a API não tem) · Período · Responsável (só ADMIN) | Nova venda | Data e hora · Cliente (avatar e nome) · Itens · Responsável · Total (riscado na cancelada) · Pagamento (Pago `success` / Pendente `warning`) · Situação (Concluída `success` / Cancelada `danger`). A venda não tem código: é identificada pela data e pelo cliente. Ação: ver detalhes (abre `/vendas/:id`) |
+| **Estoque** | Visão geral · Movimentações · Fornecedores | Situação do estoque (Normal, Estoque baixo, Sem estoque) · Categoria (só as que têm produto ativo); a busca procura por nome, identificador ou categoria, sem diferenciar acentos | Registrar saída (secundário) · Registrar entrada (primário), que abrem o modal de movimentação no tipo escolhido | Produto (nome e identificador curto) · Categoria · Quantidade atual ("12 un.", situação colorida e barra de 5px até 2× o mínimo) · Mínimo · Valor em estoque (preço de venda × quantidade). Só produtos ativos; KPIs, filtros, ordenação e paginação são calculados no navegador |
+| **Movimentações** | (abas de Estoque) | Produto · Tipo · Período · Responsável (só ADMIN, que pode listar usuários); sem busca | Registrar movimentação | Data e hora · Produto · Tipo (badge Entrada `success` / Saída `danger`) · Quantidade (+verde / −vermelho) · Fornecedor (ou "—") · Responsável. Sem coluna de ações nem drawer: movimentação não é editada nem excluída. "Origem/documento" fica de fora porque a API não guarda a origem |
+| **Fornecedores** | (abas de Estoque) | UF (27 estados, "Todas") · Situação; a busca procura por razão social ou CNPJ | Adicionar | Razão social (ícone `truck`) · CNPJ (formatado, sem quebra) · Telefone (formatado) · Cidade / UF · Situação · Cadastro. Ações: ver detalhes, editar e excluir (só ADMIN) |
 | **Despesas** | — | Categoria · Período · Pagamento | Nova despesa | Despesa · Valor · Data da despesa · Data do pagamento · Pagamento · Responsável |
-| **Categorias** | Todas · Produtos · Serviços · Despesas | Situação | Nova categoria | Categoria · Tipo · Itens vinculados · Situação |
-| **Usuários** | — | Perfil · Situação | Novo usuário | Usuário · CPF · Perfil de acesso (badge dark/neutral) · Situação · Cadastro |
+| **Categorias** | Todas · Produtos · Serviços · Despesas (com contador) | Situação | Nova categoria | Categoria (ícone do tipo, nome e descrição) · Tipo (badge: Produto `info`, Serviço `blue`, Despesa `rose`) · Situação. Sem "Itens vinculados", que a API não informa |
+| **Usuários** (só ADMIN) | — | Perfil · Situação; a busca procura por nome, CPF ou e-mail | Novo usuário | Usuário (avatar, nome e e-mail) · CPF (formatado) · Perfil de acesso (badge dark/neutral) · Situação · Cadastro. Ações: editar, redefinir senha (`key`) e excluir. Na linha do próprio usuário logado aparece "(você)" e só a ação de editar |
 
 KPIs por tela:
-- **Estoque:** Produtos ativos · Unidades em estoque · Estoque baixo · Sem estoque. A tabela é ordenada pela razão estoque/mínimo, com ação rápida `square-rounded-plus` violeta "Registrar entrada".
+- **Estoque:** Produtos ativos (`box-seam`, info, "Em N categorias de produto") · Unidades em estoque (`stack`, blue, "Valor de venda: R$ X") · Estoque baixo (`exclamation-triangle`, warning, "No mínimo definido ou abaixo dele") · Sem estoque (`slash-circle`, danger, "Reposição urgente"). A tabela é ordenada pela razão estoque/mínimo (sem estoque primeiro), com a ação rápida `plus-square` violeta "Registrar entrada" e "Ver detalhes" (drawer do produto sem o botão Editar). O valor em estoque usa o preço de venda, porque o produto não tem custo.
 - **Despesas:** Total no período · Despesas pagas · Despesas pendentes · Variação mensal.
 
 O clique na linha abre:
@@ -861,50 +921,47 @@ O clique na linha abre:
 - Cliente, fornecedor, serviço, despesa e movimentação → Drawer.
 - Categoria e usuário → modal de edição.
 
-### 13.4 Relatórios
-- TabBar: Vendas · Faturamento · Despesas · Estoque · Mais vendidos · Comparativo.
-- Filtro "Período" (Últimos 12 meses / 6 meses / Este ano) + nota "Dados consolidados até…". Sem busca e sem paginação.
-- Cada aba segue a sequência 4 KPIs (3 em Mais vendidos) → card com BarChart → tabela.
+### 13.4 Relatórios (`/relatorios`, só ADMIN)
+Decidido em 07/12/2026: a tela tem as 3 abas que o backend atende. As outras do protótipo (Vendas, Despesas, Estoque, Comparativo) ficam pendentes até existirem os relatórios na API.
 
-| Aba | Gráfico | Tabela |
-|---|---|---|
-| Vendas | Vendas por mês | Mês · Vendas · Ticket médio · Faturamento |
-| Faturamento | Mensal, comparado ao período anterior (2 séries) | Categoria · Itens · Faturamento · Participação (barra) |
-| Despesas | Despesas por mês | Categoria · Lançamentos · Valor · Participação |
-| Estoque | Valor por categoria | Produto crítico · Atual · Mínimo · Sugestão de compra · Situação |
-| Mais vendidos | Unidades por produto | Produto · Unidades · Faturamento · Participação · Curva ABC (A = dark, B = info, C = neutral) |
-| Comparativo | Faturamento semanal, out × nov | Indicador · Outubro · Novembro · Variação (badge verde/vermelho) |
+- **TabBar:** Faturamento (`GET /api/relatorios/faturamento`) · Mais vendidos (`/produtos-mais-vendidos`) · Curva ABC (`/curva-abc`).
+- **Período único** para as 3 abas, no topo: atalhos Este mês · Últimos 3 meses · Últimos 6 meses · Últimos 12 meses · Este ano + Personalizado (De/Até). Padrão: **Últimos 12 meses**. O front sempre envia `dataInicio` e `dataFim` (cada relatório tem um padrão diferente no backend).
+- Cada aba segue a sequência KPIs → card com gráfico (Chart.js) → tabela. Sem vendas no período, a aba mostra a mensagem da API ("Nenhuma venda concluída no período informado").
 
-### 13.5 Nova venda
-- **Coluna esquerda:**
-  - Card de catálogo: busca contornada + segmentado (Todos · Produtos · Serviços) + "Mais vendidos" / "Resultados da pesquisa".
-  - Grade de cards de item: bloco 40, nome, "n em estoque" / "Serviço" / "Sem estoque" em vermelho, preço 600, botão + ink de 36.
-  - Card flush "Itens da venda": Item · Preço unit. · Quantidade (stepper, máx. = estoque) · Subtotal · lixeira. Vazio → EmptyState compacto.
-- **Painel ink sticky "Resumo da venda":**
-  - Seletor de cliente obrigatório: botão de 52px; dropdown branco com avatares.
-  - Responsável e Data.
-  - Produtos / Serviços / Total (26/600).
-  - Situação do pagamento (segmentado escuro Pago · Pendente).
-  - Notice danger-on-dark.
-  - "Cancelar" (inverse-outline) + "Confirmar venda" (inverse, flex 1).
+| Aba | KPIs | Gráfico | Tabela |
+|---|---|---|---|
+| Faturamento | Faturamento · Vendas concluídas · Ticket médio · Melhor dia (ou mês) | Barras do faturamento **por dia** em períodos de até 62 dias e **por mês** acima disso (somado no front) | Dia ou Mês · Vendas · Ticket médio · Faturamento, na mesma granularidade do gráfico |
+| Mais vendidos | Unidades vendidas · Valor vendido · Produtos vendidos | Barras horizontais com as unidades dos **10 primeiros** | Todos os produtos (posição · produto · unidades · valor vendido · nº de vendas), paginados no navegador, 10 por página |
+| Curva ABC | Classe A · Classe B · Classe C (quantidade de produtos e % do valor) · Valor total | Participação de cada produto com a participação acumulada (linha) | Posição · Produto · Quantidade · Valor vendido · Participação · Acumulada · Classe (A = dark, B = info, C = neutral), com a justificativa da API. A regra da API aparece numa nota |
 
-### 13.6 Detalhe da venda
+### 13.5 Nova venda (`/vendas/nova`)
+- **Coluna esquerda** (`1 1 560px`):
+  - Card de catálogo: busca + segmentado (Todos · Produtos · Serviços) + título overline "Catálogo" / "Resultados da pesquisa". Mostra todos os produtos e serviços ativos em ordem alfabética (sem "Mais vendidos": o ranking da API é relatório só do ADMIN). A busca ignora acentos e maiúsculas.
+  - Grade de cards de item (`minmax(220px, 1fr)`, rolagem até 420px): bloco 40, nome, "n em estoque" / "Serviço" / "Sem estoque" em vermelho, preço 600, botão + ink de 36. O + fica desabilitado sem estoque ou quando a quantidade na venda chega ao estoque.
+  - Card "Itens da venda": Item (com Produto/Serviço abaixo) · Preço unit. · Quantidade (`app-quantidade`, máx. = estoque) · Subtotal · lixeira. Vazio: ícone `cart`, "Nenhum item adicionado".
+- **Painel ink "Resumo da venda"** (`app-venda-resumo`, `0 1 360px`, mín. 300, sticky):
+  - Seletor de cliente obrigatório: botão de 52px com avatar; menu branco com busca por nome, CPF ou CNPJ e só clientes ativos.
+  - Responsável (nome do usuário logado) e Data (hoje).
+  - Produtos / Serviços / Total (26/600), calculados só para exibição: o backend recalcula.
+  - Situação do pagamento: segmentado escuro Pago · Pendente (Pago por padrão).
+  - Notice danger-on-dark: "Selecione o cliente da venda.", "Adicione ao menos um item à venda." ou o erro da API.
+  - "Cancelar" (volta para `/vendas`) + "Confirmar venda" (`check`). Sucesso: toast "Venda registrada com sucesso." e abre o detalhe da venda.
+
+### 13.6 Detalhe da venda (`/vendas/:id`)
 - **Card de cabeçalho:**
-  - Bloco de ícone 46 ink com `receipt`, código 19/600 + badges de situação e de pagamento, "Registrada em … por …".
-  - Ações: "Marcar como pago" (secundário sm, `cash`) e "Cancelar venda" (danger-outline sm, `circle-x`).
-  - Stepper: Venda registrada → Venda concluída → Pagamento recebido. Cancelada = passo de erro em vermelho.
+  - Bloco de ícone 46 ink com `receipt`, "Venda para {cliente}" 19/600 + badges de situação e de pagamento, "Registrada em dd/mm/aaaa às hh:mm por {responsável}".
+  - Ações: "Marcar como pago" (secundário, `cash`, só em venda concluída e pendente, os dois perfis; toast "Pagamento registrado com sucesso.") e "Cancelar venda" (`perigo-contorno`, `x-circle`, só ADMIN e venda concluída). O cancelamento pede confirmação ("A venda será marcada como cancelada e continuará no histórico. Os itens não voltam para o estoque e o pagamento não é estornado.") e mostra o toast "Venda cancelada.".
+  - Etapas: Venda registrada → Venda concluída → Pagamento recebido (check verde quando feita, número cinza quando pendente). Cancelada = segunda etapa "Venda cancelada" em vermelho.
 - **Corpo:**
-  - Card "Itens comercializados" (Item · Tipo · Preço unit. · Qtd. · Subtotal) com totais à direita (Total da venda 20/600).
-  - Lateral: card "Cliente" (avatar 44 + InfoList) e card "Informações da venda" (InfoList).
+  - Card "Itens comercializados" (Item · Tipo · Preço unit. · Qtd. · Subtotal), com "n itens · n unidades" no cabeçalho e Produtos / Serviços / Total da venda (20/600, riscado se cancelada) à direita.
+  - Lateral (340px): card "Cliente" (avatar 44, nome, tipo de pessoa e InfoList com CPF/CNPJ, Telefone, E-mail, Cidade / UF) e card "Informações da venda" (Data, Responsável, Situação, Pagamento).
+- Venda inexistente: card "Venda não encontrada" com "Voltar para vendas".
 
 ### 13.7 Formulário de produto
-- Três cards: "Informações do produto", "Preço e estoque" e "Descrição do produto".
-  - **Informações do produto:** Nome*, SKU*, Categoria, Situação cadastral.
-  - **Preço e estoque:** Preço de venda* com "R$" · Qtd. em estoque · Estoque mínimo* · Status do estoque (StaticField com tom) · Data de cadastro (StaticField) · Notice info no rodapé.
-  - **Descrição do produto:** Textarea de 220 com contador /400.
-- Rodapé da página à direita: "Cancelar" (secundário) + "Salvar produto" (primário com `check`, padding 24).
+O formulário do produto é um modal (§14.1), como nas outras telas, e não uma página separada.
 
 ### 13.8 Detalhe do produto
+O detalhe do produto é um drawer (§14.3). A página abaixo é a referência do protótipo, guardada para uma versão futura.
 - **Painel ink (320):**
   - Área de imagem de 170px `rgba(255,255,255,.06)` com ícone 72.
   - Nome 17/600 + descrição `#c9c8d8`.
@@ -916,10 +973,7 @@ O clique na linha abre:
   - Card "Movimentações recentes": Data · Tipo · Qtd. · Origem/fornecedor · Responsável.
 
 ### 13.9 Formulário de cliente
-- **"Dados cadastrais"** (`id`, info): Tipo de pessoa (segmentado block Física/Jurídica) · Nome / Razão social* · CPF / CNPJ* · Situação · Data de cadastro.
-- **"Contato"** (`address-book`, blue): E-mail · Telefone*.
-- **"Endereço"** (`map-pin`, success): CEP* · Logradouro · Bairro · Cidade · UF (2, maiúsculas).
-- Rodapé: "Cancelar" + "Salvar cliente".
+O formulário do cliente é um modal (§14.1), como o de fornecedores, e não uma página separada.
 
 ### 13.10 Alertas e recomendações
 - Container: borda, raio 14, flex-wrap.
@@ -952,14 +1006,18 @@ O clique na linha abre:
 | Modal | Subtítulo | Campos (* obrigatório, ⟷ ocupa 2 colunas) |
 |---|---|---|
 | Nova/Editar categoria | Classifique produtos, serviços e despesas. | Nome* · Tipo de categoria* (Produto/Serviço/Despesa) · Situação · Descrição ⟷ (textarea) |
-| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* · Preço (R$)* · Situação · Data de cadastro · Descrição ⟷ |
-| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* · Perfil de acesso* · E-mail* ⟷ · Senha* · Confirmar senha* · Situação |
+| Novo/Editar produto | Dados comerciais e controle de estoque do produto. | Nome do produto* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço de venda* · Estoque inicial (em branco = 0; na edição vira "Quantidade em estoque*") · Estoque mínimo* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador, RN-01). Se o produto já tem movimentações, a quantidade fica bloqueada com a nota (`lock`) "O produto já possui movimentações. Altere a quantidade em estoque por uma movimentação." (RN-21) |
+| Novo/Editar serviço | Serviços não possuem controle de estoque. | Nome do serviço* ⟷ · Categoria* (só ativas; na edição, a atual aparece mesmo inativa, marcada "(inativa)", RN-22) · Preço (R$)* · Situação e Data de cadastro (só na edição) · Descrição* ⟷ (até 1000 caracteres, com contador) |
+| Novo/Editar usuário | Defina os dados de acesso e o perfil do usuário. | Nome completo* ⟷ · CPF* (com máscara) · Perfil de acesso* · E-mail* ⟷ · Senha* e Confirmar senha* com a lista de requisitos (só no cadastro) · Situação e Data de cadastro (só na edição). Na própria conta, Perfil e Situação ficam bloqueados, com a nota "Você não pode alterar o próprio perfil de acesso nem a própria situação." |
+| Redefinir senha (RF-26) | Defina uma nova senha para {nome}. As sessões abertas dele serão encerradas. | Nova senha* · Confirmar senha* · lista de requisitos. Modal de 520px, botão "Redefinir senha" (`key`). Não aparece para o próprio usuário logado, que troca a senha em "Meu perfil" |
 | Nova/Editar despesa | Registre despesas administrativas e operacionais. | Descrição* ⟷ · Categoria* · Valor (R$)* · Data da despesa* · Data do pagamento · Situação do pagamento* · Usuário responsável |
-| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Razão social* ⟷ · CNPJ* · Situação · E-mail · Telefone* · CEP · Cidade / UF · Endereço ⟷ |
+| Novo/Editar cliente | Dados cadastrais, contato e endereço. | Modal de 680px em três grupos. **Dados cadastrais:** Tipo de pessoa (`app-segmentado`: Pessoa física `person` / Pessoa jurídica `building`) ⟷ · Nome completo ou Razão social* ⟷ · CPF ou CNPJ* (máscara e validador conforme o tipo; na pessoa jurídica ocupa as duas colunas e tem o botão "Consultar CNPJ") · Situação e Data de cadastro (só na edição). Trocar o tipo limpa o documento. **Contato:** E-mail · Telefone*. **Endereço:** `app-campos-endereco`. Botão "Salvar cliente" |
+| Novo/Editar fornecedor | Dados cadastrais, contato e endereço. | Modal de 680px em dois grupos com título em overline. **Dados cadastrais:** Razão social* ⟷ · CNPJ* ⟷ (com máscara e o botão "Consultar CNPJ") · E-mail · Telefone* · Situação e Data de cadastro (só na edição). **Endereço:** CEP* (preenchimento automático) · Número* · Logradouro* ⟷ · Complemento · Bairro* · Cidade* · UF* (select). Os campos ficam separados porque a API recebe cada um deles |
 
-Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar"). Na edição de usuário, a senha não é obrigatória ("Deixe em branco para manter").
+Rodapé: "Cancelar" + primário ("Salvar alterações" ou "Cadastrar"). A edição de usuário não tem campos de senha, porque a API não altera a senha na edição: a senha de outro usuário muda pelo modal "Redefinir senha".
 
 ### 14.2 Registrar movimentação (modal 880, raio 18)
+Implementado em `features/movimentacoes/movimentacao-form/` como abaixo, com estas diferenças: sem os campos Data e Observação (a API registra a data do momento e não guarda observação); Fornecedor opcional nos dois tipos, só com fornecedores ativos (a regra do sistema permite fornecedor em entrada e saída); Produto só com produtos ativos, com o saldo ao lado do nome. O modal abre no produto do filtro de Produto da lista, se houver, ou no primeiro produto ativo. As setas do painel percorrem os produtos de forma circular. Saída maior que o saldo mostra "Saldo insuficiente. Estoque atual: X un." na quantidade e não chama a API. Toast: "Movimentação registrada com sucesso.". A nota mostra o e-mail do responsável (o token não traz o nome).
 - **Painel ink (290):**
   - Navegação de produto (chevrons 30) e área de imagem de 150px com ícone 64.
   - Nome 15,5/600, InfoList (Identificador · Estoque atual · Estoque mínimo).
@@ -973,20 +1031,21 @@ Rodapé: "Cancelar" + primário ("Salvar", "Salvar alterações" ou "Cadastrar")
 ### 14.3 Drawers de detalhe
 | Registro | Cabeçalho | Seções |
 |---|---|---|
-| Cliente | Avatar · tipo de pessoa · situação | Dados cadastrais · Contato · Endereço · Últimas compras |
-| Fornecedor | Avatar · "Fornecedor" · situação | Dados cadastrais · Contato · Endereço · Entradas recentes |
-| Serviço | Ícone · SRV-0000 · situação | Informações (Controle de estoque: "Não se aplica") · Descrição (texto) |
+| Cliente | Ícone (`person` ou `building`) · tipo de pessoa · situação | Dados cadastrais (CPF ou CNPJ, Data de cadastro) · Contato · Endereço · Últimas compras (as 5 vendas mais recentes: data e hora, quantidade de itens, total e badge Pago `success` / Pendente `warning` / Cancelada `danger`, com o total riscado; "Nenhuma compra registrada." quando não há) |
+| Fornecedor | Ícone `truck` · "Fornecedor" · situação | Dados cadastrais (CNPJ, Data de cadastro) · Contato (Telefone, E-mail ou "Não informado") · Endereço (CEP, Logradouro com número, Complemento se houver, Bairro, Cidade / UF). "Entradas recentes" fica para quando a API filtrar movimentações por fornecedor |
+| Produto | Ícone `box-seam` · categoria · situação | Estoque (Quantidade atual, Estoque mínimo, Situação do estoque) · Informações (Categoria, Preço de venda, Data de cadastro, Identificador com o UUID completo) · Descrição · Movimentações recentes (as 5 mais recentes: data e hora, fornecedor ou "Sem fornecedor" · responsável, e a quantidade em verde "+10 un." na entrada ou vermelho "−3 un." na saída) |
+| Serviço | Ícone · "Serviço" · situação (sem código: o modelo não tem) | Informações (Categoria, Preço, Data de cadastro, Controle de estoque: "Não se aplica") · Descrição (texto) |
 | Despesa | Ícone · categoria · Pago/Pendente | Informações da despesa |
-| Movimentação | Entrada/Saída · data às hora · badge | Movimentação (sem botão Editar) |
+| Movimentação | (não implementado: a linha da tabela já mostra todos os dados da movimentação) | — |
 
 ### 14.4 Confirmação de exclusão
-Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído.".
+Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com o nome entre aspas curvas, botões "Voltar" + "Excluir". Depois de confirmar, mostra o toast "Registro excluído com sucesso.".
 
 ---
 
 ## 15. Validação e mensagens
 
-- **Quando valida:** ao enviar o formulário (não a cada tecla). Ao editar o campo, o erro dele some.
+- **Quando valida:** a tela abre sem erros. Os erros aparecem na primeira tentativa de envio e, a partir daí, acompanham a digitação: o erro de um campo some assim que o valor fica válido e muda de mensagem se o problema mudar (ex.: de "Informe seu e-mail." para "Informe um e-mail válido.").
 - **Erro de campo:** `ring-error` em volta do controle + mensagem 12px `#c42f37` abaixo. A mensagem padrão é "Campo obrigatório.".
 - **Erro de formulário ou regra:** `Notice tone="danger"` acima das ações ("danger-on-dark" em painel ink).
 - **Login:** e-mail com formato válido e senha preenchida. Credencial inválida → Notice danger.
@@ -1024,24 +1083,18 @@ Abre por cima de qualquer camada (z 60). Título "Excluir registro?", texto com 
 
 ## 18. Arquivos
 
+Arquivos do design system no projeto (`comercioagil-web/`):
+
 ```
-styles.css                 ponto de entrada (só @import)
-tokens/                    fonts · icons · colors · typography · spacing · radii · shadows · motion · base
-components/components.css  classes ca-* (§11)
-components/core/           Button · IconButton · Badge · CountBadge · Avatar · IconTile · Logo/Seal
-components/forms/          Field · Input · Select · Textarea · StaticField · Checkbox · Switch · SegmentedControl · QuantityStepper
-components/data/           Card · KpiCard · DataTable · Pagination · ProgressBar · EmptyState · Skeleton · InfoList
-components/charts/         LineChart · BarChart/ChartLegend · Donut · RankList
-components/navigation/     Sidebar · Topbar · TabBar · FilterMenu · Stepper
-components/feedback/       Modal · ConfirmDialog · Drawer · Toast · Notice · AlertCard
-guidelines/                cards de fundamentos (Colors · Type · Spacing · Brand)
-assets/fonts/              Poppins 300–700 (woff2)
-assets/logo/               svg/ · png/ · favicon/ (selo "á")
-ui_kits/erp/               protótipo clicável: login · dashboard · listas · nova venda · alertas
-readme.md                  guia em inglês
-SKILL.md                   entrada para agentes
-thumbnail.html             miniatura do projeto
+src/styles.scss                    ponto de entrada: tokens, Bootstrap e Bootstrap Icons (só @use)
+src/styles/tokens/                 _fonts · _colors · _typography · _spacing · _radii · _shadows · _motion (_index junta todos)
+src/styles/_bootstrap.scss         variáveis do Bootstrap com os valores do design system + import do Bootstrap
+src/styles/fonts/                  Poppins 300–700 (woff2)
+public/brand/                      favicons e logos SVG (simbolo · horizontal · vertical · nome, nas quatro versões)
+src/app/shared/                    componentes reutilizáveis do §10, criados conforme as telas precisarem
 ```
 
-**Telas do mockup que não estão no kit** (documentadas no §13–14): detalhe da venda, formulários de produto e cliente, detalhe do produto, serviços, movimentações, fornecedores, despesas, relatórios, categorias, usuários, perfil e os modais de cadastro e de movimentação.
+Cada tela tem o próprio `.scss`, com estilo isolado, e usa os tokens com `var(--...)`.
+
+O protótipo original (pacote "Comércio Ágil - Design System" do claude.design, com os componentes React, o kit clicável e o mockup completo) fica fora do repositório e serve apenas como referência visual. As telas descritas no §13–14 que ainda não foram implementadas seguem as medidas deste documento.
 

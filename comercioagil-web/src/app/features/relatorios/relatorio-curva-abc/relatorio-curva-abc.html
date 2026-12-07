@@ -1,0 +1,82 @@
+@if (relatorio.error()) {
+  <section class="ca-card ca-estado erro">Não foi possível carregar o relatório. Tente novamente em instantes.</section>
+} @else if (relatorio.value(); as dados) {
+  <div class="ca-indicadores" [class.ca-recarregando]="relatorio.isLoading()">
+    @for (item of resumo(); track item.classe) {
+      <app-kpi
+        [rotulo]="'Classe ' + item.classe"
+        icone="bi-pie-chart"
+        [tom]="estilos[item.classe].kpi"
+        [valor]="item.quantidade + (item.quantidade === 1 ? ' produto' : ' produtos')"
+        [rodape]="(item.participacao | number: '1.0-2') + '% do valor vendido'"
+      />
+    }
+    <app-kpi
+      rotulo="Valor total"
+      icone="bi-cash-coin"
+      tom="success"
+      [valor]="(dados.valorTotal | currency) ?? ''"
+      [rodape]="'Em ' + dados.totalProdutos + (dados.totalProdutos === 1 ? ' produto vendido' : ' produtos vendidos')"
+    />
+  </div>
+
+  @if (dados.produtos.length === 0) {
+    <section class="ca-card ca-estado">Nenhuma venda concluída no período informado</section>
+  } @else {
+    <section class="ca-card" [class.ca-recarregando]="relatorio.isLoading()">
+      <header class="ca-card-cabecalho">
+        <h3>Curva ABC dos produtos</h3>
+        <div class="legenda">
+          @for (item of resumo(); track item.classe) {
+            <span class="legenda-item">
+              <span [class]="'marcador classe-' + item.classe" aria-hidden="true"></span>
+              Classe {{ item.classe }}
+            </span>
+          }
+          <span class="legenda-item"><span class="marcador linha" aria-hidden="true"></span>Acumulada</span>
+        </div>
+      </header>
+      <div class="area-grafico">
+        <app-grafico
+          [configuracao]="grafico()"
+          descricao="Gráfico da curva ABC com a participação de cada produto e a participação acumulada"
+          [altura]="300"
+        />
+      </div>
+      <p class="regra">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>{{ dados.regra }}</span>
+      </p>
+    </section>
+
+    <app-tabela
+      [colunas]="colunas"
+      [recurso]="tabela"
+      [carregando]="relatorio.isLoading()"
+      [larguraMinima]="860"
+      (mudarPagina)="pagina.set($event)"
+      (mudarTamanho)="tamanho.set($event)"
+    >
+      <ng-template [appLinha]="tabela" let-produto>
+        <td class="text-center">
+          <span class="posicao">{{ produto.posicao }}º</span>
+        </td>
+        <td>
+          <span class="ca-texto-principal">{{ produto.nome }}</span>
+          <span class="ca-texto-secundario">{{ produto.justificativa }}</span>
+        </td>
+        <td class="text-center">{{ produto.quantidadeVendida }}</td>
+        <td class="text-end">
+          <span class="ca-valor">{{ produto.valorVendido | currency }}</span>
+        </td>
+        <td class="text-end">{{ produto.participacao | number: '1.2-2' }}%</td>
+        <td class="text-end">{{ produto.participacaoAcumulada | number: '1.2-2' }}%</td>
+        <td class="text-center">
+          <app-badge [tom]="estilos[produto.classe].badge" [ponto]="false">{{ produto.classe }}</app-badge>
+        </td>
+      </ng-template>
+    </app-tabela>
+  }
+} @else {
+  <section class="ca-card ca-estado">Carregando relatório…</section>
+}

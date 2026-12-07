@@ -1,0 +1,64 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.area-grafico {
+  padding: 0 var(--space-20) var(--space-12);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.marcador {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+
+  &.classe-A {
+    background: var(--chart-1);
+  }
+
+  &.classe-B {
+    background: var(--chart-2);
+  }
+
+  &.classe-C {
+    background: var(--gray-400);
+  }
+
+  &.linha {
+    height: 2px;
+    background: var(--chart-line);
+  }
+}
+
+.regra {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12) var(--space-20) var(--space-16);
+  border-top: 1px solid var(--border-row);
+  color: var(--text-muted);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+
+  i {
+    color: var(--violet-700);
+  }
+}
+
+.posicao {
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+}

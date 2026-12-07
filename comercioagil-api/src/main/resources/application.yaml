@@ -21,3 +21,22 @@ spring:
 app:
   cors:
     allowed-origins: http://localhost:4200
+  integration:
+    viacep:
+      base-url: ${VIACEP_URL:https://viacep.com.br/ws}
+      connect-timeout: 3s
+      read-timeout: 5s
+    opencnpj:
+      base-url: ${OPENCNPJ_URL:https://api.opencnpj.org}
+      connect-timeout: 3s
+      read-timeout: 5s
+  seed:
+    admin-password: ${SEED_ADMIN_PASSWORD}
+    operador-password: ${SEED_OPERADOR_PASSWORD}
+
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET}
+      access-expiration: ${JWT_ACCESS_EXPIRATION:15m}
+      refresh-expiration: ${JWT_REFRESH_EXPIRATION:15d}

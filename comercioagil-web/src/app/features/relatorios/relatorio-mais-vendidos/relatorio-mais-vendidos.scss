@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.area-grafico {
+  padding: 0 var(--space-20) var(--space-20);
+}
+
+.posicao {
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+}

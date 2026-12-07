@@ -1,0 +1,58 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar categoria' : 'Nova categoria'"
+  subtitulo="Classifique produtos, serviços e despesas."
+  (fechar)="fechar.emit()"
+>
+  <form id="form-categoria" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo rotulo="Nome" [obrigatorio]="true" [erro]="erro('nome')">
+      <input class="ca-input" formControlName="nome" placeholder="Ex.: Periféricos" maxlength="100" />
+    </app-campo>
+
+    <app-campo rotulo="Tipo de categoria" [obrigatorio]="true" [erro]="erro('tipo')">
+      <select class="form-select ca-input" formControlName="tipo">
+        <option [ngValue]="null" disabled>Selecione o tipo</option>
+        @for (tipo of tipos; track tipo[0]) {
+          <option [ngValue]="tipo[0]">{{ tipo[1] }}</option>
+        }
+      </select>
+    </app-campo>
+
+    @if (edicao()) {
+      <app-campo rotulo="Situação">
+        <select class="form-select ca-input" formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </app-campo>
+    }
+
+    <app-campo
+      rotulo="Descrição"
+      [largo]="true"
+      [erro]="erro('descricao')"
+      [dica]="form.controls.descricao.value.length + '/255'"
+    >
+      <textarea
+        class="ca-input"
+        formControlName="descricao"
+        rows="3"
+        maxlength="255"
+        placeholder="Descreva o que esta categoria agrupa"
+      ></textarea>
+    </app-campo>
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-categoria" icone="bi-check-lg" [carregando]="salvando()">
+      {{ edicao() ? 'Salvar alterações' : 'Cadastrar' }}
+    </app-botao>
+  </ng-container>
+</app-modal>

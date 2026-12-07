@@ -1,0 +1,42 @@
+<button
+  class="gatilho"
+  type="button"
+  aria-haspopup="listbox"
+  [class.filtrando]="selecionada()"
+  [attr.aria-expanded]="aberto()"
+  (click)="aberto.set(!aberto())"
+>
+  <i [class]="'bi ' + icone()" aria-hidden="true"></i>
+  @if (selecionada(); as opcao) {
+    {{ rotulo() }}: {{ opcao.rotulo }}
+  } @else {
+    {{ rotulo() }}
+  }
+  <i class="bi bi-chevron-down seta" aria-hidden="true"></i>
+</button>
+
+@if (aberto()) {
+  <div class="fundo" (click)="aberto.set(false)"></div>
+  <div class="menu" role="listbox" [class.esquerda]="alinhamento() === 'esquerda'" [attr.aria-label]="rotulo()">
+    <button class="item" type="button" role="option" [attr.aria-selected]="!selecionada()" (click)="escolher(undefined)">
+      {{ rotuloTodos() }}
+      @if (!selecionada()) {
+        <i class="bi bi-check-lg" aria-hidden="true"></i>
+      }
+    </button>
+    @for (opcao of opcoes(); track opcao.rotulo) {
+      <button
+        class="item"
+        type="button"
+        role="option"
+        [attr.aria-selected]="opcao === selecionada()"
+        (click)="escolher(opcao.valor)"
+      >
+        {{ opcao.rotulo }}
+        @if (opcao === selecionada()) {
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+        }
+      </button>
+    }
+  </div>
+}

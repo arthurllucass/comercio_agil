@@ -1,0 +1,67 @@
+<app-modal
+  [titulo]="edicao() ? 'Editar serviço' : 'Novo serviço'"
+  subtitulo="Serviços não possuem controle de estoque."
+  (fechar)="fechar.emit()"
+>
+  <form id="form-servico" class="ca-form-grid" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <app-campo rotulo="Nome do serviço" [obrigatorio]="true" [largo]="true" [erro]="erro('nome')">
+      <input class="ca-input" formControlName="nome" placeholder="Ex.: Formatação com backup" maxlength="150" />
+    </app-campo>
+
+    <app-campo rotulo="Categoria" [obrigatorio]="true" [erro]="erro('categoriaId')">
+      <select class="form-select ca-input" formControlName="categoriaId">
+        <option [ngValue]="null" disabled>Selecione a categoria</option>
+        @for (opcao of opcoesCategoria(); track opcao.id) {
+          <option [ngValue]="opcao.id">{{ opcao.rotulo }}</option>
+        }
+      </select>
+    </app-campo>
+
+    <app-campo rotulo="Preço" [obrigatorio]="true" [erro]="erro('preco')">
+      <app-campo-moeda formControlName="preco" />
+    </app-campo>
+
+    @if (servico(); as servico) {
+      <app-campo rotulo="Situação">
+        <select class="form-select ca-input" formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="INATIVO">Inativo</option>
+        </select>
+      </app-campo>
+
+      <app-campo rotulo="Data de cadastro">
+        <input class="ca-input" [value]="servico.dataCriacao | date: 'dd/MM/yyyy'" disabled />
+      </app-campo>
+    }
+
+    <app-campo
+      rotulo="Descrição"
+      [obrigatorio]="true"
+      [largo]="true"
+      [erro]="erro('descricao')"
+      [dica]="form.controls.descricao.value.length + '/1000'"
+    >
+      <textarea
+        class="ca-input"
+        formControlName="descricao"
+        rows="4"
+        maxlength="1000"
+        placeholder="Descreva o que está incluso no serviço"
+      ></textarea>
+    </app-campo>
+
+    @if (erroGeral(); as mensagem) {
+      <div class="ca-aviso" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+  </form>
+
+  <ng-container ngProjectAs="[rodape]">
+    <app-botao variante="secundario" (click)="fechar.emit()">Cancelar</app-botao>
+    <app-botao tipo="submit" formulario="form-servico" icone="bi-check-lg" [carregando]="salvando()">
+      {{ edicao() ? 'Salvar alterações' : 'Cadastrar' }}
+    </app-botao>
+  </ng-container>
+</app-modal>

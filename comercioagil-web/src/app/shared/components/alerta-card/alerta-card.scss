@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+:host(.nao-lido) {
+  border-color: #ddd5f7;
+  box-shadow: 0 2px 10px rgba(122, 92, 224, 0.08);
+}
+
+.alerta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-18);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-14);
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.descricao {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-125);
+  color: var(--text-muted);
+}
+
+.ponto {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.justificativa {
+  margin-left: 54px;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-tile);
+  background: var(--surface-sunken);
+
+  .rotulo {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-10);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--fs-125);
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  margin-left: 54px;
+  font-size: var(--fs-12);
+  color: var(--text-subtle);
+}
+
+.categoria {
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--surface-tile);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+}
+
+.situacao.pendente {
+  font-weight: var(--fw-medium);
+  color: var(--violet-700);
+}
+
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--control-h-xxs);
+  margin-left: auto;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--fs-125);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  transition: background var(--dur-base);
+
+  &:hover:not(:disabled) {
+    background: var(--action-ghost-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-focus);
+  }
+}

@@ -1,0 +1,60 @@
+<app-abas-navegacao rotulo="Telas de estoque" [abas]="abasEstoque" />
+
+<div class="ca-barra">
+  <app-filtro
+    rotulo="Produto"
+    icone="bi-box-seam"
+    rotuloTodos="Todos"
+    alinhamento="esquerda"
+    [opcoes]="opcoesProduto()"
+    [(valor)]="produtoId"
+  />
+  <app-filtro rotulo="Tipo" icone="bi-arrow-left-right" alinhamento="esquerda" [opcoes]="opcoesTipo" [(valor)]="tipo" />
+  <app-filtro-periodo [(valor)]="periodo" />
+  @if (ehAdmin()) {
+    <app-filtro rotulo="Responsável" icone="bi-person" [opcoes]="opcoesUsuario()" [(valor)]="usuarioId" />
+  }
+  <span class="espaco"></span>
+  <app-botao icone="bi-plus-lg" (click)="formulario.set(true)">Registrar movimentação</app-botao>
+</div>
+
+<app-tabela
+  [colunas]="colunas"
+  [recurso]="movimentacoes"
+  [larguraMinima]="960"
+  (mudarPagina)="pagina.set($event)"
+  (mudarTamanho)="tamanho.set($event)"
+>
+  <ng-template [appLinha]="movimentacoes" let-movimentacao>
+    <td class="text-nowrap">{{ movimentacao.dataMovimentacao | date: "dd/MM/yyyy 'às' HH:mm" }}</td>
+    <td>
+      <span class="ca-texto-principal">{{ movimentacao.produtoNome }}</span>
+    </td>
+    <td class="text-center">
+      @if (movimentacao.tipo === 'ENTRADA') {
+        <app-badge tom="success">Entrada</app-badge>
+      } @else {
+        <app-badge tom="danger">Saída</app-badge>
+      }
+    </td>
+    <td class="text-end">
+      @if (movimentacao.tipo === 'ENTRADA') {
+        <span class="quantidade entrada">+{{ movimentacao.quantidade }} un.</span>
+      } @else {
+        <span class="quantidade saida">−{{ movimentacao.quantidade }} un.</span>
+      }
+    </td>
+    <td>{{ movimentacao.fornecedorNome ?? '—' }}</td>
+    <td>{{ movimentacao.usuarioNome }}</td>
+  </ng-template>
+</app-tabela>
+
+@if (formulario()) {
+  <app-movimentacao-form
+    [produtos]="produtosAtivos()"
+    [fornecedores]="fornecedores()"
+    [produtoInicial]="produtoId() ?? null"
+    (fechar)="formulario.set(false)"
+    (salvo)="aoSalvar()"
+  />
+}

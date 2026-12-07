@@ -1,0 +1,51 @@
+<button
+  class="gatilho"
+  type="button"
+  aria-haspopup="dialog"
+  [class.filtrando]="filtrando()"
+  [attr.aria-expanded]="aberto()"
+  (click)="alternar()"
+>
+  <i class="bi bi-calendar" aria-hidden="true"></i>
+  @if (resumo(); as texto) {
+    Período: {{ texto }}
+  } @else {
+    Período
+  }
+  <i class="bi bi-chevron-down seta" aria-hidden="true"></i>
+</button>
+
+@if (aberto()) {
+  <div class="fundo" (click)="aberto.set(false)"></div>
+  <div class="menu" role="dialog" aria-label="Filtrar por período">
+    <div class="datas">
+      <label>
+        <span>De</span>
+        <input
+          class="ca-input"
+          type="date"
+          [value]="inicio()"
+          [max]="fim() || null"
+          (input)="inicio.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        <span>Até</span>
+        <input
+          class="ca-input"
+          type="date"
+          [value]="fim()"
+          [min]="inicio() || null"
+          (input)="fim.set($any($event.target).value)"
+        />
+      </label>
+    </div>
+    @if (invalido()) {
+      <span class="erro">A data final deve ser igual ou posterior à inicial.</span>
+    }
+    <div class="acoes">
+      <app-botao variante="secundario" (click)="limpar()">Limpar</app-botao>
+      <app-botao [desabilitado]="invalido()" (click)="aplicar()">Aplicar</app-botao>
+    </div>
+  </div>
+}

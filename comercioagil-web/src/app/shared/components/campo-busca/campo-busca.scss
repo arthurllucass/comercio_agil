@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  flex: 1 1 280px;
+}
+
+.campo-busca {
+  position: relative;
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--text-subtle);
+    font-size: 18px;
+  }
+
+  .form-control {
+    height: var(--control-h-md);
+    padding-left: 42px;
+    border-color: var(--border-control);
+
+    &:focus {
+      border-color: var(--ink-900);
+      box-shadow: var(--ring-focus);
+    }
+  }
+}

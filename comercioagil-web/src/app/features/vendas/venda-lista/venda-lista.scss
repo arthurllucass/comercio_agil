@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.riscado {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}

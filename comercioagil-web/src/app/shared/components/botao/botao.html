@@ -1,0 +1,13 @@
+<button
+  [class]="'botao ' + variante()"
+  [type]="tipo()"
+  [attr.form]="formulario()"
+  [disabled]="desabilitado() || carregando()"
+>
+  @if (carregando()) {
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+  } @else if (icone()) {
+    <i [class]="'bi ' + icone()" aria-hidden="true"></i>
+  }
+  <ng-content />
+</button>
