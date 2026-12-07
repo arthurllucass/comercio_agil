@@ -1,0 +1,17 @@
+<app-abas rotulo="Relatórios" [abas]="abas" [(valor)]="aba" />
+
+<div class="ca-barra">
+  <app-periodo-relatorio [(valor)]="periodo" />
+</div>
+
+@switch (aba()) {
+  @case ('FATURAMENTO') {
+    <app-relatorio-faturamento [periodo]="periodo()" />
+  }
+  @case ('MAIS_VENDIDOS') {
+    <app-relatorio-mais-vendidos [periodo]="periodo()" />
+  }
+  @case ('CURVA_ABC') {
+    <app-relatorio-curva-abc [periodo]="periodo()" />
+  }
+}

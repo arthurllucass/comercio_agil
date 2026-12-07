@@ -15,10 +15,6 @@ export interface GrupoMenu {
 
 export const MENU: GrupoMenu[] = [
   {
-    rotulo: 'Visão geral',
-    itens: [{ rotulo: 'Dashboard', icone: 'bi-grid-1x2', rota: '/dashboard', perfis: ['ADMIN'] }],
-  },
-  {
     rotulo: 'Comercial',
     itens: [
       { rotulo: 'Vendas', icone: 'bi-cart', rota: '/vendas' },
@@ -58,3 +54,9 @@ export const MENU: GrupoMenu[] = [
     itens: [{ rotulo: 'Meu perfil', icone: 'bi-person-circle', rota: '/perfil' }],
   },
 ];
+
+export function rotaInicial(perfil: UserRole | undefined): string {
+  const itens = MENU.flatMap((grupo) => grupo.itens);
+  const permitido = itens.find((item) => !item.perfis || (perfil !== undefined && item.perfis.includes(perfil)));
+  return permitido?.rota ?? '/perfil';
+}

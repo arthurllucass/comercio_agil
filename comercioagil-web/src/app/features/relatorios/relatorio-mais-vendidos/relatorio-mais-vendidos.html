@@ -1,0 +1,63 @@
+@if (relatorio.error()) {
+  <section class="ca-card ca-estado erro">Não foi possível carregar o relatório. Tente novamente em instantes.</section>
+} @else if (relatorio.value(); as dados) {
+  <div class="ca-indicadores" [class.ca-recarregando]="relatorio.isLoading()">
+    <app-kpi
+      rotulo="Unidades vendidas"
+      icone="bi-stack"
+      tom="blue"
+      [valor]="dados.quantidadeTotal.toLocaleString('pt-BR')"
+    />
+    <app-kpi rotulo="Valor vendido" icone="bi-cash-coin" tom="info" [valor]="(dados.valorTotal | currency) ?? ''" />
+    <app-kpi
+      rotulo="Produtos vendidos"
+      icone="bi-box-seam"
+      tom="success"
+      [valor]="dados.totalProdutos"
+      rodape="Produtos com ao menos uma venda"
+    />
+  </div>
+
+  @if (dados.mensagem) {
+    <section class="ca-card ca-estado">{{ dados.mensagem }}</section>
+  } @else {
+    <section class="ca-card" [class.ca-recarregando]="relatorio.isLoading()">
+      <header class="ca-card-cabecalho">
+        <h3>Unidades por produto</h3>
+        <span>Os {{ dados.produtos.length < 10 ? dados.produtos.length : 10 }} mais vendidos do período</span>
+      </header>
+      <div class="area-grafico">
+        <app-grafico
+          [configuracao]="grafico()"
+          descricao="Gráfico de barras com as unidades vendidas dos produtos mais vendidos"
+          [altura]="alturaGrafico()"
+        />
+      </div>
+    </section>
+
+    <app-tabela
+      [colunas]="colunas"
+      [recurso]="tabela"
+      [carregando]="relatorio.isLoading()"
+      [larguraMinima]="680"
+      (mudarPagina)="pagina.set($event)"
+      (mudarTamanho)="tamanho.set($event)"
+    >
+      <ng-template [appLinha]="tabela" let-produto>
+        <td class="text-center">
+          <span class="posicao">{{ produto.posicao }}º</span>
+        </td>
+        <td>
+          <span class="ca-texto-principal">{{ produto.nome }}</span>
+        </td>
+        <td class="text-center">{{ produto.quantidadeVendida }}</td>
+        <td class="text-end">
+          <span class="ca-valor">{{ produto.valorVendido | currency }}</span>
+        </td>
+        <td class="text-center">{{ produto.numeroVendas }}</td>
+      </ng-template>
+    </app-tabela>
+  }
+} @else {
+  <section class="ca-card ca-estado">Carregando relatório…</section>
+}

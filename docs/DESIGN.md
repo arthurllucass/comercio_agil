@@ -541,6 +541,8 @@ Antes de criar um componente, confira se ele já existe. Todos ficam em `src/app
 | Input com prefixo "R$" | `app-campo-moeda` | Campo de valor em reais com máscara (digitar 15000 mostra "150,00"); funciona com `formControlName` e entrega um número (150) ao formulário |
 | Drawer | `app-drawer` | Painel lateral de detalhes: `titulo`, `subtitulo`, `icone` e `(fechar)`. O badge vai com `ngProjectAs="[selo]"`, as seções no corpo e os botões com `ngProjectAs="[rodape]"` |
 | KpiCard | `app-kpi` | `rotulo`, `valor`, `icone`, `tom` (`info`, `blue`, `warning`, `danger`, `success`, `rose`) e `rodape`. Grade das telas: `repeat(auto-fit, minmax(210px, 1fr))`, gap 16 |
+| Gráfico | `app-grafico` | Envolve o Chart.js: recebe a `configuracao` (barras, ou barras com linha), uma `descricao` para leitores de tela e a `altura` (280 por padrão). As cores e fontes vêm dos tokens por `shared/utils/grafico.ts` (`graficoDeBarras`, `eixoValores`, `dicaDoGrafico`, `corDoTema`): barras `--chart-1`/`--chart-2`, linha `--chart-line`, grade `--border-row`, dica ink |
+| Classes de página | `.ca-indicadores`, `.ca-estado`, `.ca-card-cabecalho` | Grade de KPIs (`minmax(210px, 1fr)`), card de carregando/vazio/erro centralizado e cabeçalho de card (título 15/600 e texto auxiliar à direita) |
 | ProgressBar | `app-barra-progresso` | `valor` (0 a 100), `tom` (cor do ponto do tom) e `altura` (5 por padrão), trilho `--track` |
 | Avatar | `app-avatar` | Iniciais com a cor do avatar pelo `indice` (`id % 5`) e `tamanho` em px (36 por padrão) |
 | Segmentado | `app-segmentado` | Escolha entre poucas opções (`opcoes` com `rotulo`, `valor` e `icone`), com `formControlName` ou `[formControl]`. Trilho `--surface-segment`, opção ativa branca. `tema="escuro"` para painéis ink (trilho `rgba(255,255,255,.07)`, ativa `.12`). Usado no tipo de pessoa do cliente, em Entrada/Saída e na situação do pagamento da venda |
@@ -838,10 +840,9 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 
 ## 12. Navegação
 
-### 12.1 Sidebar (7 grupos)
+### 12.1 Sidebar (6 grupos)
 | Grupo | Itens (ícone) |
 |---|---|
-| Visão geral | Dashboard (`layout-dashboard`) |
 | Comercial | Vendas (`shopping-cart`) · Clientes (`users`) · Produtos (`package`) · Serviços (`tool`) |
 | Estoque | Visão geral (`building-warehouse`) · Movimentações (`arrows-exchange`) · Fornecedores (`truck`) |
 | Financeiro | Despesas (`receipt-2`) · Relatórios (`chart-bar`) |
@@ -875,6 +876,8 @@ A base global (box-sizing, Poppins 13,5px no `body`, cor do texto, placeholder `
 - Erro da API: Notice danger acima do botão, com a mensagem devolvida pelo backend ("E-mail ou senha inválidos", "Usuário inativo"). Servidor indisponível: "Não foi possível conectar ao servidor. Tente novamente em instantes.".
 
 ### 13.2 Dashboard
+O Dashboard não entra agora: o item foi tirado do menu lateral em 07/12/2026 e volta quando a tela for feita (o backend do painel gerencial ainda não existe). A especificação abaixo continua valendo para essa tela.
+
 1. Linha de contexto: "Resumo do desempenho da loja · atualizado hoje às 15:42" + segmentado (7 dias · 30 dias · 12 meses) + chip de período com `bi-calendar` (40px, borda `#dedde6`).
 2. KPIs: Faturamento (info) · Despesas (rose, delta danger quando sobe) · Vendas realizadas (blue) · A receber (warning).
 3. "Evolução do faturamento" (LineChart, com "Total no período" 18/600 no slot do cabeçalho) + "Recebimentos" (Donut, legenda recebido/pendente, botão secundário "Ver vendas com pagamento pendente").
@@ -918,19 +921,18 @@ O clique na linha abre:
 - Cliente, fornecedor, serviço, despesa e movimentação → Drawer.
 - Categoria e usuário → modal de edição.
 
-### 13.4 Relatórios
-- TabBar: Vendas · Faturamento · Despesas · Estoque · Mais vendidos · Comparativo.
-- Filtro "Período" (Últimos 12 meses / 6 meses / Este ano) + nota "Dados consolidados até…". Sem busca e sem paginação.
-- Cada aba segue a sequência 4 KPIs (3 em Mais vendidos) → card com BarChart → tabela.
+### 13.4 Relatórios (`/relatorios`, só ADMIN)
+Decidido em 07/12/2026: a tela tem as 3 abas que o backend atende. As outras do protótipo (Vendas, Despesas, Estoque, Comparativo) ficam pendentes até existirem os relatórios na API.
 
-| Aba | Gráfico | Tabela |
-|---|---|---|
-| Vendas | Vendas por mês | Mês · Vendas · Ticket médio · Faturamento |
-| Faturamento | Mensal, comparado ao período anterior (2 séries) | Categoria · Itens · Faturamento · Participação (barra) |
-| Despesas | Despesas por mês | Categoria · Lançamentos · Valor · Participação |
-| Estoque | Valor por categoria | Produto crítico · Atual · Mínimo · Sugestão de compra · Situação |
-| Mais vendidos | Unidades por produto | Produto · Unidades · Faturamento · Participação · Curva ABC (A = dark, B = info, C = neutral) |
-| Comparativo | Faturamento semanal, out × nov | Indicador · Outubro · Novembro · Variação (badge verde/vermelho) |
+- **TabBar:** Faturamento (`GET /api/relatorios/faturamento`) · Mais vendidos (`/produtos-mais-vendidos`) · Curva ABC (`/curva-abc`).
+- **Período único** para as 3 abas, no topo: atalhos Este mês · Últimos 3 meses · Últimos 6 meses · Últimos 12 meses · Este ano + Personalizado (De/Até). Padrão: **Últimos 12 meses**. O front sempre envia `dataInicio` e `dataFim` (cada relatório tem um padrão diferente no backend).
+- Cada aba segue a sequência KPIs → card com gráfico (Chart.js) → tabela. Sem vendas no período, a aba mostra a mensagem da API ("Nenhuma venda concluída no período informado").
+
+| Aba | KPIs | Gráfico | Tabela |
+|---|---|---|---|
+| Faturamento | Faturamento · Vendas concluídas · Ticket médio · Melhor dia (ou mês) | Barras do faturamento **por dia** em períodos de até 62 dias e **por mês** acima disso (somado no front) | Dia ou Mês · Vendas · Ticket médio · Faturamento, na mesma granularidade do gráfico |
+| Mais vendidos | Unidades vendidas · Valor vendido · Produtos vendidos | Barras horizontais com as unidades dos **10 primeiros** | Todos os produtos (posição · produto · unidades · valor vendido · nº de vendas), paginados no navegador, 10 por página |
+| Curva ABC | Classe A · Classe B · Classe C (quantidade de produtos e % do valor) · Valor total | Participação de cada produto com a participação acumulada (linha) | Posição · Produto · Quantidade · Valor vendido · Participação · Acumulada · Classe (A = dark, B = info, C = neutral), com a justificativa da API. A regra da API aparece numa nota |
 
 ### 13.5 Nova venda (`/vendas/nova`)
 - **Coluna esquerda** (`1 1 560px`):

@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { rotaInicial } from '../../../core/layout/menu';
 import { AuthService } from '../../../core/services/auth.service';
 
 type CampoLogin = 'email' | 'senha';
@@ -59,7 +60,7 @@ export class Login {
       .login({ email, senha }, lembrar)
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl('/inicio'),
+        next: () => this.router.navigateByUrl(rotaInicial(this.authService.usuario()?.role)),
         error: (erro: HttpErrorResponse) => this.erroLogin.set(this.mensagemDeErro(erro)),
       });
   }

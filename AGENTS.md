@@ -65,6 +65,7 @@ As versões abaixo são as do repositório. Não invente outras.
 | Estilos | SCSS |
 | UI | Bootstrap 5.3.9 (só o SCSS, personalizado e importado em `src/styles/_bootstrap.scss`; o JS do Bootstrap não é usado: modal, drawer, toast e dropdown são componentes Angular) |
 | Ícones | Bootstrap Icons 1.13 (`bootstrap-icons`, importado em `styles.scss`; usar a versão de contorno, sem `-fill`) |
+| Gráficos | Chart.js 4.6 (`chart.js`, usado direto por um componente próprio em `shared/components/`, sem pacote de integração com o Angular) |
 | RxJS | 7.8 |
 | Testes | Vitest + jsdom |
 | Formatação | Prettier |
@@ -468,6 +469,7 @@ Erros de Bean Validation usam o `ValidationError`, que é o `StandardError` com 
 - Chamadas HTTP sempre por services, usando `environment.apiUrl` (`/api`). Nunca escreva `http://localhost:8080` no código.
 - Interceptor adiciona o `Authorization: Bearer <token>` e trata 401 (refresh/logout).
 - Guards de rota por autenticação e por perfil.
+- Depois do login, e ao abrir `/` ou um endereço desconhecido, o usuário vai para a **primeira tela do menu que o perfil dele pode acessar** (`rotaInicial` em `core/layout/menu.ts`). Hoje é Vendas para os dois perfis. Não há tela de início separada.
 - Estilo com classes do Bootstrap e SCSS. O visual segue o design system de `docs/DESIGN.md`.
 - Valores em R$ e datas no formato pt-BR. Máscaras para CPF, CNPJ, CEP e telefone.
 - Validações nos formulários melhoram a experiência, mas não substituem as do backend.
@@ -514,7 +516,6 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `style` (só formatação), `test`, `c
 
 Não decida estes pontos sozinho. Implemente o que for pedido e pergunte quando esbarrar neles:
 
-- Tela inicial do operador.
 - O controle de concorrência entre vendas e movimentações sobre o mesmo saldo (adiado: hoje sem lock).
 - Parâmetros dos algoritmos: faixas da curva ABC, janela da média móvel, limiar de despesas atípicas, tipos e deduplicação de alertas.
 - Tipo de árvore usada em Estrutura de Dados II (qualquer tipo, recebendo dados do banco antes da manipulação pelo sistema).

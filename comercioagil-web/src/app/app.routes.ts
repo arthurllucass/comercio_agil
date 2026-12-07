@@ -1,8 +1,11 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { perfilGuard } from './core/guards/perfil.guard';
+import { rotaInicial } from './core/layout/menu';
 import { Shell } from './core/layout/shell/shell';
+import { AuthService } from './core/services/auth.service';
 
 export const routes: Routes = [
   {
@@ -15,11 +18,6 @@ export const routes: Routes = [
     component: Shell,
     canMatch: [authGuard],
     children: [
-      {
-        path: 'inicio',
-        data: { grupo: 'Visão geral', titulo: 'Início' },
-        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
-      },
       {
         path: 'categorias',
         data: { grupo: 'Administração', titulo: 'Categorias' },
@@ -87,6 +85,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/alertas/alerta-lista/alerta-lista').then((m) => m.AlertaLista),
       },
       {
+        path: 'relatorios',
+        canMatch: [perfilGuard('ADMIN')],
+        data: { grupo: 'Financeiro', titulo: 'Relatórios' },
+        loadComponent: () =>
+          import('./features/relatorios/relatorio-pagina/relatorio-pagina').then((m) => m.RelatorioPagina),
+      },
+      {
         path: 'usuarios',
         canMatch: [perfilGuard('ADMIN')],
         data: { grupo: 'Administração', titulo: 'Usuários' },
@@ -97,8 +102,8 @@ export const routes: Routes = [
         data: { grupo: 'Conta', titulo: 'Meu perfil' },
         loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
       },
-      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: '', pathMatch: 'full', redirectTo: () => rotaInicial(inject(AuthService).usuario()?.role) },
     ],
   },
-  { path: '**', redirectTo: 'inicio' },
+  { path: '**', redirectTo: '' },
 ];
