@@ -1,7 +1,3 @@
--- CHECKs das regras de negócio que o Hibernate não gera.
--- Os CHECKs de enum (status, tipo, role, status_pagamento) já são criados pelo Hibernate e não são repetidos aqui.
-
--- Item da venda: produto ou serviço, nunca os dois nem nenhum (RN-06).
 ALTER TABLE itens_venda DROP CONSTRAINT IF EXISTS ck_itens_venda_produto_ou_servico;
 ALTER TABLE itens_venda ADD CONSTRAINT ck_itens_venda_produto_ou_servico
     CHECK ((produto_id IS NULL) <> (servico_id IS NULL));
@@ -10,7 +6,6 @@ ALTER TABLE itens_venda DROP CONSTRAINT IF EXISTS ck_itens_venda_quantidade;
 ALTER TABLE itens_venda ADD CONSTRAINT ck_itens_venda_quantidade
     CHECK (quantidade > 0);
 
--- Preço praticado e subtotal do item (RN-07).
 ALTER TABLE itens_venda DROP CONSTRAINT IF EXISTS ck_itens_venda_preco_unitario;
 ALTER TABLE itens_venda ADD CONSTRAINT ck_itens_venda_preco_unitario
     CHECK (preco_unitario >= 0);
@@ -23,7 +18,6 @@ ALTER TABLE vendas DROP CONSTRAINT IF EXISTS ck_vendas_valor_total;
 ALTER TABLE vendas ADD CONSTRAINT ck_vendas_valor_total
     CHECK (valor_total >= 0);
 
--- Produto: preço e estoque nunca negativos (RN-01, RN-08).
 ALTER TABLE produtos DROP CONSTRAINT IF EXISTS ck_produtos_preco;
 ALTER TABLE produtos ADD CONSTRAINT ck_produtos_preco
     CHECK (preco >= 0);
@@ -44,7 +38,6 @@ ALTER TABLE movimentacoes_estoque DROP CONSTRAINT IF EXISTS ck_movimentacoes_est
 ALTER TABLE movimentacoes_estoque ADD CONSTRAINT ck_movimentacoes_estoque_quantidade
     CHECK (quantidade > 0);
 
--- Despesa: valor positivo (RN-03) e data de pagamento conforme a situação (RN-17).
 ALTER TABLE despesas DROP CONSTRAINT IF EXISTS ck_despesas_valor;
 ALTER TABLE despesas ADD CONSTRAINT ck_despesas_valor
     CHECK (valor > 0);
@@ -56,7 +49,6 @@ ALTER TABLE despesas ADD CONSTRAINT ck_despesas_data_pagamento
         OR (status_pagamento = 'PENDENTE' AND data_pagamento IS NULL)
     );
 
--- UF de clientes e fornecedores: uma das 27 siglas.
 ALTER TABLE clientes DROP CONSTRAINT IF EXISTS ck_clientes_uf;
 ALTER TABLE clientes ADD CONSTRAINT ck_clientes_uf
     CHECK (uf IN ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
@@ -67,9 +59,6 @@ ALTER TABLE fornecedores ADD CONSTRAINT ck_fornecedores_uf
     CHECK (uf IN ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
                   'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'));
 
-
--- DEFAULTs para inserts feitos direto no banco (o Hibernate sempre envia os valores).
-
 ALTER TABLE usuarios ALTER COLUMN status SET DEFAULT 'ATIVO';
 ALTER TABLE categorias ALTER COLUMN status SET DEFAULT 'ATIVO';
 ALTER TABLE produtos ALTER COLUMN status SET DEFAULT 'ATIVO';
@@ -78,6 +67,9 @@ ALTER TABLE clientes ALTER COLUMN status SET DEFAULT 'ATIVO';
 ALTER TABLE fornecedores ALTER COLUMN status SET DEFAULT 'ATIVO';
 ALTER TABLE alertas ALTER COLUMN status SET DEFAULT 'ATIVO';
 ALTER TABLE vendas ALTER COLUMN status SET DEFAULT 'CONCLUIDA';
+
+ALTER TABLE vendas ALTER COLUMN status_pagamento SET DEFAULT 'PENDENTE';
+ALTER TABLE despesas ALTER COLUMN status_pagamento SET DEFAULT 'PENDENTE';
 
 ALTER TABLE usuarios ALTER COLUMN data_criacao SET DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE produtos ALTER COLUMN data_criacao SET DEFAULT CURRENT_TIMESTAMP;
