@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.query.Procedure;
+import org.springframework.data.repository.query.Param;
 
 public interface AlertaRepository extends JpaRepository<Alerta, Long>, JpaSpecificationExecutor<Alerta> {
 
@@ -16,5 +17,5 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long>, JpaSpecif
     Page<Alerta> findAll(Specification<Alerta> specification, Pageable pageable);
 
     @Procedure(procedureName = "gerar_alertas_reposicao")
-    void gerarAlertasReposicao(Long produtoId);
+    void gerarAlertasReposicao(@Param("p_produto_id") Long produtoId);
 }

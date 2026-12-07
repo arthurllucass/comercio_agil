@@ -12,6 +12,7 @@ import br.com.comercioagil.api.model.entity.Categoria;
 import br.com.comercioagil.api.model.entity.Produto;
 import br.com.comercioagil.api.model.enums.CategoryType;
 import br.com.comercioagil.api.model.enums.Status;
+import br.com.comercioagil.api.repository.AlertaRepository;
 import br.com.comercioagil.api.repository.CategoriaRepository;
 import br.com.comercioagil.api.repository.MovimentacaoEstoqueRepository;
 import br.com.comercioagil.api.repository.ProdutoRepository;
@@ -28,16 +29,19 @@ public class ProdutoService {
     private final ProdutoRepository produtoRepository;
     private final CategoriaRepository categoriaRepository;
     private final MovimentacaoEstoqueRepository movimentacaoEstoqueRepository;
+    private final AlertaRepository alertaRepository;
     private final ProdutoMapper produtoMapper;
 
     public ProdutoService(
             ProdutoRepository produtoRepository,
             CategoriaRepository categoriaRepository,
             MovimentacaoEstoqueRepository movimentacaoEstoqueRepository,
+            AlertaRepository alertaRepository,
             ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
         this.categoriaRepository = categoriaRepository;
         this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
+        this.alertaRepository = alertaRepository;
         this.produtoMapper = produtoMapper;
     }
 
@@ -48,14 +52,14 @@ public class ProdutoService {
         Produto produto = produtoMapper.toEntity(dto);
         produto.setCategoria(categoria);
 
-        Produto produtoSalvo = produtoRepository.save(produto);
+        Produto produtoSalvo = produtoRepository.saveAndFlush(produto);
+        alertaRepository.gerarAlertasReposicao(produtoSalvo.getId());
 
         return produtoMapper.toResponseDTO(produtoSalvo);
     }
 
     @Transactional(readOnly = true)
     public Page<ProdutoResponseDTO> findAll(ProdutoFilterDTO filtro, Pageable pageable) {
-
         return produtoRepository
                 .findAll(ProdutoSpecification.comFiltros(filtro), pageable)
                 .map(produtoMapper::toResponseDTO);
@@ -85,7 +89,10 @@ public class ProdutoService {
 
         produtoMapper.updateEntity(dto, produto);
 
-        return produtoMapper.toResponseDTO(produtoRepository.save(produto));
+        Produto produtoSalvo = produtoRepository.saveAndFlush(produto);
+        alertaRepository.gerarAlertasReposicao(produtoSalvo.getId());
+
+        return produtoMapper.toResponseDTO(produtoSalvo);
     }
 
     @Transactional

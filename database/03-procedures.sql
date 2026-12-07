@@ -1,7 +1,3 @@
--- Gera ou atualiza o alerta de reposição de um produto.
--- Se o estoque estiver acima do mínimo, inativa o alerta ativo.
--- Esta procedure não altera a quantidade em estoque.
-
 CREATE OR REPLACE PROCEDURE gerar_alertas_reposicao(p_produto_id BIGINT)
 LANGUAGE plpgsql
 AS $$
@@ -9,10 +5,11 @@ DECLARE
     v_nome VARCHAR;
     v_quantidade_estoque INTEGER;
     v_estoque_minimo INTEGER;
+    v_status VARCHAR;
     v_descricao TEXT;
 BEGIN
-    SELECT nome, quantidade_estoque, estoque_minimo
-    INTO v_nome, v_quantidade_estoque, v_estoque_minimo
+    SELECT nome, quantidade_estoque, estoque_minimo, status
+    INTO v_nome, v_quantidade_estoque, v_estoque_minimo, v_status
     FROM produtos
     WHERE id = p_produto_id;
 
@@ -20,7 +17,7 @@ BEGIN
         RAISE EXCEPTION 'Produto % não encontrado', p_produto_id;
     END IF;
 
-    IF v_quantidade_estoque <= v_estoque_minimo THEN
+    IF v_status = 'ATIVO' AND v_quantidade_estoque <= v_estoque_minimo THEN
         v_descricao := 'Estoque atual: ' || v_quantidade_estoque
                 || '. Estoque mínimo: ' || v_estoque_minimo
                 || '. Regra aplicada: alerta gerado quando o estoque atual é menor ou igual ao estoque mínimo ('
@@ -28,7 +25,8 @@ BEGIN
                 || ' Recomendação: repor o estoque do produto.';
 
         UPDATE alertas
-        SET descricao = v_descricao
+        SET visualizado = CASE WHEN descricao IS DISTINCT FROM v_descricao THEN FALSE ELSE visualizado END,
+            descricao = v_descricao
         WHERE produto_id = p_produto_id
           AND tipo = 'REPOSICAO'
           AND status = 'ATIVO';

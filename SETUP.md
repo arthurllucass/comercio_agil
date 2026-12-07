@@ -330,6 +330,47 @@ cd $HOME\Documents\comercioagil\comercioagil-api
 - Quando aparecer `Started ComercioagilApiApplication`, a API está no ar em http://localhost:8080.
 - **Deixe esse terminal aberto.** Para parar a API: `Ctrl + C`.
 
+### Executar os scripts SQL do banco
+
+Na primeira vez que a API sobe, o Hibernate cria as tabelas. Os outros objetos do banco (índices, functions, procedures, triggers e views) ficam nos scripts da pasta `database/` e **não são criados pela API**: é preciso executá-los à mão, na ordem numérica descrita em [database/README.md](database/README.md) (`01-constraints.sql` até `06-usuarios-permissoes.sql`).
+
+Sem esses scripts, operações como cadastrar produtos e registrar movimentações de estoque falham, porque chamam a procedure de alertas de reposição.
+
+Com a API já tendo subido pelo menos uma vez, rode em outro terminal, na pasta `comercioagil`:
+
+**Linux:**
+
+```bash
+cd ~/Documentos/comercioagil
+for arquivo in database/0*.sql; do
+  psql -h localhost -U postgres -d comercioagil -v ON_ERROR_STOP=1 -f "$arquivo" || break
+done
+```
+
+**Windows (PowerShell):**
+
+```powershell
+cd $HOME\Documents\comercioagil
+$env:PGCLIENTENCODING = 'UTF8'
+Get-ChildItem database\0*.sql | Sort-Object Name | ForEach-Object {
+  & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d comercioagil -v ON_ERROR_STOP=1 -f $_.FullName
+  if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+- O `psql` pede a senha do usuário `postgres` a cada arquivo.
+- O `ON_ERROR_STOP=1` interrompe o script no primeiro erro, e o laço para nos arquivos seguintes, para que nada fique pela metade sem aviso.
+- No Windows, o `PGCLIENTENCODING` evita que os acentos dos scripts sejam gravados errados.
+
+**Alternativa pelo pgAdmin (Windows):**
+
+1. No painel da esquerda, abra **Servers** → **PostgreSQL** → **Databases** e clique no banco `comercioagil`.
+2. Abra o **Query Tool** (menu **Tools** → **Query Tool**).
+3. Clique em **Open File**, escolha `database/01-constraints.sql` e execute com **F5**.
+4. Repita o passo 3 para os demais arquivos, na ordem numérica.
+
+Os scripts podem ser executados mais de uma vez. Execute-os de novo sempre que algum arquivo da pasta `database/` mudar, por exemplo depois de um `git pull`.
+
 ### Terminal 2: Front-end (Angular)
 
 Abra **outro** terminal.
