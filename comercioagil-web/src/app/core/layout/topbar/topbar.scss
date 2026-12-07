@@ -25,25 +25,8 @@
   border-left: 1px solid var(--gray-240);
 }
 
-.topbar-avatar {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: var(--avatar-1-bg);
-  color: var(--avatar-1-fg);
-  font-weight: var(--fw-semibold);
-}
-
-.topbar-email {
-  margin: 0;
+.topbar-nome {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-135);
   font-weight: var(--fw-semibold);
-}
-
-.topbar-perfil {
-  margin: 0;
-  font-size: var(--fs-115);
-  color: var(--text-muted);
 }

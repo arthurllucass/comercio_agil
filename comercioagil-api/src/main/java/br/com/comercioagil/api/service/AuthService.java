@@ -80,6 +80,10 @@ public class AuthService {
         return usuarioService.create(dto);
     }
 
+    public UsuarioResponseDTO me(Usuario usuario) {
+        return usuarioService.findById(usuario.getId());
+    }
+
     public void resetPassword(Usuario usuarioLogado, ResetPasswordDTO dto) {
         usuarioService.updatePassword(usuarioLogado.getId(), dto.senhaAtual(), dto.novaSenha());
     }
